@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eight Day</title>
+<style>
+:root{--bg:#e9e5dc;--paper:#fbf9f4;--fg:#25211d;--mute:#77706a;--rule:#d9d2c6;--a:#9a4f2c;--b:#3c6a7d;--r:#6c5a8e;--wood:#6b4026;--wood2:#8a5634;--wood3:#4c2c19;--brass:#c59b45;--brass2:#8f6d2a;--dial:#f3ecdc;--ink:#2b2622;--sky:#2f4a78;--hill:#4f7a45;--moon:#f2e6bf;--glass:rgba(255,255,255,.12);--shadow:rgba(40,30,20,.2)}
+@media (prefers-color-scheme:dark){:root{--bg:#121316;--paper:#1b1c20;--fg:#e9e5dc;--mute:#9b958e;--rule:#34343a;--a:#e39a72;--b:#8fc3d6;--r:#b9a6e0;--wood:#5a3520;--wood2:#74462a;--wood3:#3a2112;--brass:#b48c3c;--brass2:#7d5f24;--dial:#d9d1bf;--ink:#231f1b;--sky:#22365a;--hill:#3f6538;--moon:#e8dcb3;--glass:rgba(255,255,255,.06);--shadow:rgba(0,0,0,.7)}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:17px/1.6 Georgia,"Iowan Old Style","Palatino Linotype",serif;padding:22px 16px 96px;display:flex;justify-content:center}
+main{width:100%;max-width:660px}
+header h1{font-size:25px;font-weight:normal;margin:0;letter-spacing:.04em}
+header p{margin:3px 0 14px;color:var(--mute);font-style:italic;font-size:15px}
+nav{display:flex;gap:4px;margin:0 0 12px;flex-wrap:wrap}
+nav button{font:inherit;font-size:14.5px;background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);padding:4px 10px 5px;cursor:pointer;touch-action:manipulation;letter-spacing:.05em}
+nav button.cur{color:var(--fg);border-bottom-color:var(--a)}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.card{background:var(--paper);border:1px solid var(--rule);box-shadow:0 18px 34px -28px var(--shadow)}
+.stage{display:flex;gap:18px;align-items:flex-start;margin:0 0 16px}
+#clock{flex:0 0 auto;width:124px;height:auto;display:block}
+.side{flex:1;min-width:0;padding-top:6px}
+.status{font-size:15px;margin:0 0 10px;min-height:3.2em}
+.status b{font-weight:normal;font-style:italic}
+.gauge{height:6px;background:var(--rule);border-radius:3px;overflow:hidden;margin:0 0 12px;max-width:240px}
+.gauge i{display:block;height:100%;background:var(--brass);width:50%}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row button{font:inherit;font-size:14px;background:none;color:var(--fg);border:1px solid var(--rule);border-radius:16px;padding:4px 14px;cursor:pointer;touch-action:manipulation}
+.row button:hover{border-color:var(--a)}
+.row button.on{border-color:var(--a);color:var(--a)}
+.note{color:var(--mute);font-size:13.5px;font-style:italic;margin:10px 0 0;min-height:2.6em}
+.poem{padding:24px 18px 26px 22px;position:relative}
+.poem h2{font-size:20px;font-weight:normal;font-style:italic;margin:0 0 16px}
+.st{margin:0 0 16px;padding:3px 4px;border-radius:3px;cursor:pointer;transition:opacity .3s,background .3s}
+.st:last-child{margin-bottom:0}
+.l{display:grid;grid-template-columns:1fr 2.2em;column-gap:8px;align-items:last baseline}
+.t{padding-left:1em;text-indent:-1em}
+.k{font-style:italic;font-size:.85em;color:var(--mute);text-align:center}
+.l.R .t{padding-left:2.2em;font-style:italic}
+.sel .st{opacity:.4}
+.sel .st.on{opacity:1;background:color-mix(in srgb,var(--a) 6%,transparent)}
+.marks .w.a{color:var(--a);border-bottom:1.5px solid var(--a)}
+.marks .w.b{color:var(--b);border-bottom:1.5px solid var(--b)}
+.marks .k.a{color:var(--a)}
+.marks .k.b{color:var(--b)}
+.marks .k.R,.marks .l.R .t,.marks .src{color:var(--r)}
+.marks .src{border-bottom:1.5px dotted var(--r)}
+.cap{color:var(--mute);font-size:13.5px;font-style:italic;margin:10px 2px;min-height:4.2em}
+.yours{display:none}
+.yours.on{display:block}
+.tab{display:none}.tab.on{display:block}
+.maker{padding:18px 16px 14px}
+.maker label{display:block;font-size:12.5px;color:var(--mute);letter-spacing:.06em;margin:0 0 4px}
+textarea{font:inherit;font-size:16px;background:transparent;color:var(--fg);border:1px solid var(--rule);border-radius:0;padding:8px;width:100%;line-height:1.55;min-height:300px;resize:vertical}
+.chk{font-size:13.5px;color:var(--mute);margin:8px 0 0}
+.chk p{margin:0 0 3px}
+.chk .ok{color:color-mix(in srgb,var(--b) 70%,var(--mute))}
+.chk .ear{color:var(--a)}
+.out{margin-top:16px}
+.about{color:var(--mute);font-size:14.5px;margin:22px 2px 0}
+.about p{margin:0 0 8px}
+@media (max-width:480px){body{font-size:15.5px}#clock{width:96px}.stage{gap:12px}.poem{padding:20px 10px 22px 14px}.l{grid-template-columns:1fr 1.8em;column-gap:4px}.status{font-size:14px}}
+@media (prefers-reduced-motion:reduce){.st{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Eight Day</h1>
+  <p>A rondeau: two rhymes, fifteen lines, and the first words coming back.</p>
+</header>
+<nav id="tabs">
+  <button class="cur" data-t="poem">the poem</button>
+  <button data-t="yours">one of your own</button>
+</nav>
+
+<section id="poem" class="tab on">
+  <div class="stage">
+    <svg id="clock" viewBox="0 0 160 430" role="img" aria-label="A longcase clock with a moon in the arch of its dial, a pendulum and two weights behind the trunk door"></svg>
+    <div class="side">
+      <p class="status" id="status" aria-live="polite"></p>
+      <div class="gauge" aria-hidden="true"><i id="gauge"></i></div>
+      <div class="row"><button id="wind">wind it</button><button id="marks" class="on" aria-pressed="true">rhymes</button></div>
+      <p class="note" id="note" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="card poem" id="P"><h2>Eight Day</h2><div id="body"></div></div>
+  <p class="cap" id="cap" aria-live="polite">Tap a stanza to see what it's doing.</p>
+  <div class="about">
+    <p>A rondeau runs on two rhymes only, thirteen lines of them in three stanzas of five, four and six (aabba, aab, aabba), and after the second and third stanzas the opening words of the first line come back on their own, short and unrhymed. That returning scrap is the <i>rentrement</i>. It's the form's whole trick: the same words have to mean a little more, or something else, each time they come round. The French poets of the fourteenth and fifteenth centuries shaped it; the best-known English one is probably <i>In Flanders Fields</i>.</p>
+    <p>An eight-day clock is called that because a winding lasts a little over a week. The weights fall the height of the trunk in that time, so winding every Sunday leaves a day in hand. The moon in the arch is painted on a disc carrying two moons, pushed on one tooth a day, which brings round a lunation in about the right time; the humps either side hide it as it waxes and wanes. The moon in the clock above is today's.</p>
+    <p>The clock above runs a good deal faster than a real one: a day goes by in twenty seconds, so if you read slowly it will stop.</p>
+  </div>
+</section>
+
+<section id="yours" class="tab">
+  <div class="card maker">
+    <label for="txt">YOUR RONDEAU — blank lines between stanzas</label>
+    <textarea id="txt" spellcheck="true" placeholder="Five lines on two rhymes (a a b b a),&#10;&#10;four more (a a b) and then the first few words of line one again,&#10;&#10;six more (a a b b a) and those words once more."></textarea>
+    <div class="chk" id="chk"></div>
+  </div>
+  <div class="out card poem" id="P2"><div id="body2"></div></div>
+  <p class="about">It checks the shape and guesses at rhymes from spelling, which English doesn't always allow. Trust your ear over it. What you write stays in this browser.</p>
+</section>
+</main>
+
+<script>
+(function(){
+const POEM=[
+ ["Wind it on Sundays, he told me. The case",
+  "stood in the hall with a moon in its face",
+  "that rose over painted hills. He'd go round,",
+  "right hole then left, to the ratchet's dry sound,",
+  "the two weights rising, brass, in their dark space."],
+ ["Don't hurry it, he said. Go at its pace,",
+  "a turn to a tick. It isn't a race.",
+  "It hears you rushing. It holds its ground.",
+  "Wind it."],
+ ["I do. The key's in the drawer, in the place",
+  "he kept it, by the stamps and a shoe's spare lace.",
+  "His thumb wore the walnut pale. Eight days: it's unwound.",
+  "The first week I forgot it. What I found",
+  "was the hall gone quiet. Not a tick. Not a trace.",
+  "Wind it."]
+];
+const SCHEME=[["a","a","b","b","a"],["a","a","b","R"],["a","a","b","b","a","R"]];
+const CAPS=[
+ "Five lines set out both rhymes, -ace and -ound. Every rhymed line from here on has to land on one of them: eight on the first, five on the second. The first words, Wind it, are his instruction, a chore handed on.",
+ "Four lines, then the opening comes back on its own. It is still his voice, but by now the chore has a manner to it: slowly, with attention, the way you'd do anything that matters.",
+ "Six lines on the same two rhymes, and the scrap a last time. Now nobody is telling anyone. The speaker says it to themself, and it means keep it going, keep him going, don't let the hall go quiet again."
+];
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function wrapLast(line,cls){
+  const m=line.match(/^(.*?)([A-Za-z’']+)([^A-Za-z]*)$/);
+  if(!m)return esc(line);
+  return esc(m[1])+'<span class="w '+cls+'">'+esc(m[2])+'</span>'+esc(m[3]);
+}
+function lineHTML(text,k,src){
+  if(k==='R')return '<div class="l R"><span class="t">'+esc(text)+'</span><span class="k R">R</span></div>';
+  let h;
+  if(src&&text.toLowerCase().startsWith(src.toLowerCase())){
+    h='<span class="src">'+esc(text.slice(0,src.length))+'</span>'+wrapLast(text.slice(src.length),k);
+  }else h=wrapLast(text,k);
+  return '<div class="l"><span class="t">'+h+'</span><span class="k '+k+'">'+k+'</span></div>';
+}
+function render(host,st,sch,src){
+  host.innerHTML=st.map((s,t)=>'<div class="st" data-t="'+t+'">'+s.map((ln,i)=>lineHTML(ln,(sch[t]&&sch[t][i])||'?',t===0&&i===0?src:null)).join('')+'</div>').join('');
+}
+const P=document.getElementById('P'),body=document.getElementById('body'),cap=document.getElementById('cap');
+render(body,POEM,SCHEME,'Wind it');
+P.classList.add('marks');
+let cur=-1;
+function select(t){
+  cur=(t===cur)?-1:t;
+  P.classList.toggle('sel',cur>=0);
+  body.querySelectorAll('.st').forEach(el=>el.classList.toggle('on',+el.dataset.t===cur));
+  cap.textContent=cur<0?'Tap a stanza to see what it’s doing.':CAPS[cur];
+}
+body.addEventListener('click',e=>{const s=e.target.closest('.st');if(s)select(+s.dataset.t);});
+const mk=document.getElementById('marks');
+mk.addEventListener('click',()=>{const on=!P.classList.contains('marks');P.classList.toggle('marks',on);mk.classList.toggle('on',on);mk.setAttribute('aria-pressed',on);});
+
+// ---- CLOCK ----
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('clock');
+function el(tag,at,parent){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);(parent||svg).appendChild(e);return e;}
+const st=(e,css)=>{e.style.cssText=css;return e;};
+const DAY=20000;            // ms of page time to one clock day
+const CX=80,CY=118,R=40;    // dial centre (square part)
+const AY=74;                // arch centre
+const defs=el('defs',{});
+const cp=el('clipPath',{id:'arch'},defs);
+el('path',{d:'M'+(CX-36)+' '+AY+' A36 36 0 0 1 '+(CX+36)+' '+AY+' Z'},cp);
+const cp2=el('clipPath',{id:'door'},defs);
+el('rect',{x:56,y:204,width:48,height:170,rx:3},cp2);
+// case
+st(el('rect',{x:36,y:182,width:88,height:212}),'fill:var(--wood)');
+st(el('rect',{x:50,y:196,width:60,height:186,rx:4}),'fill:var(--wood2)');
+st(el('rect',{x:56,y:204,width:48,height:170,rx:3}),'fill:var(--wood3)');
+st(el('rect',{x:28,y:392,width:104,height:30}),'fill:var(--wood)');
+st(el('rect',{x:24,y:418,width:112,height:8}),'fill:var(--wood3)');
+st(el('rect',{x:30,y:172,width:100,height:12}),'fill:var(--wood3)');
+// hood
+st(el('path',{d:'M20 172 V70 A60 60 0 0 1 140 70 V172 Z'}),'fill:var(--wood)');
+st(el('path',{d:'M14 70 A66 66 0 0 1 146 70 L146 60 A66 66 0 0 0 14 60Z'}),'fill:var(--wood3)');
+st(el('rect',{x:22,y:166,width:116,height:8}),'fill:var(--wood3)');
+st(el('rect',{x:20,y:70,width:6,height:100}),'fill:var(--wood3)');
+st(el('rect',{x:134,y:70,width:6,height:100}),'fill:var(--wood3)');
+// dial plate
+st(el('path',{d:'M'+(CX-46)+' '+(CY+46)+' V'+AY+' A46 46 0 0 1 '+(CX+46)+' '+AY+' V'+(CY+46)+' Z'}),'fill:var(--brass)');
+st(el('path',{d:'M'+(CX-36)+' '+AY+' A36 36 0 0 1 '+(CX+36)+' '+AY+' Z'}),'fill:var(--sky)');
+const moonG=el('g',{'clip-path':'url(#arch)'});
+const moon1=st(el('circle',{r:13},moonG),'fill:var(--moon)');
+const moon2=st(el('circle',{r:13},moonG),'fill:var(--moon)');
+// the two humps (hemispheres) that hide the moon as it comes and goes
+for(const s of [-1,1]){const x=CX+s*20;st(el('path',{d:'M'+(x-17)+' '+AY+' A17 17 0 0 1 '+(x+17)+' '+AY+' Z'},moonG),'fill:var(--hill)');}
+st(el('rect',{x:CX-36,y:AY-1,width:72,height:3}),'fill:var(--brass2)');
+st(el('circle',{cx:CX,cy:CY,r:R+4}),'fill:var(--dial)');
+st(el('circle',{cx:CX,cy:CY,r:R-8}),'fill:none;stroke:var(--ink);stroke-width:.5;opacity:.5');
+st(el('circle',{cx:CX,cy:CY,r:R+2}),'fill:none;stroke:var(--ink);stroke-width:.5;opacity:.5');
+const ROM=['XII','I','II','III','IIII','V','VI','VII','VIII','IX','X','XI'];
+for(let i=0;i<12;i++){
+  const a=i*Math.PI/6,x=CX+Math.sin(a)*(R-3),y=CY-Math.cos(a)*(R-3)+2.3;
+  const t=st(el('text',{x:x,y:y,'text-anchor':'middle','font-size':6.4,'font-family':'Georgia,serif'}),'fill:var(--ink)');t.textContent=ROM[i];
+}
+for(let i=0;i<60;i++){const a=i*Math.PI/30;st(el('line',{x1:CX+Math.sin(a)*(R+.5),y1:CY-Math.cos(a)*(R+.5),x2:CX+Math.sin(a)*(R+2),y2:CY-Math.cos(a)*(R+2)}),'stroke:var(--ink);stroke-width:'+(i%5?.4:.9));}
+// seconds dial and winding holes
+const SX=CX,SY=CY-20;
+st(el('circle',{cx:SX,cy:SY,r:8}),'fill:none;stroke:var(--ink);stroke-width:.5;opacity:.6');
+for(const s of [-1,1]){st(el('circle',{cx:CX+s*17,cy:CY+12,r:3}),'fill:var(--ink);opacity:.85');}
+// corner spandrels
+for(const [x,y] of [[CX-44,CY+44],[CX+44,CY+44]])st(el('circle',{cx:x,cy:y,r:5}),'fill:var(--brass2)');
+const secH=st(el('line',{x1:SX,y1:SY+2,x2:SX,y2:SY-7}),'stroke:var(--ink);stroke-width:.7;stroke-linecap:round');
+const hrH=st(el('path',{d:'M'+CX+' '+(CY+5)+' L'+(CX-2)+' '+CY+' L'+CX+' '+(CY-22)+' L'+(CX+2)+' '+CY+' Z'}),'fill:var(--ink)');
+const mnH=st(el('path',{d:'M'+CX+' '+(CY+6)+' L'+(CX-1.4)+' '+CY+' L'+CX+' '+(CY-36)+' L'+(CX+1.4)+' '+CY+' Z'}),'fill:var(--ink)');
+st(el('circle',{cx:CX,cy:CY,r:2}),'fill:var(--ink)');
+// trunk: weights and pendulum behind the door
+const inside=el('g',{'clip-path':'url(#door)'});
+const lines=[],wts=[];
+for(const s of [-1,1]){
+  lines.push(st(el('line',{x1:CX+s*13,y1:196,x2:CX+s*13,y2:260},inside),'stroke:var(--brass);stroke-width:.6;opacity:.7'));
+  wts.push(st(el('rect',{x:CX+s*13-5,y:260,width:10,height:36,rx:2},inside),'fill:var(--brass2)'));
+}
+const pend=el('g',{},inside);
+st(el('line',{x1:CX,y1:190,x2:CX,y2:348},pend),'stroke:var(--brass2);stroke-width:1.1');
+st(el('circle',{cx:CX,cy:350,r:9},pend),'fill:var(--brass)');
+st(el('circle',{cx:CX-2,cy:347,r:3},pend),'fill:var(--moon);opacity:.45');
+st(el('rect',{x:56,y:204,width:48,height:170,rx:3}),'fill:var(--glass)');
+st(el('rect',{x:56,y:204,width:48,height:170,rx:3}),'fill:none;stroke:var(--wood3);stroke-width:2');
+
+// moon: real phase for today
+function phase(ms){const syn=29.530588853,ref=Date.UTC(2000,0,6,18,14);let p=((ms-ref)/864e5)%syn/syn;return p<0?p+1:p;}
+function setMoon(){
+  // a disc with two moons opposite; the arch shows half the disc; a lunation moves a moon across the top
+  const p=phase(Date.now());
+  const a=Math.PI*(1-p);   // p=0 at left (hidden), .5 at top (full), 1 at right
+  const rr=21;
+  moon1.setAttribute('cx',CX+Math.cos(a)*rr);moon1.setAttribute('cy',AY-Math.sin(a)*rr*1.05);
+  moon2.setAttribute('cx',CX-Math.cos(a)*rr);moon2.setAttribute('cy',AY+Math.sin(a)*rr*1.05);
+  return p;
+}
+
+const S={L:.42,run:true,off:0,stoppedAt:0,amp:1,winding:false,windT:0,rush:0,stops:0,last:performance.now()};
+const status=document.getElementById('status'),gauge=document.getElementById('gauge'),note=document.getElementById('note'),windB=document.getElementById('wind');
+let actx=null;
+function click(gain){
+  try{
+    if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
+    const n=actx.sampleRate*.012|0,b=actx.createBuffer(1,n,actx.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+    const s=actx.createBufferSource();s.buffer=b;
+    const f=actx.createBiquadFilter();f.type='bandpass';f.frequency.value=2600+Math.random()*500;f.Q.value=3;
+    const g=actx.createGain();g.gain.value=gain;
+    s.connect(f);f.connect(g);g.connect(actx.destination);s.start();
+  }catch(e){}
+}
+function clockMs(){return (S.run?Date.now():S.stoppedAt)-S.off;}
+function fmt(ms){const d=new Date(ms);let h=d.getHours()%12;if(!h)h=12;return h+':'+String(d.getMinutes()).padStart(2,'0');}
+function words(n){return ['no','one','two','three','four','five','six','seven','eight'][n]||String(n);}
+function say(){
+  const used=(1-S.L)*8;
+  if(S.winding){status.innerHTML='<b>Winding.</b> Right hole, then left.';}
+  else if(!S.run){status.innerHTML='<b>Stopped</b> at '+fmt(clockMs())+'. The hall is quiet.';}
+  else if(S.L>.97){status.innerHTML='<b>Wound.</b> Eight days in it, and a day in hand.';}
+  else{const d=Math.min(8,Math.floor(used)+1);status.innerHTML='<b>Day '+words(d)+'</b> since it was wound'+(d>=7?'. Sunday soon.':'.');}
+  gauge.style.width=(S.L*100).toFixed(1)+'%';
+}
+function wind(){
+  if(S.winding){S.rush++;note.textContent=S.rush>2?'It holds its ground. Go at its pace.':'Don’t hurry it.';return;}
+  if(S.L>.97&&S.run){note.textContent='It’s wound. It’s got its eight days.';return;}
+  S.winding=true;S.windT=0;S.rush=0;S.side=0;S.from=S.L;
+  note.textContent='';
+  say();
+}
+windB.addEventListener('click',wind);
+
+function frame(now){
+  const dt=Math.min(100,now-S.last);S.last=now;
+  if(S.winding){
+    // a click every 110 ms, one hole and then the other
+    S.windT+=dt;
+    const k=Math.floor(S.windT/110);
+    if(k!==S.k){S.k=k;click(.18);}
+    const need=Math.ceil((1-S.from)/.07)+1;
+    if(k>=need*2){
+      S.winding=false;S.L=1;S.k=-1;
+      if(!S.run){
+        S.run=true;S.stops++;
+        const behind=Math.round((Date.now()-S.stoppedAt)/60000);
+        S.off+=Date.now()-S.stoppedAt;
+        note.textContent='Going again. '+(behind>0?'It’s '+behind+' minute'+(behind>1?'s':'')+' behind now; he’d have set it by the radio.':'Not a minute lost.');
+      }
+      say();
+    }
+  }else if(S.run){
+    S.L-=dt/(8*DAY);
+    if(S.L<=0){S.L=0;S.run=false;S.stoppedAt=Date.now();note.textContent='Not a tick. Not a trace.';say();}
+  }
+  S.amp+=((S.run?1:0)-S.amp)*Math.min(1,dt/(S.run?900:2500));
+  draw(now);
+  if(Math.floor(now/500)!==S.half){S.half=Math.floor(now/500);say();}
+  if(!window.__noRun)requestAnimationFrame(frame);
+}
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+function draw(now){
+  const ms=clockMs(),d=new Date(ms);
+  const sec=d.getSeconds(),mn=d.getMinutes()+sec/60,hr=(d.getHours()%12)+mn/60;
+  secH.setAttribute('transform','rotate('+(sec*6)+' '+SX+' '+SY+')');
+  mnH.setAttribute('transform','rotate('+(mn*6)+' '+CX+' '+CY+')');
+  hrH.setAttribute('transform','rotate('+(hr*30)+' '+CX+' '+CY+')');
+  const sw=still.matches?0:4.2*S.amp*Math.sin(Math.PI*ms/1000);
+  pend.setAttribute('transform','rotate('+sw.toFixed(2)+' '+CX+' 190)');
+  // weights: the left (strike) and right (going); winding brings one up, then the other
+  let lv=[S.L,S.L];
+  if(S.winding){
+    const need=Math.ceil((1-S.from)/.07)+1,k=Math.min(need*2,S.windT/110);
+    lv=[Math.min(1,S.from+Math.max(0,k-need)*.07),Math.min(1,S.from+Math.min(need,k)*.07)];
+  }
+  lv.forEach((v,i)=>{const y=210+(1-v)*124;wts[i].setAttribute('y',y);lines[i].setAttribute('y2',y);});
+}
+setMoon();say();
+if(!window.__noRun)requestAnimationFrame(frame);else draw(performance.now());
+
+// ---- TABS ----
+document.getElementById('tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('cur',x===b));
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id===b.dataset.t));
+  if(b.dataset.t==='yours')mine();
+});
+
+// ---- YOUR OWN ----
+const txt=document.getElementById('txt'),chk=document.getElementById('chk'),P2=document.getElementById('P2'),body2=document.getElementById('body2');
+const KEY='nightshift-eight-day';
+try{const v=localStorage.getItem(KEY);if(v)txt.value=v;}catch(e){}
+function word(line){const m=line.toLowerCase().replace(/[’']/g,'').match(/([a-zà-ɏ]+)[^a-zà-ɏ]*$/);return m?m[1]:'';}
+function rime(w){w=w.replace(/ce$/,'se').replace(/ck/g,'k').replace(/ph/g,'f');const m=w.match(/[aeiouy]+[^aeiouy]+e$/)||w.match(/[aeiouy]+[^aeiouy]*$/);return m?m[0]:w;}
+function tail(w){const m=w.replace(/e$/,'').match(/[^aeiouy]*$/);return m?m[0]:'';}
+function alike(a,b){if(!a||!b)return 0;if(a===b)return 3;if(rime(a)===rime(b))return 2;if(tail(a)&&tail(a)===tail(b))return 1;return 0;}
+const norm=s=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9à-ɏ ]+/g,' ').replace(/\s+/g,' ').trim();
+function mine(){
+  const st=txt.value.replace(/\r/g,'').split(/\n\s*\n/).map(s=>s.split('\n').map(x=>x.trim()).filter(Boolean)).filter(s=>s.length);
+  try{localStorage.setItem(KEY,txt.value);}catch(e){}
+  if(!st.length){chk.innerHTML='<p>Start with the first line. Its opening few words will be the refrain, so pick ones that can turn.</p>';body2.innerHTML='';P2.style.display='none';return;}
+  P2.style.display='';
+  const notes=[];
+  // the refrain: the last line of stanzas 2 and 3 if it's short, else nothing yet
+  const first=st[0][0];
+  let R=null;
+  const cand=[st[1]&&st[1][st[1].length-1],st[2]&&st[2][st[2].length-1]].filter(Boolean);
+  const isR=ln=>{const a=norm(ln),f=norm(first);return a&&a.split(' ').length<=5&&f.startsWith(a)&&a.length<f.length;};
+  const sch=st.map((s,t)=>{
+    const base=t===0?['a','a','b','b','a']:t===1?['a','a','b']:['a','a','b','b','a'];
+    return s.map((ln,i)=>{
+      if(t>0&&i===s.length-1&&isR(ln)){R=R||ln;return 'R';}
+      return base[i]||'?';
+    });
+  });
+  const sizes=st.map(s=>s.length);
+  st.forEach((s,t)=>{
+    if(t>2){notes.push('<p class="ear">A rondeau has three stanzas; this has '+st.length+'.</p>');return;}
+    const hasR=sch[t][s.length-1]==='R';
+    const w=t===0?5:t===1?4:6;
+    if(s.length!==w&&(t<st.length-1||s.length>w))notes.push('<p class="ear">Stanza '+(t+1)+' has '+s.length+' line'+(s.length>1?'s':'')+'; it wants '+w+(t?' counting the refrain':'')+'.</p>');
+    if(t>0&&s.length===w&&!hasR)notes.push('<p class="ear">Stanza '+(t+1)+' should end on the opening words of line one, on their own.</p>');
+  });
+  if(R)notes.push('<p class="ok">Refrain: “'+esc(R)+'”</p>');
+  else if(st.length>1)notes.push('<p>No refrain found yet: end stanza two on the first few words of line one.</p>');
+  const by={a:[],b:[]};
+  st.forEach((s,t)=>s.forEach((ln,i)=>{const k=sch[t][i];if(by[k])by[k].push(t===0&&i===0&&R?word(ln):word(ln));}));
+  ['a','b'].forEach(k=>{
+    const w=by[k];if(w.length<2)return;
+    const lv=Math.min(...w.slice(1).map(x=>alike(w[0],x)));
+    const ws=w.map(esc).join(', ');
+    notes.push(lv>=2?'<p class="ok">'+k+': '+ws+'</p>':lv===1?'<p class="ear">'+k+': '+ws+' — close; say them aloud</p>':'<p class="ear">'+k+': '+ws+' — these look unlike; trust your ear</p>');
+  });
+  const total=sizes.reduce((a,b)=>a+b,0);
+  if(total===15&&R&&sizes.join()==='5,4,6')notes.push('<p class="ok">Fifteen lines. That’s a rondeau.</p>');
+  chk.innerHTML=notes.join('');
+  render(body2,st,sch,R?st[0][0].slice(0,R.replace(/[.,;:!?…]+$/,'').length):null);
+  P2.classList.add('marks');
+}
+let tm;txt.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(mine,300);});
+window.__eight={S,POEM,SCHEME,phase,setMoon,wind,draw,mine,DAY,frame};
+})();
+</script>
+</body>
+</html>
