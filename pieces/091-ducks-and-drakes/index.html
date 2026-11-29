@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ducks and Drakes</title>
+<style>
+:root{--bg:#eef0ec;--fg:#1f2523;--mute:#64706b;--line:#d3d9d3;--btn:#e2e7e2;--on:#1f2523;--onfg:#eef0ec;
+ --sky0:#dfe6e6;--sky1:#c7d3d4;--hill0:#9aa9a6;--hill1:#7d8f8b;--hill2:#62756f;--w0:#b7c6c8;--w1:#8ea3a6;--glint:#f4f6f2;
+ --ring:#f7f9f6;--stone:#3b3d3a;--shade:rgba(30,40,40,.28);--shingle:#a69c8d;--shingle2:#8a8070;--prof:#1f2523;--old:#b7c0bb;--dark:0}
+@media (prefers-color-scheme:dark){:root{--bg:#121615;--fg:#e2e7e3;--mute:#95a29c;--line:#2a312f;--btn:#1c2220;--on:#e2e7e3;--onfg:#121615;
+ --sky0:#2a3240;--sky1:#47505f;--hill0:#232a33;--hill1:#1b2129;--hill2:#141920;--w0:#2f3845;--w1:#151b23;--glint:#e9dcb8;
+ --ring:#d9d6c8;--stone:#0b0d0f;--shade:rgba(0,0,0,.4);--shingle:#3c3933;--shingle2:#2b2925;--prof:#e2e7e3;--old:#3d4643;--dark:1}}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 Georgia,"Iowan Old Style",serif}
+main{max-width:980px;margin:0 auto;padding:40px 16px 88px}
+h1{font-weight:normal;font-size:30px;line-height:1.2;margin:0 0 6px}
+.sub{color:var(--mute);font-style:italic;margin:0 0 22px;max-width:660px}
+.stage{position:relative;width:100%;aspect-ratio:16/10;min-height:320px;border-radius:6px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;background:var(--w0)}
+.stage canvas{display:block;width:100%;height:100%}
+.hint{position:absolute;left:0;right:0;bottom:18%;text-align:center;font-style:italic;color:var(--fg);opacity:.75;pointer-events:none;transition:opacity .6s;font-size:15px;padding:0 16px}
+.hint.gone{opacity:0}
+.read{font:13px/1.5 ui-monospace,Menlo,monospace;color:var(--mute);text-align:center;margin:10px 0 0;min-height:1.5em}
+.say{text-align:center;font-size:20px;margin:4px 0 0;min-height:1.6em}
+.say small{display:block;font-size:14px;color:var(--mute);font-style:italic}
+.prof{display:block;width:100%;height:96px;margin:10px 0 0}
+.ctl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;margin:22px 0 0;font-size:15px}
+@media (max-width:720px){.ctl{grid-template-columns:minmax(0,1fr)}}
+.grp h2{font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--mute);text-transform:uppercase;letter-spacing:.07em;font-weight:normal;margin:0 0 8px}
+.grp{margin:0 0 14px}
+.stones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.stones button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 7px;border-radius:8px;font-size:12px;line-height:1.2}
+.stones button{min-width:0}
+.stones canvas{width:100%;max-width:52px;height:auto;aspect-ratio:52/34}
+button{font:14px/1 Georgia,serif;color:var(--fg);background:var(--btn);border:1px solid var(--line);border-radius:15px;padding:7px 11px;cursor:pointer}
+button.on{background:var(--on);color:var(--onfg);border-color:var(--on)}
+button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.tilt{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center}
+.tilt canvas{width:110px;height:66px;border-radius:4px;background:var(--btn)}
+.tilt label{display:block;font-size:14px}
+.tilt label span{font:12px ui-monospace,Menlo,monospace;color:var(--mute);float:right}
+input[type=range]{width:100%;accent-color:var(--fg)}
+.note{font-size:13px;color:var(--mute);font-style:italic;margin:6px 0 0}
+table{width:100%;table-layout:fixed;border-collapse:collapse;font:12px/1.5 ui-monospace,Menlo,monospace;color:var(--mute)}
+td,th{text-align:left;padding:2px 6px 2px 0;font-weight:normal;border-bottom:1px solid var(--line)}
+th{color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-size:11px}
+td.n{color:var(--fg)}
+.best{font:13px/1.5 ui-monospace,Menlo,monospace;color:var(--mute);margin:0 0 8px}
+.best b{color:var(--fg);font-weight:normal}
+.prose{max-width:640px;margin:34px 0 0;font-size:16px}
+.prose p{margin:0 0 12px}
+.prose .mute{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Ducks and Drakes</h1>
+<p class="sub">Stones off the shingle, skimmed out over the loch. Pick one, set how it lies in your fingers, and flick it: a swipe up and across the water throws it, a swipe that quickens at the end spins it.</p>
+
+<div class="stage" id="stage"><canvas id="cv"></canvas><div class="hint" id="hint">swipe up across the water to throw</div></div>
+<p class="say" id="say">&nbsp;</p>
+<p class="read" id="read">&nbsp;</p>
+<canvas class="prof" id="prof"></canvas>
+
+<div class="ctl">
+ <div>
+  <div class="grp"><h2>The stone</h2><div class="stones" id="stones"></div><p class="note" id="snote"></p></div>
+  <div class="grp"><h2>In the fingers</h2>
+   <div class="tilt"><canvas id="tcv" width="220" height="132"></canvas>
+    <div><label for="tilt">tilt, front edge up <span id="tv"></span></label><input type="range" id="tilt" min="0" max="50" step="1" value="12"></div></div>
+  </div>
+  <div class="grp"><h2>Stance</h2><div class="chips" id="stance"><button data-h="0.3" class="on">crouch low</button><button data-h="1.0">stand</button></div></div>
+  <div class="grp"><h2>The water</h2><div class="chips" id="water"><button data-w="still" class="on">still morning</button><button data-w="breeze">a breeze</button><button data-w="chop">chop</button></div></div>
+ </div>
+ <div>
+  <div class="grp"><h2>Best</h2><p class="best" id="best"></p></div>
+  <div class="grp"><h2>Throws</h2><table><thead><tr><th>skips</th><th>m</th><th>m/s</th><th>tilt</th><th>spin</th><th></th></tr></thead><tbody id="log"></tbody></table></div>
+ </div>
+</div>
+
+<div class="prose">
+<p>A skimming stone is a small hydroplane. Each time it meets the water it lands on its back edge, pushes a little wedge of water down and ahead of it, and is pushed back up. The bounce is not free: every touch takes a slice out of the stone's speed, about the same slice whatever the speed, so a stone thrown half as fast again gets roughly twice the skips. Below a speed of a couple of metres a second the water can no longer hold it up, and the last few touches come quicker and quicker until it patters out and goes in.</p>
+<p>How the stone lies matters most. Laid flat, the front edge catches and it dives; tipped up too far, it ploughs in on its heel. Experiments with a stone-throwing machine at Marseille in 2004 found the least wasteful tilt was around twenty degrees, and called it the magic angle. Coming in steeply costs more than coming in flat, which is why everyone crouches.</p>
+<p>Spin is what keeps the tilt. Each touch pushes behind the stone's middle and tips its nose down; a spinning stone, like a top, turns most of that push into a slow sideways lean instead, which is why good throws curve. A stone with little spin tips a little more each time, and soon lies flat enough to catch. Flat, round stones spin true; a lumpy one wobbles. A heavy stone carries through chop better than a thin one, though it needs more speed to stay up at all.</p>
+<p class="mute">The water here is a rule for each touch rather than a flow: a fixed loss of speed squared, larger away from the best tilt or on a steep approach, a least speed, a nose-down kick shared between tilt and lean according to the spin, and a little roughness from the chop. The numbers were tuned to throws people actually make: ten or a dozen is a good skim, twenty a very good one. The longest on record, at a Pennsylvania river in 2013, counted eighty-eight.</p>
+</div>
+</main>
+<script>
+// ---- WATER ----
+const G = 9.81, D2R = Math.PI/180;
+function rng(seed){ let s=(seed>>>0)||1; return ()=>{ s^=s<<13; s>>>=0; s^=s>>>17; s^=s<<5; s>>>=0; return s/4294967296; }; }
+function gauss(r){ let u=0; while(!u) u=r(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r()); }
+// how far the tilt is from the angle that wastes least: 1 at best, more either side
+function waste(te){ const k=(te-20)/(te<20?11:17); return 1+k*k; }
+const STONES = {
+  slate: {name:'slate',  flat:1.0, vc:1.00, d:1.00, chop:1.0, a:0.045},
+  pebble:{name:'flat pebble', flat:0.75, vc:1.10, d:1.05, chop:0.9, a:0.040},
+  heavy: {name:'sandstone', flat:0.85, vc:1.30, d:0.80, chop:0.6, a:0.050},
+  shard: {name:'shard', flat:0.95, vc:0.85, d:1.30, chop:1.5, a:0.035},
+  egg:   {name:'round one', flat:0.25, vc:1.55, d:1.25, chop:1.0, a:0.035}
+};
+const WATERS = { still:{chop:0}, breeze:{chop:0.45}, chop:{chop:1} };
+// th: {v (m/s), tilt (deg), spin (rev/s), aim (rad), h (m), lift (deg, release angle up)}
+function skim(st, th, water, seed){
+  const r = rng(seed||1), ch = water.chop*st.chop;
+  let x=0, y=0, vx=th.v*Math.cos(th.aim), vy=th.v*Math.sin(th.aim);
+  let vh = th.v, head = th.aim, vz = th.v*Math.sin((th.lift||0)*D2R), z = th.h;
+  let tilt = th.tilt, roll = 0, spin = th.spin, t = 0;
+  const hops = []; let end = 'sank';
+  // first flight from the hand
+  for(let n=0; n<200; n++){
+    // flight: z(t)=z+vz t - g t^2/2 until 0
+    const T = (vz + Math.sqrt(vz*vz + 2*G*z))/G;
+    const vzi = vz - G*T;
+    const x1 = x + vh*Math.cos(head)*T, y1 = y + vh*Math.sin(head)*T;
+    hops.push({x0:x,y0:y,z0:z,vz0:vz,vh,head,T,t0:t,x1,y1,tilt,roll});
+    x=x1; y=y1; t+=T; z=0;
+    // the touch
+    const beta = Math.atan2(-vzi, vh)/D2R;                 // how steeply it comes in
+    const te = tilt + ch*4.5*gauss(r) ;                    // tilt against this bit of water
+    const tumb = 1/(1+Math.pow(spin/(5*(0.4+0.6*st.flat)),2));
+    if(Math.abs(roll) > 32){ end='cut'; break; }
+    if(te < 3){ end='edge'; break; }
+    if(te > 48 || beta > 40){ end='heel'; break; }
+    const vc = 1.9*st.vc*Math.sqrt(waste(te))*(1+0.25*ch);
+    const D = 6.2*st.d*waste(te)*(1+0.35*ch)*(1+Math.pow(beta/32,2));
+    const v2 = vh*vh - D;
+    if(v2 < vc*vc){ end = 'slow'; break; }
+    vh = Math.sqrt(v2);
+    vz = 0.135*vh*Math.sqrt(Math.max(te,4)/20)*(1+0.12*ch*gauss(r));
+    // the push came behind the middle: a nose-down kick, which spin turns into a slow roll
+    const kick = 2.6*(vh/10);
+    tilt += -kick*tumb + gauss(r)*(0.5+1.2*(1-st.flat)+1.5*ch);
+    roll += kick*(1-tumb)*0.35 + gauss(r)*(0.4+1.0*(1-st.flat)+1.2*ch);
+    head += roll*D2R*0.06;
+    spin *= 0.97;
+    t += 0.004;
+  }
+  // the last of it: a short skitter, then down
+  const run = end==='slow' ? Math.min(1.2, vh*0.12) : 0.05;
+  const dist = Math.hypot(x,y)+run;
+  return {hops, end, skips: hops.length-1, dist, run, x, y, head, t};
+}
+// ---- END WATER ----
+
+(function(){
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage');
+const pcv = $('prof'), pctx = pcv.getContext('2d');
+const S = { stone:'slate', water:'still', h:0.3, tilt:12, throws:[], cur:null, rings:[], drops:[], t0:0, now:0, seed:1, best:{} };
+const KEY='ducks-and-drakes';
+try{ const b=JSON.parse(localStorage.getItem(KEY)||'null'); if(b&&typeof b==='object') S.best=b; }catch(e){}
+function saveBest(){ try{ localStorage.setItem(KEY, JSON.stringify(S.best)); }catch(e){} }
+let C = {};
+function readColors(){ const cs=getComputedStyle(document.documentElement); for(const k of ['sky0','sky1','hill0','hill1','hill2','w0','w1','glint','ring','stone','shade','shingle','shingle2','prof','old','mute','line','fg']) C[k]=cs.getPropertyValue('--'+k).trim(); }
+readColors();
+try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ readColors(); bake(); draw(); drawProf(); drawTilt(); }); }catch(e){}
+
+// ---- scene geometry ----
+let W=0,H=0,DPR=1,HZ=0,F=0; const CAMX=-2.2, CAMH=1.45;
+function size(){
+  DPR=Math.min(2,window.devicePixelRatio||1);
+  const r=stage.getBoundingClientRect(); W=Math.max(10,Math.round(r.width)); H=Math.max(10,Math.round(r.height));
+  cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);
+  HZ=Math.round(H*0.34); F=(H-HZ)*1.38;
+  const pr=pcv.getBoundingClientRect(); pcv.width=Math.max(10,pr.width)*DPR; pcv.height=96*DPR; pctx.setTransform(DPR,0,0,DPR,0,0);
+  bake();
+}
+function proj(x,y,z){ const d=x-CAMX; return [W/2 + F*y/d, HZ + F*(CAMH-z)/d, F/d]; }
+// fixed ripple lines and hills, baked once per size/theme
+let base=null;
+function bake(){
+  base=document.createElement('canvas'); base.width=W*DPR; base.height=H*DPR; const b=base.getContext('2d'); b.setTransform(DPR,0,0,DPR,0,0);
+  let g=b.createLinearGradient(0,0,0,HZ); g.addColorStop(0,C.sky1); g.addColorStop(1,C.sky0); b.fillStyle=g; b.fillRect(0,0,W,HZ+1);
+  const dark = getComputedStyle(document.documentElement).getPropertyValue('--dark').trim()==='1';
+  if(dark){ b.fillStyle=C.glint; b.globalAlpha=.85; b.beginPath(); b.arc(W*0.68,HZ*0.32,Math.max(5,H*0.022),0,7); b.fill(); b.globalAlpha=1; }
+  const r=rng(7);
+  const hills=[[C.hill0,0.62,0.55],[C.hill1,0.36,0.8],[C.hill2,0.16,1.3]];
+  for(const [col,amp,fr] of hills){
+    b.fillStyle=col; b.beginPath(); b.moveTo(0,HZ+1);
+    const ph=r()*6, ph2=r()*6;
+    for(let x=0;x<=W;x+=4){ const u=x/W; const y=HZ - HZ*amp*Math.max(0.08,0.5+0.3*Math.sin(u*fr*7+ph)+0.14*Math.sin(u*fr*17+ph2)+0.04*Math.sin(u*53+ph*2)); b.lineTo(x,y); }
+    b.lineTo(W,HZ+1); b.closePath(); b.fill();
+  }
+  g=b.createLinearGradient(0,HZ,0,H); g.addColorStop(0,C.w0); g.addColorStop(1,C.w1); b.fillStyle=g; b.fillRect(0,HZ,W,H-HZ);
+  // hills mirrored faintly
+  b.save(); b.globalAlpha=.12; b.translate(0,2*HZ); b.scale(1,-1); b.drawImage(base,0,0,W*DPR,HZ*DPR,0,0,W,HZ); b.restore();
+  if(dark){ b.fillStyle=C.glint; for(let i=0;i<90;i++){ const y=HZ+2+Math.pow(r(),1.6)*(H-HZ)*0.7; const w=(4+r()*16)*(1+(y-HZ)/(H*0.3)); b.globalAlpha=.08+.25*r()*(1-(y-HZ)/(H-HZ)); b.fillRect(W*0.68-w/2+(r()-.5)*w*1.4, y, w, 1); } b.globalAlpha=1; }
+  // shingle along the near edge
+  const sy=H*0.93; b.fillStyle=C.shingle; b.beginPath(); b.moveTo(0,H); for(let x=0;x<=W;x+=6) b.lineTo(x, sy+Math.sin(x*0.021)*4+Math.sin(x*0.07)*2); b.lineTo(W,H); b.fill();
+  for(let i=0;i<W*0.5;i++){ const x=r()*W, y=sy+4+r()*(H-sy); b.fillStyle=r()<.5?C.shingle2:C.sky0; b.globalAlpha=.35+.4*r(); b.beginPath(); b.ellipse(x,y,1.5+r()*4,1+r()*2,r()*3,0,7); b.fill(); }
+  b.globalAlpha=1;
+}
+// ripple lines that drift with the wind
+function drawRipples(t){
+  const ch = WATERS[S.water].chop; const n = 26 + Math.round(ch*30);
+  ctx.strokeStyle=C.ring; ctx.lineWidth=1;
+  const r=rng(11);
+  for(let i=0;i<n;i++){
+    const x = 2 + Math.pow(r(),0.7)*60, yy=(r()-.5)*x*1.4;
+    const ph=r()*6;
+    const len=(0.6+r()*2.2)*(1+ch);
+    const p=proj(x,yy+Math.sin(t*0.3+ph)*0.15,0), q=proj(x,yy+len,0);
+    ctx.globalAlpha=(0.05+0.12*ch)*(0.5+0.5*Math.sin(t*(0.8+ch*2)+ph));
+    if(ctx.globalAlpha<=0) continue;
+    ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(q[0],p[1]); ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+}
+
+// ---- a throw ----
+function posAt(R, tt){
+  // returns {x,y,z,done}
+  const hs=R.hops;
+  for(let i=0;i<hs.length;i++){ const h=hs[i]; if(tt<=h.t0+h.T || i===hs.length-1){
+    const u=Math.max(0,Math.min(tt-h.t0,h.T));
+    return {x:h.x0+h.vh*Math.cos(h.head)*u, y:h.y0+h.vh*Math.sin(h.head)*u, z:Math.max(0,h.z0+h.vz0*u-G*u*u/2), i, tilt:h.tilt, roll:h.roll, last: i===hs.length-1 && tt>=h.t0+h.T};
+  } }
+}
+function throwWith(th){
+  const st=STONES[S.stone], wa=WATERS[S.water];
+  const R=skim(st, th, wa, S.seed++);
+  R.th=th; R.stone=S.stone; R.water=S.water; R.h=S.h; R.start=S.now; R.seen=0; R.sunk=false;
+  R.tEnd = R.hops[R.hops.length-1].t0 + R.hops[R.hops.length-1].T;
+  S.cur=R; S.throws.unshift(R); if(S.throws.length>12) S.throws.pop();
+  $('hint').classList.add('gone');
+  $('say').innerHTML='&nbsp;'; $('read').innerHTML='&nbsp;';
+  kick();
+  return R;
+}
+const ENDS={ slow:'pattered out and sank', edge:'lay too flat: the front edge caught and it dived', heel:'came in too steep and dug its heel in', cut:'leaned over onto its side and cut in' };
+function finish(R){
+  const k=R.stone+'/'+R.water;
+  const n=R.skips;
+  let line = n===0 ? (R.end==='heel'?'Plonk.':'Plunk.') : n===1 ? 'One skip.' : n+' skips.';
+  let rec='';
+  if(!S.best[k] || n>S.best[k]){ if(n>0 && S.best[k]!==undefined) rec=' Best yet off the '+STONES[R.stone].name+'.'; S.best[k]=n; saveBest(); }
+  $('say').innerHTML = line + rec + '<small>It ' + ENDS[R.end] + '.</small>';
+  $('read').textContent = R.dist.toFixed(1)+' m out · '+R.th.v.toFixed(1)+' m/s · tilt '+R.th.tilt+'° · spin '+R.th.spin.toFixed(1)+' turns a second · from '+(R.h<0.5?'a crouch':'standing');
+  renderLog(); renderBest(); drawProf();
+}
+function renderLog(){
+  const tb=$('log'); tb.innerHTML='';
+  for(const R of S.throws){ if(!R.sunk) continue; const tr=document.createElement('tr');
+    tr.innerHTML='<td class="n">'+R.skips+'</td><td>'+R.dist.toFixed(0)+'</td><td>'+R.th.v.toFixed(1)+'</td><td>'+R.th.tilt+'°</td><td>'+R.th.spin.toFixed(0)+'</td><td>'+({slow:'sank',edge:'dived',heel:'heel',cut:'cut'})[R.end]+'</td>'; tb.appendChild(tr); }
+}
+function renderBest(){
+  const st=STONES[S.stone];
+  const parts=[]; for(const w of ['still','breeze','chop']){ const v=S.best[S.stone+'/'+w]; parts.push(({still:'still',breeze:'breeze',chop:'chop'})[w]+' <b>'+(v===undefined?'–':v)+'</b>'); }
+  let all=0; for(const k in S.best) all=Math.max(all,S.best[k]);
+  $('best').innerHTML='off the '+st.name+': '+parts.join(' · ')+'<br>any stone, any water: <b>'+(all||'–')+'</b>';
+}
+
+// ---- animation ----
+let raf=0, last=0;
+function kick(){ if(!raf && !window.__noRun) { last=performance.now(); raf=requestAnimationFrame(loop); } }
+function loop(ts){
+  raf=0; const dt=Math.min(0.05,(ts-last)/1000); last=ts; S.now+=dt;
+  step(); draw();
+  if(S.cur || S.rings.length || S.drops.length || WATERS[S.water].chop>0 || true) raf=requestAnimationFrame(loop);
+}
+function step(){
+  const R=S.cur;
+  if(R){
+    const tt=S.now-R.start;
+    // touches passed
+    while(R.seen < R.hops.length-1 && tt >= R.hops[R.seen].t0+R.hops[R.seen].T){ const h=R.hops[R.seen]; splash(h.x1,h.y1,R.hops[R.seen+1].vh,false); R.seen++; }
+    if(tt >= R.tEnd && !R.sunk){
+      const h=R.hops[R.hops.length-1];
+      if(tt >= R.tEnd + (R.end==='slow'?0.35:0.02)){
+        const ex=h.x1+Math.cos(h.head)*R.run, ey=h.y1+Math.sin(h.head)*R.run;
+        if(R.end==='slow') { splash(h.x1,h.y1,1.5,false); }
+        splash(ex,ey,3,true); R.sunk=true; R.ex=ex; R.ey=ey; finish(R); S.cur=null;
+      }
+    }
+  }
+  const t=S.now;
+  S.rings = S.rings.filter(g=>t-g.t<5);
+  S.drops = S.drops.filter(d=>t-d.t<d.T);
+}
+function splash(x,y,v,plop){
+  S.rings.push({x,y,t:S.now,big:plop?1.4:0.6+Math.min(1,v/12)*0.5});
+  const n=plop?10:4+Math.round(Math.min(6,v/2));
+  for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, s=(plop?1.2:0.4+v*0.06)*(0.5+Math.random());
+    S.drops.push({x,y,vx:Math.cos(a)*s*0.6,vy:Math.sin(a)*s*0.6,vz:(plop?1.6:0.8+v*0.08)*(0.6+Math.random()*0.6),t:S.now,T:0.25+Math.random()*0.35}); }
+}
+function draw(){
+  if(!base) return;
+  ctx.drawImage(base,0,0,W,H);
+  const t=S.now;
+  drawRipples(t);
+  // rings, far ones first
+  const rs=S.rings.slice().sort((a,b)=>b.x-a.x);
+  ctx.strokeStyle=C.ring;
+  for(const g of rs){
+    const age=t-g.t; const rad=0.05+0.55*Math.sqrt(age)*g.big;
+    const p=proj(g.x,g.y,0); const rx=rad*p[2], ry=rx*(CAMH/(g.x-CAMX))*1.0;
+    const a=Math.max(0,1-age/5)*0.85;
+    ctx.globalAlpha=a; ctx.lineWidth=Math.max(0.6,Math.min(2, p[2]*0.02));
+    ctx.beginPath(); ctx.ellipse(p[0],p[1],Math.max(rx,0.8),Math.max(ry,0.4),0,0,7); ctx.stroke();
+    if(age>0.4){ const r2=rad*0.6; ctx.globalAlpha=a*0.5; ctx.beginPath(); ctx.ellipse(p[0],p[1],Math.max(r2*p[2],0.6),Math.max(r2*p[2]*(CAMH/(g.x-CAMX)),0.3),0,0,7); ctx.stroke(); }
+  }
+  ctx.globalAlpha=1;
+  // drops
+  ctx.fillStyle=C.ring;
+  for(const d of S.drops){ const u=t-d.t; const z=d.vz*u-G*u*u/2; if(z<0) continue; const p=proj(d.x+d.vx*u,d.y+d.vy*u,z); const s=Math.max(0.7,0.012*p[2]); ctx.globalAlpha=0.8*(1-u/d.T); ctx.fillRect(p[0]-s/2,p[1]-s/2,s,s); }
+  ctx.globalAlpha=1;
+  // the stone
+  const R=S.cur;
+  if(R){
+    const tt=S.now-R.start; let q=posAt(R,tt);
+    if(tt>=R.tEnd){ const h=R.hops[R.hops.length-1]; const u=Math.min(1,(tt-R.tEnd)/0.35); q={x:h.x1+Math.cos(h.head)*R.run*u,y:h.y1+Math.sin(h.head)*R.run*u,z:0,tilt:h.tilt,roll:h.roll}; }
+    const a=STONES[R.stone].a;
+    const sh=proj(q.x,q.y,0), p=proj(q.x,q.y,q.z);
+    const rx=Math.max(1.6,a*p[2]), ry=Math.max(1,rx*0.42);
+    if(q.z>0.01){ ctx.fillStyle=C.shade; ctx.beginPath(); ctx.ellipse(sh[0],sh[1],rx,rx*0.25,0,0,7); ctx.fill(); }
+    ctx.fillStyle=C.stone; ctx.beginPath(); ctx.ellipse(p[0],p[1]-ry*0.5,rx,ry,(q.roll||0)*D2R,0,7); ctx.fill();
+  }
+}
+
+// ---- profile of the throws, side on ----
+function drawProf(){
+  const w=pcv.width/DPR, h=96; pctx.clearRect(0,0,w,h);
+  const done=S.throws.filter(R=>R.sunk);
+  let far=10; for(const R of done) far=Math.max(far,R.dist+1);
+  far=Math.ceil(far/5)*5;
+  const sx=x=>8+(w-16)*x/far, base=h-18, zs=(base-6)/1.1, sz=z=>base-Math.min(1.1,z)*zs;
+  pctx.strokeStyle=C.line; pctx.lineWidth=1; pctx.beginPath(); pctx.moveTo(4,base+.5); pctx.lineTo(w-4,base+.5); pctx.stroke();
+  pctx.fillStyle=C.mute; pctx.font='10px ui-monospace,Menlo,monospace'; pctx.textAlign='center';
+  const stepm = far>40?10:5;
+  for(let m=0;m<=far;m+=stepm){ pctx.fillText(m+(m===far?' m':''),sx(m),h-4); pctx.fillRect(Math.round(sx(m)),base,1,3); }
+  done.slice().reverse().forEach((R,idx,arr)=>{
+    const top = idx===arr.length-1;
+    pctx.strokeStyle= top?C.prof:C.old; pctx.lineWidth= top?1.4:1; pctx.globalAlpha= top?1:0.7;
+    pctx.beginPath(); let first=true;
+    for(const hp of R.hops){ const d0=Math.hypot(hp.x0,hp.y0); const N=Math.max(4,Math.round(hp.T*60));
+      for(let i=0;i<=N;i++){ const u=hp.T*i/N; const x=d0+hp.vh*u, z=Math.max(0,hp.z0+hp.vz0*u-G*u*u/2); if(first){pctx.moveTo(sx(x),sz(z));first=false;} else pctx.lineTo(sx(x),sz(z)); } }
+    pctx.lineTo(sx(R.dist),sz(0)); pctx.stroke();
+    if(top){ pctx.fillStyle=C.prof; for(const hp of R.hops.slice(1)){ pctx.beginPath(); pctx.arc(sx(Math.hypot(hp.x0,hp.y0)),base,1.6,0,7); pctx.fill(); } pctx.beginPath(); pctx.arc(sx(R.dist),base+3,2.4,0,7); pctx.fill(); }
+  });
+  pctx.globalAlpha=1;
+}
+
+// ---- controls ----
+const ORDER=['slate','pebble','heavy','shard','egg'];
+const NOTES={ slate:'thin and flat: spins true, the one to beat.', pebble:'a flat beach pebble, a little thick, a little lopsided.', heavy:'a heavy sandstone slab: needs speed, shrugs off chop.', shard:'a thin shard of slate: floats off a slow throw, but chop knocks it about.', egg:'a round one. Everyone tries one. It wobbles.' };
+const SHAPE={ slate:[24,7,0.1], pebble:[21,9,0.25], heavy:[25,11,0.15], shard:[18,4,0.4], egg:[15,12,0.05] };
+function drawStoneIcon(c,k){
+  const x=c.getContext('2d'); const d=2; c.width=104; c.height=68; x.setTransform(d,0,0,d,0,0);
+  const [rx,ry,sk]=SHAPE[k]; const r=rng(ORDER.indexOf(k)+3);
+  x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--mute').trim();
+  x.beginPath(); for(let i=0;i<=24;i++){ const a=i/24*Math.PI*2; const e=1+0.08*Math.sin(a*3+sk*9)+ (k==='shard'?0.25*Math.sin(a*2):0); x.lineTo(26+Math.cos(a)*rx*e + Math.sin(a)*sk*6, 18+Math.sin(a)*ry*e*0.55); } x.fill();
+  x.globalAlpha=.25; x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); x.beginPath(); x.ellipse(22,15,rx*0.45,ry*0.18,-.1,0,7); x.fill(); x.globalAlpha=1;
+}
+function buildStones(){
+  const box=$('stones'); box.innerHTML='';
+  for(const k of ORDER){ const b=document.createElement('button'); b.className=k===S.stone?'on':''; const c=document.createElement('canvas'); drawStoneIcon(c,k); b.appendChild(c); b.appendChild(document.createTextNode(STONES[k].name)); b.setAttribute('aria-pressed',k===S.stone);
+    b.onclick=()=>{ S.stone=k; buildStones(); renderBest(); drawTilt(); }; box.appendChild(b); }
+  $('snote').textContent=NOTES[S.stone];
+}
+function chips(id,attr,fn){ const box=$(id); box.querySelectorAll('button').forEach(b=>b.onclick=()=>{ box.querySelectorAll('button').forEach(o=>{o.classList.toggle('on',o===b);o.setAttribute('aria-pressed',o===b);}); fn(b.dataset[attr]); }); }
+chips('stance','h',v=>{S.h=+v;});
+chips('water','w',v=>{S.water=v; renderBest(); kick();});
+function drawTilt(){
+  const c=$('tcv'), x=c.getContext('2d'); x.setTransform(2,0,0,2,0,0); x.clearRect(0,0,110,66);
+  const wy=44; x.fillStyle=C.w0; x.globalAlpha=.8; x.fillRect(0,wy,110,22); x.globalAlpha=1;
+  x.strokeStyle=C.mute; x.lineWidth=1; x.beginPath(); x.moveTo(0,wy+.5); x.lineTo(110,wy+.5); x.stroke();
+  const a=S.tilt*D2R, L=48, cx=55, cy=wy-14;
+  // flight direction arrow
+  x.fillStyle=C.mute; x.font='9px ui-monospace,Menlo,monospace'; x.textAlign='right'; x.fillText('→ out', 106, 11);
+  x.save(); x.translate(cx,cy); x.rotate(-a);
+  x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--fg').trim();
+  const th=STONES[S.stone]===STONES.egg?9:S.stone==='heavy'?6:S.stone==='shard'?2.4:S.stone==='pebble'?4.5:3.4;
+  x.beginPath(); x.ellipse(0,0,L/2,th/2,0,0,7); x.fill(); x.restore();
+  // angle arc
+  x.strokeStyle=C.mute; x.setLineDash([2,2]); x.beginPath(); x.moveTo(cx-L/2-4,cy); x.lineTo(cx+L/2+6,cy); x.stroke(); x.setLineDash([]);
+  x.beginPath(); x.arc(cx,cy,L/2+3,-a,0); x.stroke();
+  $('tv').textContent=S.tilt+'°';
+}
+$('tilt').addEventListener('input',e=>{ S.tilt=+e.target.value; drawTilt(); });
+
+// ---- the swipe ----
+let pts=null;
+stage.addEventListener('pointerdown',e=>{ if(S.cur) return; pts=[[performance.now(),e.clientX,e.clientY]]; try{stage.setPointerCapture(e.pointerId);}catch(_){} e.preventDefault(); });
+stage.addEventListener('pointermove',e=>{ if(!pts) return; const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e]; for(const q of (ev.length?ev:[e])) pts.push([performance.now(),q.clientX,q.clientY]); });
+function endSwipe(e){
+  if(!pts) return; const P=pts; pts=null; if(P.length<3) return;
+  const a=P[0], b=P[P.length-1]; const up=a[2]-b[2]; if(up<H*0.08) return;
+  const tEnd=b[0];
+  const speedOver=(ms)=>{ let i=P.length-1; while(i>0 && tEnd-P[i][0]<ms) i--; const p=P[i]; const dt=(tEnd-p[0])/1000; if(dt<=0) return 0; return Math.hypot(b[1]-p[1],b[2]-p[2])/dt; };
+  // moving time only: drop the still lead-in
+  let k=0; while(k<P.length-1 && Math.hypot(P[k][1]-a[1],P[k][2]-a[2])<6) k++;
+  const lenPx=Math.hypot(b[1]-P[k][1],b[2]-P[k][2]); const dur=Math.max(0.03,(tEnd-P[Math.max(0,k-1)][0])/1000);
+  const mean=lenPx/dur, fast=speedOver(70)||mean;
+  const sp=fast/H;
+  const v=Math.max(3,Math.min(17,2+3.1*sp));
+  const q=fast/Math.max(1,mean);
+  const st=STONES[S.stone];
+  const spin=Math.max(0.5,Math.min(16,(2+13*Math.max(0,q-0.9))*(0.55+0.45*Math.min(1.2,v/12))*(0.5+0.5*st.flat)));
+  const aim=Math.max(-0.3,Math.min(0.3,Math.atan2(b[1]-a[1],up)*0.45));
+  throwWith({v, tilt:S.tilt, spin, aim, h:S.h, lift:0});
+}
+stage.addEventListener('pointerup',endSwipe);
+stage.addEventListener('pointercancel',()=>{pts=null;});
+
+window.addEventListener('resize',()=>{ size(); draw(); drawProf(); });
+size(); buildStones(); drawTilt(); renderBest(); draw(); drawProf();
+if(!window.__noRun) kick();
+window.__ducks={S,skim,STONES,WATERS,throwWith,step,draw,drawProf,posAt,finish,
+  run(th){ const R=throwWith(th); for(let i=0;i<4000 && !R.sunk;i++){ S.now+=1/60; step(); } draw(); return R; },
+  at(th,frac){ const R=throwWith(th); const T=R.tEnd*frac; for(let i=0;i<4000 && S.now-R.start<T;i++){ S.now+=1/60; step(); } draw(); return R; }};
+})();
+</script>
+</body>
+</html>
