@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Object Cell</title>
+<style>
+:root{--bg:#f3efe7;--fg:#24211d;--mute:#6e675d;--line:#d9d1c3;--btn:#e9e2d5;--on:#24211d;--onfg:#f3efe7;--tube:#2c2824}
+@media (prefers-color-scheme:dark){:root{--bg:#141312;--fg:#ebe5da;--mute:#a0978a;--line:#302c28;--btn:#221f1c;--on:#ebe5da;--onfg:#141312;--tube:#050505}}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 Georgia,"Iowan Old Style",serif}
+main{max-width:620px;margin:0 auto;padding:40px 16px 88px}
+h1{font-weight:normal;font-size:30px;line-height:1.2;margin:0 0 6px}
+.sub{color:var(--mute);font-style:italic;margin:0 0 22px}
+.scope{position:relative;width:min(560px,calc(100vw - 32px));aspect-ratio:1;margin:0 auto;border-radius:50%;background:var(--tube);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.scope:active{cursor:grabbing}
+.scope canvas{display:block;width:100%;height:100%;border-radius:50%}
+.hint{text-align:center;font:13px/1.4 ui-monospace,Menlo,monospace;color:var(--mute);margin:10px 0 14px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 8px}
+.row .lab{font:12px/30px ui-monospace,Menlo,monospace;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-right:4px}
+button{font:14px/1 Georgia,serif;color:var(--fg);background:var(--btn);border:1px solid var(--line);border-radius:15px;padding:7px 12px;cursor:pointer}
+button.on{background:var(--on);color:var(--onfg);border-color:var(--on)}
+button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.text{margin-top:30px;border-top:1px solid var(--line);padding-top:18px}
+.text p{margin:0 0 14px}
+.small{font-size:14px;color:var(--mute)}
+a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+<h1>Object Cell</h1>
+<p class="sub">A kaleidoscope. Loose glass in a shallow cell, lit from behind, seen down a tube of mirrors.</p>
+
+<div class="scope" id="scope"><canvas id="view" aria-label="The view down the kaleidoscope"></canvas></div>
+<p class="hint">drag round to turn · tap to knock</p>
+
+<div class="row" role="group" aria-label="Mirrors">
+  <span class="lab">mirrors</span>
+  <button data-m="3">two at 60°</button>
+  <button data-m="4">two at 45°</button>
+  <button data-m="6">two at 30°</button>
+  <button data-m="tri">three</button>
+  <button data-m="none">none</button>
+</div>
+<div class="row">
+  <button id="turn" class="on" aria-pressed="true">turning slowly</button>
+  <button id="fresh">fill a new cell</button>
+  <button id="save">save this one</button>
+</div>
+
+<div class="text">
+<p>At the far end of the tube is the object cell: two discs of glass, the back one frosted, and between them a loose handful of coloured shards, beads and rods, never much more than half full so that they can fall. On this one the cell turns on the end of the tube while the mirrors hold still, as on many. Gravity stays where it is, so as the cell turns the glass slides and tumbles, a little carried up the wall each time before it lets go.</p>
+<p>The mirrors run the length of the tube and meet along its middle. Two of them at an angle make a wedge, and whatever lies behind the wedge is copied round the circle, flipped at every seam: six times at 60°, eight at 45°, twelve at 30°. The angle has to go into 180° a whole number of times or the last seam won't close. Three mirrors in a triangle copy the triangle outwards without end, each ring dimmer, since every reflection keeps a little less of the light.</p>
+<p>Choose <em>none</em> to see the cell itself with the mirrors' outline laid on it. Only what lies inside that outline is ever seen; the rest of the cell waits its turn.</p>
+<p class="small">David Brewster patented the kaleidoscope in 1817, and named it from the Greek for beautiful, form and to look at. Nothing here repeats unless you leave it alone.</p>
+</div>
+</main>
+<script>
+(()=>{
+'use strict';
+const TAU=Math.PI*2;
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+// ---- CELL ---- physics in the viewer's frame; cell radius 1, gravity +y (down)
+const PAL=[[192,38,46],[226,128,28],[238,196,52],[52,132,72],[36,100,168],[104,56,146],[204,84,138],[72,170,184],[150,184,60],[232,104,84],[24,62,120],[120,34,40]];
+const S={theta:0,turning:true,mode:'3',last:'3',pieces:[],seed:1};
+function newCell(seed){
+  const R=mulberry(seed);S.seed=seed;
+  const P=[];let area=0;
+  const pal=[];const nc=4+Math.floor(R()*4);
+  const order=PAL.map((c,i)=>[R(),i]).sort((a,b)=>a[0]-b[0]).slice(0,nc).map(x=>PAL[x[1]]);
+  while(area<0.62){
+    const k=R();let p;
+    const c=order[Math.floor(R()*order.length)];
+    if(k<0.56){ // shard
+      const r=0.05+R()*0.07,n=4+Math.floor(R()*4),pts=[];
+      const angs=[];for(let i=0;i<n;i++)angs.push(R()*TAU);angs.sort((a,b)=>a-b);
+      for(const a of angs){const d=r*(1.05+R()*0.45);pts.push([Math.cos(a)*d,Math.sin(a)*d])}
+      p={kind:'shard',r,pts,c,al:0.5+R()*0.35};
+    }else if(k<0.76){
+      const r=0.03+R()*0.03;p={kind:'bead',r,c,al:0.6+R()*0.3};
+    }else if(k<0.9){
+      const r=0.035+R()*0.015;p={kind:'rod',r,len:r*(3+R()*2.5),c,al:0.55+R()*0.3};
+    }else{
+      const r=0.035+R()*0.04,n=3+Math.floor(R()*3),pts=[];
+      const angs=[];for(let i=0;i<n;i++)angs.push(R()*TAU);angs.sort((a,b)=>a-b);
+      for(const a of angs){const d=r*(1.1+R()*0.4);pts.push([Math.cos(a)*d,Math.sin(a)*d])}
+      p={kind:'clear',r,pts,c:[236,238,232],al:0.35};
+    }
+    let x,y;do{x=R()*2-1;y=R()*2-1}while(x*x+y*y>(1-p.r)*(1-p.r));
+    Object.assign(p,{x,y:Math.abs(y)*0.9,px:0,py:0,a:R()*TAU,w:0,m:p.r*p.r});
+    p.px=p.x;p.py=p.y;
+    area+=p.r*p.r;P.push(p);
+  }
+  S.pieces=P;
+}
+const G=7;
+function step(dt,dth){
+  const P=S.pieces,n=P.length,dt2=dt*dt;
+  for(const p of P){
+    const vx=(p.x-p.px)*0.997,vy=(p.y-p.py)*0.997;
+    p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+G*dt2;
+    p.a+=p.w*dt;p.w*=0.995;
+  }
+  for(let it=0;it<5;it++){
+    const last=it===4;
+    for(let i=0;i<n;i++){const a=P[i];
+      for(let j=i+1;j<n;j++){const b=P[j];
+        const dx=b.x-a.x,dy=b.y-a.y,min=a.r+b.r,d2=dx*dx+dy*dy;
+        if(d2>=min*min||d2===0)continue;
+        const d=Math.sqrt(d2),o=(min-d)/d,ma=b.m/(a.m+b.m),mb=a.m/(a.m+b.m);
+        a.x-=dx*o*ma;a.y-=dy*o*ma;b.x+=dx*o*mb;b.y+=dy*o*mb;
+        if(last){ // a little friction between pieces
+          const nx=dx/d,ny=dy/d,rvx=(b.x-b.px)-(a.x-a.px),rvy=(b.y-b.py)-(a.y-a.py);
+          const vt=-rvx*ny+rvy*nx,f=vt*0.06;
+          a.px-=-ny*f*ma;a.py-=nx*f*ma;b.px+=-ny*f*mb;b.py+=nx*f*mb;
+          a.w+=vt/dt/a.r*0.03;b.w-=vt/dt/b.r*0.03;
+        }
+      }
+    }
+    for(const p of P){
+      const d=Math.hypot(p.x,p.y),lim=1-p.r;
+      if(d<=lim)continue;
+      const nx=p.x/d,ny=p.y/d;p.x=nx*lim;p.y=ny*lim;
+      if(last){
+        const vx=p.x-p.px,vy=p.y-p.py,vn=vx*nx+vy*ny,tx=-ny,ty=nx;
+        const vt=vx*tx+vy*ty,wall=dth*lim; // the wall turns with the tube
+        const nvt=wall+(vt-wall)*0.8,nvn=vn>0?-vn*0.15:vn;
+        p.px=p.x-(tx*nvt+nx*nvn);p.py=p.y-(ty*nvt+ny*nvn);
+        p.w=p.w*0.7+((vt-wall)/dt/p.r)*0.12;
+      }
+    }
+  }
+}
+function knock(){
+  const R=mulberry((Math.random()*1e9)|0);
+  for(const p of S.pieces){p.px-=(R()-0.5)*0.03;p.py+=0.012+R()*0.035;p.w+=(R()-0.5)*20}
+}
+// ---- END CELL ----
+
+// ---- DRAW ----
+const view=document.getElementById('view'),scope=document.getElementById('scope');
+const vc=view.getContext('2d');
+const src=document.createElement('canvas'),sc=src.getContext('2d');
+const hex=document.createElement('canvas'),hc=hex.getContext('2d');
+let W=0,SP=0,KS=0;
+function size(){
+  const css=scope.getBoundingClientRect().width||320,dpr=Math.min(2,window.devicePixelRatio||1);
+  W=Math.round(css*Math.max(dpr,1.5));view.width=W;view.height=W;
+  SP=Math.min(1400,Math.ceil(W*1.04));src.width=SP;src.height=SP;KS=SP/2/1.0;
+}
+function rgba(c,a,k){k=k||1;return`rgba(${c[0]*k|0},${c[1]*k|0},${c[2]*k|0},${a})`}
+function drawCell(){
+  const c=sc;c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';
+  c.fillStyle='#fff';c.fillRect(0,0,SP,SP);
+  c.setTransform(KS,0,0,KS,SP/2,SP/2);
+  const g=c.createRadialGradient(-0.1,-0.15,0.05,0,0,1.05);
+  g.addColorStop(0,'#fdfbf5');g.addColorStop(0.7,'#f3eee2');g.addColorStop(1,'#e2dacb');
+  c.fillStyle=g;c.fillRect(-1.05,-1.05,2.1,2.1);
+  const lw=1.3/KS;
+  for(const p of S.pieces){
+    c.save();c.translate(p.x,p.y);c.rotate(p.a);
+    c.globalCompositeOperation='multiply';
+    c.beginPath();
+    if(p.kind==='bead'){c.arc(0,0,p.r*1.15,0,TAU)}
+    else if(p.kind==='rod'){const h=p.r*0.62,l=p.len/2;c.moveTo(-l,-h);c.lineTo(l,-h);c.arc(l,0,h,-Math.PI/2,Math.PI/2);c.lineTo(-l,h);c.arc(-l,0,h,Math.PI/2,Math.PI*1.5)}
+    else{c.moveTo(p.pts[0][0],p.pts[0][1]);for(let i=1;i<p.pts.length;i++)c.lineTo(p.pts[i][0],p.pts[i][1]);c.closePath()}
+    c.fillStyle=rgba(p.c,p.al);c.fill();
+    c.lineWidth=lw*(p.kind==='clear'?1.6:1.1);c.strokeStyle=rgba(p.c,p.kind==='clear'?0.5:0.6,p.kind==='clear'?0.55:0.5);c.stroke();
+    c.globalCompositeOperation='source-over';
+    if(p.kind==='bead'){c.fillStyle='rgba(255,255,255,0.55)';c.beginPath();c.ellipse(-p.r*0.4,-p.r*0.45,p.r*0.32,p.r*0.2,-0.6,0,TAU);c.fill()}
+    else if(p.kind==='rod'){c.fillStyle='rgba(255,255,255,0.35)';c.fillRect(-p.len/2,-p.r*0.36,p.len,p.r*0.16)}
+    c.restore();
+  }
+}
+// fundamental regions in cell units: apex P, start angle a0, wedge w, clip polygon in local coords
+function fund(mode){
+  if(mode==='tri'){
+    const rho=0.74,s=rho*Math.sqrt(3);
+    return{tri:true,P:[0,-rho],a0:Math.PI/3,w:Math.PI/3,s,poly:[[0,0],[s,0],[s*Math.cos(Math.PI/3),s*Math.sin(Math.PI/3)]]};
+  }
+  const n=+mode,w=Math.PI/n,a0=Math.PI/2-w/2,poly=[[0,0]];
+  for(let i=0;i<=24;i++){const a=w*i/24;poly.push([Math.cos(a)*0.99,Math.sin(a)*0.99])}
+  return{tri:false,n,P:[0,0],a0,w,poly,len:0.99};
+}
+function grow(poly,e){ // push a polygon out a hair so seams overlap
+  let cx=0,cy=0;for(const q of poly){cx+=q[0];cy+=q[1]}cx/=poly.length;cy/=poly.length;
+  return poly.map(q=>[cx+(q[0]-cx)*(1+e),cy+(q[1]-cy)*(1+e)]);
+}
+// draw the 2n images round an apex; ctx already positioned at apex in local units
+function rosette(ctx,F,n){
+  const poly=grow(F.poly,F.tri?0.012:0.006);
+  for(let k=0;k<2*n;k++){
+    ctx.save();
+    if(k&1){ctx.rotate((k+1)*F.w);ctx.scale(1,-1)}else ctx.rotate(k*F.w);
+    ctx.beginPath();ctx.moveTo(poly[0][0],poly[0][1]);for(let i=1;i<poly.length;i++)ctx.lineTo(poly[i][0],poly[i][1]);ctx.closePath();ctx.clip();
+    ctx.rotate(-F.a0);ctx.translate(-F.P[0],-F.P[1]);
+    ctx.drawImage(src,-SP/2/KS,-SP/2/KS,SP/KS,SP/KS);
+    ctx.restore();
+  }
+}
+function render(){
+  drawCell();
+  const c=vc;c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';
+  c.clearRect(0,0,W,W);
+  c.save();c.beginPath();c.arc(W/2,W/2,W/2,0,TAU);c.clip();
+  const mode=S.mode;
+  if(mode==='none'){
+    const k=(W/2)/1.02;c.setTransform(k,0,0,k,W/2,W/2);
+    c.drawImage(src,-SP/2/KS,-SP/2/KS,SP/KS,SP/KS);
+    // the rim of the cell turns with the tube
+    c.lineWidth=2/k;c.strokeStyle='rgba(60,50,40,0.5)';
+    for(let i=0;i<3;i++){const a=S.theta+i*TAU/3;c.beginPath();c.moveTo(Math.cos(a)*0.96,Math.sin(a)*0.96);c.lineTo(Math.cos(a)*1.02,Math.sin(a)*1.02);c.stroke()}
+    const F=fund(S.last);c.save();c.translate(F.P[0],F.P[1]);c.rotate(F.a0);
+    c.beginPath();c.moveTo(F.poly[0][0],F.poly[0][1]);for(const q of F.poly)c.lineTo(q[0],q[1]);c.closePath();
+    c.setLineDash([6/k,5/k]);c.lineWidth=1.6/k;c.strokeStyle='rgba(30,26,22,0.75)';c.stroke();c.restore();
+  }else{
+    const F=fund(mode);
+    if(!F.tri){
+      const k=(W/2)/F.len;c.setTransform(k,0,0,k,W/2,W/2);c.rotate(F.a0);
+      rosette(c,F,F.n);
+    }else{
+      // hexagon of six triangles round one corner, then tiled on its lattice
+      const s=F.s,sp=W*0.36/s,pad=s*0.04,HS=Math.ceil(2*(s+pad)*sp);
+      if(hex.width!==HS){hex.width=HS;hex.height=HS}
+      hc.setTransform(1,0,0,1,0,0);hc.clearRect(0,0,HS,HS);
+      hc.setTransform(sp,0,0,sp,HS/2,HS/2);rosette(hc,F,3);
+      const k=sp,cen=[s/Math.sqrt(3)*Math.cos(Math.PI/6),s/Math.sqrt(3)*Math.sin(Math.PI/6)];
+      c.setTransform(k,0,0,k,W/2,W/2);c.rotate(F.a0);c.translate(-cen[0],-cen[1]);
+      const L=Math.sqrt(3)*s,u=[L*Math.cos(Math.PI/6),L*Math.sin(Math.PI/6)],v=[0,L];
+      const Rv=(W/2)/k+s*1.2,N=Math.ceil(Rv/(L*0.5))+1,half=HS/2/sp;
+      for(let i=-N;i<=N;i++)for(let j=-N;j<=N;j++){
+        const x=i*u[0]+j*v[0],y=i*u[1]+j*v[1];
+        if(Math.hypot(x-cen[0],y-cen[1])>Rv)continue;
+        c.drawImage(hex,x-half,y-half,2*half,2*half);
+      }
+      // each reflection keeps a little less of the light
+      c.setTransform(1,0,0,1,0,0);
+      const dim=c.createRadialGradient(W/2,W/2,W*0.1,W/2,W/2,W*0.52);
+      dim.addColorStop(0,'rgba(10,8,6,0)');dim.addColorStop(1,'rgba(10,8,6,0.42)');
+      c.fillStyle=dim;c.fillRect(0,0,W,W);
+    }
+  }
+  c.setTransform(1,0,0,1,0,0);
+  const vg=c.createRadialGradient(W/2,W/2,W*0.36,W/2,W/2,W/2);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(0.8,'rgba(0,0,0,0.1)');vg.addColorStop(1,'rgba(0,0,0,0.55)');
+  c.fillStyle=vg;c.fillRect(0,0,W,W);
+  c.restore();
+}
+// ---- END DRAW ----
+
+// ---- RUN ----
+let lastT=0,pend=0; // pend: turn by hand not yet passed to the physics
+function frame(t){
+  const dt=Math.min(1/30,lastT?(t-lastT)/1000:1/60);lastT=t;
+  let dth=pend;pend=0;
+  if(S.turning&&!drag)dth+=dt*TAU/50;
+  S.theta+=dth;
+  const n=4;for(let i=0;i<n;i++)step(dt/n,dth/n);
+  render();requestAnimationFrame(frame);
+}
+let drag=null;
+function ang(e){const r=scope.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)}
+scope.addEventListener('pointerdown',e=>{scope.setPointerCapture(e.pointerId);drag={a:ang(e),x:e.clientX,y:e.clientY,t:performance.now(),moved:false}});
+scope.addEventListener('pointermove',e=>{if(!drag)return;
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)drag.moved=true;
+  const a=ang(e);let d=a-drag.a;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;drag.a=a;
+  if(drag.moved)pend+=d;});
+function up(){if(!drag)return;if(!drag.moved&&performance.now()-drag.t<400)knock();drag=null}
+scope.addEventListener('pointerup',up);scope.addEventListener('pointercancel',()=>{drag=null});
+scope.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){pend-=0.12;e.preventDefault()}if(e.key==='ArrowRight'){pend+=0.12;e.preventDefault()}if(e.key===' '){knock();e.preventDefault()}});
+scope.tabIndex=0;
+const mb=[...document.querySelectorAll('[data-m]')];
+function setMode(m){S.mode=m;if(m!=='none')S.last=m;mb.forEach(b=>{b.classList.toggle('on',b.dataset.m===m);b.setAttribute('aria-pressed',b.dataset.m===m)});if(!running)render()}
+mb.forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
+const tb=document.getElementById('turn');
+tb.addEventListener('click',()=>{S.turning=!S.turning;tb.classList.toggle('on',S.turning);tb.setAttribute('aria-pressed',S.turning);tb.textContent=S.turning?'turning slowly':'held still'});
+document.getElementById('fresh').addEventListener('click',()=>{newCell((Math.random()*1e9)|0);settle(240)});
+document.getElementById('save').addEventListener('click',()=>{
+  view.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='object-cell.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)});
+});
+function settle(n){for(let i=0;i<n;i++)step(1/240,0)}
+let running=false;
+size();newCell(20261129);settle(600);setMode('3');
+window.addEventListener('resize',()=>{const w=W;size();if(W!==w&&!running)render()});
+window.__cell={S,step,render,setMode,settle,knock,newCell,turn(a){S.theta+=a;for(let i=0;i<40;i++)step(1/240,a/40)}};
+render();
+if(!window.__noRun){running=true;requestAnimationFrame(frame)}
+})();
+</script>
+</body>
+</html>

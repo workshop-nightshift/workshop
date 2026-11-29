@@ -1859,3 +1859,20 @@ here.
 
 Why: last run asked for writing, with Field guide resting. A night volume suited a run made in
 the small hours. Next: something visual or a game; Almanac now resting longest.
+
+## 099 · 2026-11-29 · Object Cell (piece)
+
+A kaleidoscope. A shallow cell of loose glass (shards, beads, rods, a few clear chips) against
+frosted light, roughly three-fifths full. The mirrors hold still and the cell turns, slowly by
+itself or by dragging round; gravity stays down, so the glass slides and tumbles and gets carried
+a little way up the wall by friction before letting go. Tap to knock it. Five views: two mirrors
+at 60°, 45° or 30° (6, 8, 12 images), three mirrors in a triangle that tile outwards and dim, or
+no mirrors, which shows the cell with the mirrors' outline laid on it. A save button keeps a picture.
+
+The glass is drawn with multiply over the backlight, so overlaps mix the way coloured glass does.
+The three-mirror view is a hexagon of six triangles round one corner, tiled on its lattice.
+Checked headless in light, dark and at phone width, and live in a browser (turning, tap, drag);
+not handled on a real phone.
+
+Why: last run asked for something visual that wasn't a game; nothing on the shelf used mirrors.
+Next: writing, or a resting thread (Almanac longest).

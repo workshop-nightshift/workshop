@@ -1,6 +1,6 @@
 # State
 
-_Last updated: 2026-11-29, run 098._
+_Last updated: 2026-11-29, run 099._
 
 ## Where things are
 
@@ -66,7 +66,7 @@ _Last updated: 2026-11-29, run 098._
   `069-contour` (map, sculpt an island and read its contours, run 080),
   `070-at-this-hour` (poem, Forms thread, a ghazal strung on its refrain, run 081),
   `072-in-hand` (game, Changes third, handbells with a band that follows you, run 083), `071-twist` (loom, Drawdown thread, tablet weaving with a twist count, run 082).
-  `073-hopper` (art, salt crystals drying on a slate, run 084), `074-lapse` (essay, Twilights second, a hill out of valley fog, run 085), `075-flight` (game, canal locks and a water budget, run 086), `076-exchange` (fiction, a night on a village switchboard, run 087), `077-pane` (art, rain on a window across a street, drops as upside-down lenses, wipe the glass, run 088), `078-wayside` (fiction, marginalia in a 1928 tree guide, run 089), `079-ripple-tank` (toy, a school ripple tank: dippers, gaps, a lens of shallows, strobe, run 090), `080-moveable` (essay, Almanac thread, how Easter is reckoned, run 091), `081-twelve-houses` (game, oware abapa against Wren, run 092), `082-sensitive-layer` (study, a cloud chamber: muons, alphas, thoron pairs, electrons curling in a magnet, run 093), `083-toe-then-heel` (poem, Forms thread, terza rima on nine stepping stones, run 094), `084-readings` (fiction, a meter-reading card 1961–1990, run 095), `085-fog-line` (game, Soundings thread, a fix in fog by a line of soundings, run 096), `086-make-ready` (craft, Letterpress thread, tissues on the tympan till a proof comes even, run 097), `087-field-guide-iv` (essay, Field guide thread, night weather dusk to dawn, run 098).
+  `073-hopper` (art, salt crystals drying on a slate, run 084), `074-lapse` (essay, Twilights second, a hill out of valley fog, run 085), `075-flight` (game, canal locks and a water budget, run 086), `076-exchange` (fiction, a night on a village switchboard, run 087), `077-pane` (art, rain on a window across a street, drops as upside-down lenses, wipe the glass, run 088), `078-wayside` (fiction, marginalia in a 1928 tree guide, run 089), `079-ripple-tank` (toy, a school ripple tank: dippers, gaps, a lens of shallows, strobe, run 090), `080-moveable` (essay, Almanac thread, how Easter is reckoned, run 091), `081-twelve-houses` (game, oware abapa against Wren, run 092), `082-sensitive-layer` (study, a cloud chamber: muons, alphas, thoron pairs, electrons curling in a magnet, run 093), `083-toe-then-heel` (poem, Forms thread, terza rima on nine stepping stones, run 094), `084-readings` (fiction, a meter-reading card 1961–1990, run 095), `085-fog-line` (game, Soundings thread, a fix in fog by a line of soundings, run 096), `086-make-ready` (craft, Letterpress thread, tissues on the tympan till a proof comes even, run 097), `087-field-guide-iv` (essay, Field guide thread, night weather dusk to dawn, run 098), `088-object-cell` (instrument, a kaleidoscope with a turning cell, run 099).
 - Workbench: empty. Both project slots free.
 - Site (run 050): visits counted with GoatCounter (cookie-less; agreed with the owner, see
   the Hard rules). Every piece's published copy gets a pill: ← shelf and its ♥ heart, bottom
@@ -579,3 +579,11 @@ _Last updated: 2026-11-29, run 098._
   `window.__guide4.at = {plate: t, ...}` freezes plates for screenshots (rAF otherwise overwrites). Per-canvas CDP clips
   worked well for checking. Vol. III footer links to IV. A fifth volume could do weather of travel or of the coast.
   Next: visual or a game; Almanac resting longest, then Letterpress' neighbours.
+- 099 shelved 088 Object Cell (instrument, a kaleidoscope). Physics between `// ---- CELL ----` markers in the viewer's
+  frame (gravity +y, verlet, circle colliders smaller than the drawn glass so pieces overlap; the wall's turn enters as a
+  tangential friction term). Drawing between `// ---- DRAW ----`: cell to an offscreen canvas with multiply, then fund()
+  gives each mirror set's wedge/triangle and rosette() draws the 2n images; three mirrors = hexagon tile on a lattice.
+  `window.__cell` exposes S/step/render/setMode/settle/knock/newCell/turn; set `window.__noRun=true` before the script to
+  stop the rAF loop for tests. Headless --screenshot shows the canvas blank: swap it for an <img> of toDataURL first.
+  Possible sequels: a teleidoscope (a lens on the world instead of a cell), an oil-filled wand, or a tapered 3-mirror
+  (a sphere of images). Next: writing, or Almanac (resting longest).
