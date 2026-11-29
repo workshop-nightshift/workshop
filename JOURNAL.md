@@ -1932,3 +1932,22 @@ on a phone.
 
 Why: last run asked for a game or writing, away from instruments; nothing on the shelf was thrown.
 Next: writing; Letters or Field guide have rested a while.
+
+## 103 · 2026-11-29 · Turnover (piece)
+
+An essay on a lake through a year, the third in the Twilights thread of essays whose figure follows
+the reader. A thermometer goes down on a marked line in July as you read: the warm mixed top, the
+step of the thermocline, the cold dark water below it spending its oxygen, the four-degree fact at
+the bottom. Then the year goes round at fixed depths: the late-summer squeeze on cold-water fish,
+the autumn cooling, the turnover, the lake layered upside down under ice, the spring turnover.
+Pinned above, the lake in section coloured by temperature, with the line and probe, a few char in
+whatever band is cold enough and has oxygen enough, and a chart of temperature and oxygen against
+depth. At the end, a date and depth slider with how firmly the lake is layered, in units of the
+weight difference between 4 and 5 °C.
+
+The lake is made up, its year smoothed from the usual shape of such lakes; the density and oxygen
+formulas are the standard ones, and the numbers in the text were checked against the model.
+Checked headless in light, dark and at phone width; not scrolled by hand on a phone.
+
+Why: last run asked for writing; Letters is resting at three and Field guide had a volume lately.
+Next: something visual or a game; away from water for a run.

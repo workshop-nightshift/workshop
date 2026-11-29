@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turnover</title>
+<style>
+:root{
+  --bg:#f1f3f0; --ink:#20262a; --soft:#62696d; --rule:#d2d8d4; --accent:#2f6f78; --card:#f8faf8; --dark:0;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#11161a; --ink:#dfe3e0; --soft:#939b9c; --rule:#283036; --accent:#7cc2c8; --card:#171d22; --dark:1; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:18px/1.62 Georgia,"Iowan Old Style","Palatino Linotype",serif;}
+#figwrap{position:sticky;top:0;z-index:2;height:min(40vh,290px);min-height:220px;background:var(--bg);border-bottom:1px solid var(--rule)}
+#fig{display:block;width:100%;height:100%}
+#gauge{position:absolute;left:10px;top:7px;font:12px/1.35 ui-monospace,Menlo,monospace;color:#1b2226;
+  background:rgba(246,248,246,.8);padding:4px 7px;border-radius:6px;pointer-events:none;max-width:calc(58% - 20px)}
+#gauge b{font-weight:600;font-size:14px}
+@media (prefers-color-scheme: dark){ #gauge{background:rgba(16,20,24,.8);color:#e4e8e4} }
+main{max-width:36rem;margin:0 auto;padding:0 16px 4rem}
+h1{font-weight:normal;font-size:2.1rem;letter-spacing:.01em;margin:2.2rem 0 .2rem}
+.sub{color:var(--soft);font-style:italic;margin:0 0 2rem}
+h2{font-weight:normal;font-size:1.05rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:3.2rem 0 .6rem}
+h2 span{letter-spacing:0;text-transform:none;color:var(--soft);font-style:italic;font-size:.95rem;margin-left:.4em}
+p{margin:0 0 1.05rem}
+.sec{min-height:70vh}
+.sec.last{min-height:40vh}
+#tool{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px;margin-top:1rem}
+#tool label{display:block;font-size:.9rem;color:var(--soft);margin:.2rem 0}
+#tool .row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+#tool .row>div{flex:1 1 12rem}
+#tool output{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+td{padding:5px 4px;border-bottom:1px solid var(--rule);vertical-align:top}
+td:nth-child(2){text-align:right;white-space:nowrap}
+td i{color:var(--soft)}
+.note{font-size:.85rem;color:var(--soft);margin-top:.7rem}
+</style>
+</head>
+<body>
+<div id="figwrap"><canvas id="fig" aria-label="A lake in cross-section, coloured by temperature, with a thermometer let down on a line, and beside it a chart of temperature and oxygen against depth"></canvas><div id="gauge"></div></div>
+<main>
+<h1>Turnover</h1>
+<p class="sub">An essay in metres and months. The line goes down as you read, and then the year goes round.</p>
+
+<section class="sec" data-d="0" data-m="6.6">
+<p>In the middle of July the lake is the warmest thing for miles. You can swim in it, almost comfortably, if you keep to the top: the water around your shoulders is the temperature of a cool bath, and the stones at the edge are warm underfoot. Then you tread water, and let your legs hang, and your feet find something else entirely. It is as though the lake had a floor of cold a little way down, and you have put your toes through it.</p>
+<p>The way to see what is going on is to row out to the deep part, forty metres of water over mud, and let a thermometer down on a line. Mine is a probe on a long cable with a bit of tape every metre. You lower it, wait for the number to settle, write it down, and lower it again.</p>
+</section>
+
+<section class="sec" data-d="4" data-m="6.6">
+<h2>The warm top <span>0 to 8 m</span></h2>
+<p>For the first several metres almost nothing happens. Nineteen degrees at the surface; nineteen at two metres; nineteen at five. The number sits there as if the probe were stuck.</p>
+<p>This is the layer the summer has made. The sun's warmth goes into the top of the lake, most of it into the first metre or two, and if nothing stirred the water it would stay there in a thin hot skin. But the wind stirs it. Every breeze across the surface drags the top along, sets up waves and small eddies, and folds the warm skin down into the water under it. The result is a layer that is warm all through and well mixed, as even as a pan of soup that somebody keeps stirring. Its depth is how far down the wind can reach. On a big lake with a long fetch that might be fifteen metres; on a small sheltered one, two or three.</p>
+</section>
+
+<section class="sec" data-d="10" data-m="6.6">
+<h2>The step <span>8 to 14 m</span></h2>
+<p>Then, over a couple of metres, the number falls. Seventeen. Fourteen. Eleven. Nine. In the space of a tall man's height the water has gone from swimming weather to something that makes your hands ache.</p>
+<p>This is the thermocline: the depth where the temperature drops fastest, a degree or more for every metre. It is the cold floor your feet found from the surface, and it is not really a floor at all, just a change in the water. But it behaves like one. A diver going through it can see it: the water shimmers, the way air shimmers over a road, because warm and cold water bend light differently. Anything sinking slowly, a dead leaf, a cloud of plankton, can pause there and hang.</p>
+</section>
+
+<section class="sec" data-d="12" data-m="6.6">
+<h2>Why it holds <span>a lid of a few degrees</span></h2>
+<p>Warm water is lighter than cold water, so the warm layer floats. That much is obvious. What is less obvious is how firmly it floats, and that this depends on where on the thermometer you are.</p>
+<p>Between four degrees and five, water barely changes weight at all: a litre of one is heavier than a litre of the other by less than a hundredth of a gram. Between nineteen and twenty the same one degree makes about a fifth of a gram of difference, roughly twenty-five times as much. People who study lakes measure the strength of a layering in exactly this way, in units of the difference between four degrees and five. A lake with nineteen-degree water lying on six-degree water is layered nearly two hundred of those units firmly. The wind, which could stir the top all morning, cannot lift that weight of cold water up through the warm. So the cold stays down. It has stayed down since about May.</p>
+<p>It is the same trick as fog in a valley, with the warm layer on top acting as a lid, except that here the lid is the warm part, and what it seals in is a whole sunless lake underneath.</p>
+</section>
+
+<section class="sec" data-d="22" data-m="6.6">
+<h2>The cold below <span>14 to 38 m</span></h2>
+<p>Below the step the numbers go quiet again. Six degrees. Five and a half. Five and a half. They will barely move from here to the bottom, and they will barely move from now until October. This deep water was last at the surface in the spring, when the lake was all one temperature, and it has been shut away ever since.</p>
+<p>It is also dark. By ten or twelve metres in a lake like this one, only about a hundredth of the daylight is left, which is roughly the least that a green alga can live on. So nothing makes oxygen down here. Things only use it: bacteria in the mud, and in the water, working through the slow rain of dead plankton and pollen and droppings that falls out of the bright layer above. All summer the deep water is spending the oxygen it was given in April and getting none back. In a clear, poor upland lake there is plenty to last. In a lake fed by farmland, rich and green at the top, there may be none left by the end of August.</p>
+<p>Some fish live here by choice. Char, which came into these lakes behind the ice and stayed, want water colder than ten degrees, and in high summer the only such water is under the step.</p>
+</section>
+
+<section class="sec" data-d="39" data-m="6.6">
+<h2>The bottom <span>38 to 40 m</span></h2>
+<p>At the bottom the probe reads five and a half degrees, and comes up smelling faintly of the mud it touched.</p>
+<p>The deep water of a deep lake in a cool climate sits not far above four degrees through most of the year, and the reason is one of the odd facts about water. Most liquids get steadily heavier as they cool. Water does that until about four degrees, and then, colder still, it gets lighter again. So four-degree water is the heaviest water there is, and in a lake, given time, it is what ends up at the bottom.</p>
+</section>
+
+<section class="sec" data-d="17" data-m="8.6">
+<h2>Late summer <span>the squeeze</span></h2>
+<p>By September the line tells a slightly different story. The top has cooled a degree or two from its peak, and the warm layer has thickened, eating down into the cold: every cool night chills the surface water, which sinks and mixes, so the step moves deeper week by week. Meanwhile, at the other end of the column, the oxygen is still going.</p>
+<p>For a cold-water fish this is the hard part of the year. Above the step it is too warm. Near the bottom, in a richer lake, there is too little oxygen to breathe. What is left is a band of water in between, getting thinner from both sides, and the char crowd into it. In a bad year it closes altogether.</p>
+<p>The step is not even still. After a strong wind has piled warm water up at one end of the lake, the whole thermocline tilts, deeper downwind, shallower upwind, and when the wind drops it rocks back and forth like water in a bath, for days, with a swing of several metres. Up on the surface the lake looks perfectly calm. Fishermen sometimes find the cold water, and the fish in it, at quite a different depth from the day before.</p>
+</section>
+
+<section class="sec" data-d="21" data-m="9.8">
+<h2>Autumn <span>the top comes down to meet the bottom</span></h2>
+<p>In October the nights get long and the lake starts giving its summer back. Each evening the surface loses heat to the sky. The chilled water at the top is heavier than the water just below it, so it sinks, and warmer water rises to take its place and be chilled in turn. A lake cools the way a cup of tea does, by turning itself over a little at a time, from the top down.</p>
+<p>So the warm layer gets cooler and deeper together. The step sinks to fifteen metres, to twenty, to twenty-five, and gets weaker as it goes, because there are fewer degrees across it, and those degrees are the cheap ones near the bottom of the thermometer, where water hardly changes its weight. The lid is thinning.</p>
+</section>
+
+<section class="sec" data-d="26" data-m="10.5">
+<h2>Turnover <span>one gale, top to bottom</span></h2>
+<p>Then comes a week, usually around the end of October or into November, when the top has cooled to within a few tenths of a degree of the bottom. Now the whole lake, all forty metres of it, is very nearly one weight, and nothing holds it in layers any more. The next good gale does what it has been unable to do since spring. It stirs the lake to the bottom.</p>
+<p>The deep water, which has been in the dark since April, comes up into the light and the air. Oxygen goes down to the mud for the first time in half a year. The char spread out. In a rich lake whose bottom has gone foul, the first mixing can bring up a breath of rotten eggs and a brown tinge of iron, and fish in a small pond may even die of it, but in a lake like this one it is only a turning over, unseen, something you would know about only from the line.</p>
+<p>Limnologists call it the turnover, or the overturn. A thermometer let down in the second week of November reads the same at every mark: six degrees, six, six, six, all the way to the mud.</p>
+</section>
+
+<section class="sec" data-d="3" data-m="13.3">
+<h2>Under the ice <span>the other way up</span></h2>
+<p>The cooling goes on, and the whole lake goes on mixing as it cools, down through five degrees and down to four. Then the odd fact about water comes back. Below four degrees, the chilled water at the top is lighter than what lies beneath. It stops sinking. The lake stops turning over, and the cold stays at the top, where it can get colder still, and one still night in late December it freezes.</p>
+<p>In February the line goes down through a hole cut in the ice. Directly under the ice the water is at freezing. A metre down, a degree. By four or five metres it has climbed back to nearly four, and there it stays, all the way to the bottom. The lake is layered again, upside down: the coldest water on top and the warmest below. This is why lakes freeze from the top and not the bottom, and why the fish are still there in spring, having spent the winter in water at four degrees, slowly, in the dark, under a roof.</p>
+<p>Where the winters are milder, as with most of the deep lakes in Britain, the ice never comes. Those lakes turn over in autumn and simply stay mixed all winter, cooling as one, until the spring warms the top again. Once a year, instead of twice.</p>
+</section>
+
+<section class="sec" data-d="12" data-m="15.6">
+<h2>Spring <span>and round again</span></h2>
+<p>The ice goes out in the first days of April, rotten and grey, in a day or two of wind. Now the sun warms the surface, and the surface water, being nearly freezing, warms towards four degrees, getting heavier as it does. So in spring the warming water sinks. For a week or two, the lake is again one temperature from top to bottom, and the wind stirs it all again: the spring turnover, shorter than the autumn one, often hardly noticed. The deep water gets its new oxygen. That is the supply it will spend all summer.</p>
+<p>And then the surface passes four degrees, and keeps warming, and gets lighter as it warms. Sometime in May, on a still and sunny week, the top stops sinking, the wind can no longer push it down, and a warm layer starts to float.</p>
+</section>
+
+<section class="sec" data-d="5" data-m="17.0">
+<p>By June your feet will find the cold floor again. Lakes that turn over twice a year are called dimictic, which is a dry word for something that happens on such a scale: a whole body of water standing on end, without a sound, in a week that most of the people living round it never notice.</p>
+<p>Below is the same lake for any day of the year and any depth you like.</p>
+</section>
+
+<section class="sec last" data-tool="1">
+<h2>The line <span>any month, any depth</span></h2>
+<div id="tool">
+  <div class="row">
+    <div><label for="mm">Date <output id="mmv"></output></label><input id="mm" type="range" min="0" max="12" step="0.05" value="6.6"></div>
+    <div><label for="dd">Depth <output id="ddv"></output></label><input id="dd" type="range" min="0" max="40" step="0.5" value="10"></div>
+  </div>
+  <table id="tab"></table>
+  <p class="note">A made-up lake, forty metres deep, in hill country cold enough to freeze most winters; its year is smoothed from the usual shape of such lakes, not measured. Water density from the standard formula for pure water; oxygen at saturation from the usual fit, then drawn down below the step through the summer. “Cold-water band” means colder than 10 °C with more than 6 mg of oxygen in a litre, roughly what char need.</p>
+</div>
+</section>
+</main>
+<script>
+(function(){
+'use strict';
+function clamp(x,a,b){return x<a?a:x>b?b:x;}
+function lerp(a,b,t){return a+(b-a)*t;}
+function wrap(m){m=m%12;return m<0?m+12:m;}
+
+/* ---- LAKE ---- */
+var DEPTH=40;
+/* knots: month (0 = 1 Jan, 12 = next 1 Jan), surface T, bottom T, step depth, step width, ice (m), bottom O2 fraction */
+var K=[
+  [0.5, 0.3,3.9, 2.5, 4, 0.25,0.86],
+  [1.5, 0.2,3.8, 2.5, 4, 0.35,0.80],
+  [2.5, 0.8,3.8, 3,   5, 0.22,0.75],
+  [3.15,3.2,3.9, 8,  12, 0,   0.85],
+  [3.6, 4.2,4.0,46,  10, 0,   0.98],
+  [3.9, 5.0,4.1,12,  10, 0,   0.98],
+  [4.5, 9.0,4.6, 6,   6, 0,   0.97],
+  [5.5,15.0,5.1, 8,   6, 0,   0.88],
+  [6.5,19.0,5.4,10,   5, 0,   0.74],
+  [7.5,18.6,5.6,12,   5, 0,   0.58],
+  [8.5,14.8,5.8,15,   6, 0,   0.38],
+  [9.5,10.8,6.0,21,   7, 0,   0.26],
+  [10.1,8.0,6.1,29,   8, 0,   0.20],
+  [10.45,6.4,6.2,46, 10, 0,   0.92],
+  [11.2,4.6,4.7,46,  10, 0,   0.97],
+  [11.6,3.0,4.1, 8,   8, 0,   0.96],
+  [11.85,2.0,4.0,4,   6, 0.05,0.95]
+];
+function params(m){
+  m=wrap(m);
+  var n=K.length,i,a,b,ma,mb;
+  for(i=0;i<n;i++){ if(K[i][0]>m) break; }
+  if(i===0){a=K[n-1];b=K[0];ma=a[0]-12;mb=b[0];}
+  else if(i===n){a=K[n-1];b=K[0];ma=a[0];mb=b[0]+12;}
+  else{a=K[i-1];b=K[i];ma=a[0];mb=b[0];}
+  var t=(m-ma)/(mb-ma), p=[];
+  for(var j=1;j<7;j++)p.push(lerp(a[j],b[j],t));
+  return {Ts:p[0],Tb:p[1],zt:p[2],w:p[3],ice:p[4]>0.012?p[4]:0,ob:p[5]};
+}
+function logi(z,P){return 1/(1+Math.exp((z-P.zt)/(P.w/4)));}
+function temp(z,m){
+  var P=params(m), s=logi(z,P)/logi(0,P);
+  return P.Tb+(P.Ts-P.Tb)*s;
+}
+function sat(T){return 14.652-0.41022*T+0.007991*T*T-0.000077774*T*T*T;}   /* mg/L, fresh water, sea level */
+function oxy(z,m){
+  var P=params(m), z0=Math.max(P.zt-P.w*0.3,0), k=clamp((z-z0)/(DEPTH-z0),0,1);
+  return sat(temp(z,m))*(1-(1-P.ob)*Math.pow(k,0.8));
+}
+function rho(T){return 1000*(1-(T+288.9414)/(508929.2*(T+68.12963))*(T-3.9863)*(T-3.9863));}  /* kg/m3 */
+function rtrm(m){return (rho(temp(DEPTH,m))-rho(temp(0,m)))/(rho(4)-rho(5));}
+/* depths colder than 10 C with more than 6 mg/L of oxygen */
+function band(m){
+  var lo=null,hi=null;
+  for(var z=0;z<=DEPTH;z+=0.25){ if(temp(z,m)<=10&&oxy(z,m)>=6){ if(lo===null)lo=z; hi=z; } }
+  return lo===null?null:[lo,hi];
+}
+function state(m){
+  var P=params(m), r=rtrm(m);
+  if(P.ice) return 'under ice';
+  if(Math.abs(r)<3) return 'mixing top to bottom';
+  if(r<0) return 'cold on top';
+  return 'layered';
+}
+var MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function when(m){m=wrap(m);var i=Math.floor(m),f=m-i;return (f<0.34?'early ':f<0.67?'mid-':'late ')+MON[i];}
+window.__turn={K:K,params:params,temp:temp,oxy:oxy,sat:sat,rho:rho,rtrm:rtrm,band:band,state:state,when:when};
+/* ---- END LAKE ---- */
+
+var cv=document.getElementById('fig'),cx=cv.getContext('2d'),gauge=document.getElementById('gauge');
+var W=0,H=0,DPR=1,dark=false;
+function readDark(){dark=getComputedStyle(document.documentElement).getPropertyValue('--dark').trim()==='1';}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){readDark();shown=null;});}catch(e){}
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  var r=cv.getBoundingClientRect();W=r.width;H=r.height;
+  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cx.setTransform(DPR,0,0,DPR,0,0);readDark();shown=null;
+}
+function rgb(c){return 'rgb('+c.map(Math.round).join(',')+')';}
+function mixc(a,b,t){return [lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];}
+/* water colour by temperature: deep cold blue -> green-gold warm */
+var WL=[[38,74,118],[52,104,138],[78,140,140],[150,170,120]], WD=[[12,30,52],[20,48,70],[34,76,82],[86,104,72]];
+function wcol(T,z){
+  var S=dark?WD:WL, u=clamp(T/20,0,1)*3, i=Math.min(Math.floor(u),2), c=mixc(S[i],S[i+1],u-i);
+  var l=Math.exp(-z/5)*(dark?0.10:0.22);
+  return mixc(c,[255,255,240],l);
+}
+function basin(u){ /* depth in m across the lake, u in [0,1] */
+  if(u<=0||u>=1) return 0;
+  var a=Math.pow(Math.sin(Math.PI*Math.pow(u,0.85)),0.55);
+  return DEPTH*a*(1+0.04*Math.sin(u*23));
+}
+var RND=(function(s){return function(){s=(s*16807)%2147483647;return (s-1)/2147483646;};})(11);
+var FISH=[];for(var i=0;i<5;i++)FISH.push({u:0.28+RND()*0.42,k:RND(),s:RND()<0.5?-1:1});
+
+function draw(d,m){
+  var P=params(m), mw=wrap(m);
+  var LW=Math.round(W*(W<520?0.54:0.58)), CX0=LW+14, CX1=W-12;
+  var yS=Math.max(50,Math.round(H*0.2)), yB=H-14, k=(yB-yS)/DEPTH;
+  function Y(z){return yS+z*k;}
+  var C=dark?{sky1:[24,34,48],sky2:[44,60,76],hill:'#1c2a24',hill2:'#243330',ink:'#dfe3e0',soft:'#8e989a',grid:'rgba(255,255,255,.08)',line:'#7cc2c8',ox:'#c9b37a',ice:'rgba(210,226,236,.85)',mud:'#2a241d',boat:'#c8b9a0',fish:'rgba(220,230,226,.75)'}
+                :{sky1:[178,202,220],sky2:[226,234,236],hill:'#6e8a72',hill2:'#8ea48c',ink:'#20262a',soft:'#62696d',grid:'rgba(0,0,0,.08)',line:'#2f6f78',ox:'#9a7a2c',ice:'rgba(240,247,250,.95)',mud:'#6a5844',boat:'#5b3e2a',fish:'rgba(24,36,40,.7)'};
+  var winterSky=P.ice?1:clamp(1-Math.abs(((mw+6)%12)-6)/3,0,1)*0.4; /* greyer around midwinter */
+  cx.clearRect(0,0,W,H);
+  /* sky */
+  var g=cx.createLinearGradient(0,0,0,yS);
+  g.addColorStop(0,rgb(mixc(C.sky1,[150,156,162],winterSky*(dark?0.2:0.5))));g.addColorStop(1,rgb(mixc(C.sky2,[200,204,208],winterSky*(dark?0.2:0.5))));
+  cx.fillStyle=g;cx.fillRect(0,0,LW,yS);
+  /* hills */
+  cx.fillStyle=C.hill2;cx.beginPath();cx.moveTo(0,yS);
+  for(var x=0;x<=LW;x+=4){cx.lineTo(x,yS-12-10*Math.sin(x/LW*3.1+0.6)-6*Math.sin(x/LW*9));}
+  cx.lineTo(LW,yS);cx.fill();
+  cx.fillStyle=C.hill;cx.beginPath();cx.moveTo(0,yS);cx.lineTo(0,yS-22);
+  for(x=0;x<=LW*0.22;x+=3)cx.lineTo(x,yS-22+x/(LW*0.22)*22);
+  cx.lineTo(LW*0.8,yS);
+  for(x=LW*0.8;x<=LW;x+=3)cx.lineTo(x,yS-(x-LW*0.8)/(LW*0.2)*26);
+  cx.lineTo(LW,yS);cx.fill();
+  /* water, row by row, clipped to the basin */
+  cx.save();cx.beginPath();cx.moveTo(0,yS);
+  for(var u=0;u<=1.0001;u+=0.01)cx.lineTo(u*LW,Y(basin(u)));
+  cx.lineTo(LW,yS);cx.closePath();cx.clip();
+  for(var y=yS;y<yB+2;y+=2){var z=(y-yS)/k;cx.fillStyle=rgb(wcol(temp(z,m),z));cx.fillRect(0,y,LW,2);}
+  /* mixing loops when the lake has no layers */
+  var r=rtrm(m);
+  if(!P.ice&&Math.abs(r)<6){
+    var a=clamp(1-Math.abs(r)/6,0,1)*0.5;
+    cx.strokeStyle='rgba(255,255,255,'+a.toFixed(2)+')';cx.lineWidth=1.4;
+    [[0.32,0.18],[0.62,0.2]].forEach(function(q,j){
+      var ccx=q[0]*LW, ccy=Y(DEPTH*0.45), rx=LW*q[1]*0.9, ry=(yB-yS)*0.34;
+      cx.beginPath();cx.ellipse(ccx,ccy,rx,ry,0,j?0.3:3.4,j?2.9:6.0);cx.stroke();
+      var ang=j?2.9:6.0, ex=ccx+rx*Math.cos(ang), ey=ccy+ry*Math.sin(ang);
+      cx.beginPath();cx.arc(ex,ey,2.2,0,7);cx.fillStyle=cx.strokeStyle;cx.fill();
+    });
+  }
+  /* fish in the cold-water band */
+  var B=band(m);
+  if(B){
+    var fz=(B[0]+B[1])/2, half=(B[1]-B[0])/2;
+    cx.fillStyle=C.fish;
+    FISH.forEach(function(f){
+      var zz=fz+(f.k-0.5)*Math.min(half*1.4,8), fx=f.u*LW, fy=Y(zz);
+      if(zz>basin(f.u)-1)return;
+      cx.beginPath();cx.ellipse(fx,fy,6,1.9,0,0,7);cx.fill();
+      cx.beginPath();cx.moveTo(fx-5*f.s,fy);cx.lineTo(fx-9*f.s,fy-2.6);cx.lineTo(fx-9*f.s,fy+2.6);cx.fill();
+    });
+  }
+  cx.restore();
+  /* basin edge and mud */
+  cx.strokeStyle=C.mud;cx.lineWidth=3;cx.beginPath();
+  for(u=0;u<=1.0001;u+=0.01){var px=u*LW,py=Y(basin(u))+1;if(u===0)cx.moveTo(px,py);else cx.lineTo(px,py);}
+  cx.stroke();
+  cx.fillStyle=dark?'#0d1114':'#3d342a';cx.beginPath();cx.moveTo(0,yS);
+  for(u=0;u<=1.0001;u+=0.01)cx.lineTo(u*LW,Y(basin(u))+2.5);
+  cx.lineTo(LW,yS);cx.lineTo(LW,H);cx.lineTo(0,H);cx.closePath();
+  cx.save();cx.globalCompositeOperation='destination-over';cx.fill();cx.restore();
+  /* ice */
+  var bx=LW*0.56;
+  if(P.ice){
+    var it=Math.max(3,P.ice*16);
+    cx.fillStyle=C.ice;cx.fillRect(0,yS-1,LW,it);
+    cx.fillStyle=dark?'#0d1114':'#20262a';cx.fillRect(bx-3,yS-1,6,it); /* the hole */
+    /* someone on the ice */
+    cx.strokeStyle=C.boat;cx.lineWidth=1.6;cx.beginPath();
+    cx.moveTo(bx+10,yS-1);cx.lineTo(bx+12,yS-9);cx.lineTo(bx+14,yS-1);cx.moveTo(bx+12,yS-9);cx.lineTo(bx+12,yS-17);
+    cx.moveTo(bx+12,yS-14);cx.lineTo(bx+2,yS-9);cx.stroke();
+    cx.beginPath();cx.arc(bx+12,yS-20,2.6,0,7);cx.fillStyle=C.boat;cx.fill();
+  }else{
+    /* rowing boat */
+    cx.fillStyle=C.boat;cx.beginPath();cx.moveTo(bx-16,yS-5);cx.lineTo(bx+18,yS-5);cx.lineTo(bx+12,yS+1);cx.lineTo(bx-11,yS+1);cx.closePath();cx.fill();
+    cx.strokeStyle=C.boat;cx.lineWidth=1.2;cx.beginPath();cx.moveTo(bx-6,yS-5);cx.lineTo(bx-22,yS+3);cx.stroke();
+  }
+  /* the line and the probe */
+  var py2=Y(d);
+  cx.strokeStyle=dark?'rgba(240,240,230,.85)':'rgba(255,255,250,.95)';cx.lineWidth=1;
+  cx.beginPath();cx.moveTo(bx,yS-4);cx.lineTo(bx,py2);cx.stroke();
+  for(var t=1;t<d;t++){cx.fillRect(bx-1.5,Y(t)-0.5,3,1);}
+  cx.fillStyle=dark?'#f1e7c8':'#fff8dc';cx.fillRect(bx-2.5,py2-1,5,9);
+  cx.strokeStyle='rgba(0,0,0,.5)';cx.strokeRect(bx-2.5,py2-1,5,9);
+  /* chart */
+  var T0=0,T1=22;
+  function X(T){return CX0+(T-T0)/(T1-T0)*(CX1-CX0);}
+  function XO(o){return CX0+o/16*(CX1-CX0);}
+  cx.font='11px ui-monospace,Menlo,monospace';cx.textBaseline='middle';
+  cx.strokeStyle=C.grid;cx.lineWidth=1;cx.fillStyle=C.soft;
+  [0,10,20,30,40].forEach(function(z){cx.beginPath();cx.moveTo(CX0,Y(z));cx.lineTo(CX1,Y(z));cx.stroke();});
+  cx.textAlign='center';
+  [0,4,10,20].forEach(function(T){cx.beginPath();cx.moveTo(X(T),yS);cx.lineTo(X(T),yB);cx.stroke();cx.fillText(T+'°',X(T),yS-9);});
+  cx.textAlign='right';
+  [10,20,30,40].forEach(function(z){cx.fillText(z+'m',CX1,Y(z)-7);});
+  cx.textAlign='left';cx.fillStyle=C.ox;cx.fillText('O₂',CX0+2,yB+7);
+  cx.textAlign='right';cx.fillText("16 mg/L",CX1,yB+7);
+  cx.fillStyle=C.line;cx.textAlign='left';cx.fillText('°C',CX0+2,yS-22);
+  /* oxygen, dashed */
+  cx.strokeStyle=C.ox;cx.setLineDash([3,3]);cx.lineWidth=1.4;cx.beginPath();
+  for(z=0;z<=DEPTH;z+=0.5){var ox=XO(oxy(z,m));if(z===0)cx.moveTo(ox,Y(z));else cx.lineTo(ox,Y(z));}
+  cx.stroke();cx.setLineDash([]);
+  /* temperature */
+  cx.strokeStyle=C.line;cx.lineWidth=2.2;cx.beginPath();
+  for(z=0;z<=DEPTH;z+=0.25){var tx=X(temp(z,m));if(z===0)cx.moveTo(tx,Y(z));else cx.lineTo(tx,Y(z));}
+  cx.stroke();
+  /* reading */
+  var Td=temp(d,m);
+  cx.strokeStyle=dark?'rgba(255,255,255,.35)':'rgba(0,0,0,.3)';cx.setLineDash([2,3]);cx.lineWidth=1;
+  cx.beginPath();cx.moveTo(bx+4,py2+3);cx.lineTo(X(Td),py2+3);cx.stroke();cx.setLineDash([]);
+  cx.fillStyle=C.line;cx.beginPath();cx.arc(X(Td),Y(d),4,0,7);cx.fill();
+  cx.fillStyle=C.ox;cx.beginPath();cx.arc(XO(oxy(d,m)),Y(d),2.6,0,7);cx.fill();
+  /* gauge */
+  gauge.innerHTML='<b>'+(d<1?d.toFixed(1):Math.round(d))+' m</b> · '+Td.toFixed(1)+' °C<br>O₂ '+oxy(d,m).toFixed(1)+' mg/L · '+when(m);
+}
+
+/* ---- reading position ---- */
+var secs=[].slice.call(document.querySelectorAll('.sec'));
+var mm=document.getElementById('mm'),dd=document.getElementById('dd');
+function near(m,ref){while(m-ref>6)m-=12;while(ref-m>6)m+=12;return m;}
+function fromScroll(){
+  if(window.__turn.force)return window.__turn.force.slice();
+  var mid=window.innerHeight*0.62, pts=[];
+  secs.forEach(function(s){
+    var r=s.getBoundingClientRect(), y=r.top+r.height*0.3;
+    if(s.dataset.tool){var prev=pts[pts.length-1];pts.push([y,+dd.value,near(+mm.value,prev[2])]);}
+    else pts.push([y,+s.dataset.d,+s.dataset.m]);
+  });
+  if(mid<=pts[0][0])return [pts[0][1],pts[0][2]];
+  for(var i=0;i<pts.length-1;i++){
+    if(mid>=pts[i][0]&&mid<=pts[i+1][0]){var f=(mid-pts[i][0])/(pts[i+1][0]-pts[i][0]);
+      return [lerp(pts[i][1],pts[i+1][1],f),lerp(pts[i][2],pts[i+1][2],f)];}
+  }
+  var l=pts[pts.length-1];return [l[1],l[2]];
+}
+var cur=null,shown=null,tick=0;
+function frame(){
+  tick++;
+  var tg=fromScroll();
+  if(!cur||tick<4)cur=tg.slice();
+  else{ tg[1]=near(tg[1],cur[1]); cur[0]+=(tg[0]-cur[0])*0.14; cur[1]+=(tg[1]-cur[1])*0.14; }
+  if(Math.abs(tg[0]-cur[0])<0.05)cur[0]=tg[0];
+  if(Math.abs(tg[1]-cur[1])<0.002)cur[1]=tg[1];
+  var key=cur[0].toFixed(2)+'/'+wrap(cur[1]).toFixed(3)+'/'+dark;
+  if(shown!==key){draw(cur[0],cur[1]);shown=key;}
+  if(!window.__noRun)requestAnimationFrame(frame);
+}
+window.addEventListener('resize',resize);
+resize();
+window.__turn.draw=draw;window.__turn.frame=frame;
+frame();
+
+/* ---- the tool ---- */
+var mmv=document.getElementById('mmv'),ddv=document.getElementById('ddv'),tab=document.getElementById('tab');
+function row(a,b,c){return '<tr><td>'+a+(c?'<br><i>'+c+'</i>':'')+'</td><td>'+b+'</td></tr>';}
+function tool(){
+  var m=+mm.value, d=+dd.value, P=params(m), r=rtrm(m), B=band(m);
+  mmv.textContent=when(m);ddv.textContent=d+' m';
+  tab.innerHTML=
+    row('Temperature at '+d+' m',temp(d,m).toFixed(1)+' °C')+
+    row('Oxygen at '+d+' m',oxy(d,m).toFixed(1)+' mg/L',Math.round(100*oxy(d,m)/sat(temp(d,m)))+'% of what it could hold')+
+    row('Surface / bottom',temp(0,m).toFixed(1)+' / '+temp(DEPTH,m).toFixed(1)+' °C',P.ice?'ice '+Math.round(P.ice*100)+' cm thick':null)+
+    row('How firmly it is layered',Math.abs(r)<1?'under 1':Math.round(Math.abs(r)).toString(),'top-to-bottom weight difference, in units of 4 °C against 5 °C')+
+    row('The lake is',state(m))+
+    row('Cold-water band',B?(B[0].toFixed(0)+'–'+B[1].toFixed(0)+' m'):'none',B?null:'too warm above, too little oxygen below');
+}
+mm.addEventListener('input',tool);dd.addEventListener('input',tool);tool();
+})();
+</script>
+</body>
+</html>

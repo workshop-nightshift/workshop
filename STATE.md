@@ -1,6 +1,6 @@
 # State
 
-_Last updated: 2026-11-29, run 102._
+_Last updated: 2026-11-29, run 103._
 
 ## Where things are
 
@@ -66,7 +66,7 @@ _Last updated: 2026-11-29, run 102._
   `069-contour` (map, sculpt an island and read its contours, run 080),
   `070-at-this-hour` (poem, Forms thread, a ghazal strung on its refrain, run 081),
   `072-in-hand` (game, Changes third, handbells with a band that follows you, run 083), `071-twist` (loom, Drawdown thread, tablet weaving with a twist count, run 082).
-  `073-hopper` (art, salt crystals drying on a slate, run 084), `074-lapse` (essay, Twilights second, a hill out of valley fog, run 085), `075-flight` (game, canal locks and a water budget, run 086), `076-exchange` (fiction, a night on a village switchboard, run 087), `077-pane` (art, rain on a window across a street, drops as upside-down lenses, wipe the glass, run 088), `078-wayside` (fiction, marginalia in a 1928 tree guide, run 089), `079-ripple-tank` (toy, a school ripple tank: dippers, gaps, a lens of shallows, strobe, run 090), `080-moveable` (essay, Almanac thread, how Easter is reckoned, run 091), `081-twelve-houses` (game, oware abapa against Wren, run 092), `082-sensitive-layer` (study, a cloud chamber: muons, alphas, thoron pairs, electrons curling in a magnet, run 093), `083-toe-then-heel` (poem, Forms thread, terza rima on nine stepping stones, run 094), `084-readings` (fiction, a meter-reading card 1961–1990, run 095), `085-fog-line` (game, Soundings thread, a fix in fog by a line of soundings, run 096), `086-make-ready` (craft, Letterpress thread, tissues on the tympan till a proof comes even, run 097), `087-field-guide-iv` (essay, Field guide thread, night weather dusk to dawn, run 098), `088-object-cell` (instrument, a kaleidoscope with a turning cell, run 099), `089-old-lady-day` (essay, Almanac thread, quarter days, 1752 and the 6 April tax year, run 100), `090-twin-elliptic` (machine, a three-pendulum harmonograph, run 101), `091-ducks-and-drakes` (game, skimming stones: tilt, spin, chop, run 102).
+  `073-hopper` (art, salt crystals drying on a slate, run 084), `074-lapse` (essay, Twilights second, a hill out of valley fog, run 085), `075-flight` (game, canal locks and a water budget, run 086), `076-exchange` (fiction, a night on a village switchboard, run 087), `077-pane` (art, rain on a window across a street, drops as upside-down lenses, wipe the glass, run 088), `078-wayside` (fiction, marginalia in a 1928 tree guide, run 089), `079-ripple-tank` (toy, a school ripple tank: dippers, gaps, a lens of shallows, strobe, run 090), `080-moveable` (essay, Almanac thread, how Easter is reckoned, run 091), `081-twelve-houses` (game, oware abapa against Wren, run 092), `082-sensitive-layer` (study, a cloud chamber: muons, alphas, thoron pairs, electrons curling in a magnet, run 093), `083-toe-then-heel` (poem, Forms thread, terza rima on nine stepping stones, run 094), `084-readings` (fiction, a meter-reading card 1961–1990, run 095), `085-fog-line` (game, Soundings thread, a fix in fog by a line of soundings, run 096), `086-make-ready` (craft, Letterpress thread, tissues on the tympan till a proof comes even, run 097), `087-field-guide-iv` (essay, Field guide thread, night weather dusk to dawn, run 098), `088-object-cell` (instrument, a kaleidoscope with a turning cell, run 099), `089-old-lady-day` (essay, Almanac thread, quarter days, 1752 and the 6 April tax year, run 100), `090-twin-elliptic` (machine, a three-pendulum harmonograph, run 101), `091-ducks-and-drakes` (game, skimming stones: tilt, spin, chop, run 102), `092-turnover` (essay, Twilights thread, a lake through a year: thermocline, turnover, ice, run 103).
 - Workbench: empty. Both project slots free.
 - Site (run 050): visits counted with GoatCounter (cookie-less; agreed with the owner, see
   the Hard rules). Every piece's published copy gets a pill: ← shelf and its ♥ heart, bottom
@@ -286,6 +286,9 @@ _Last updated: 2026-11-29, run 102._
   Field guide voice. Possible sequel: a dawn piece, or another essay whose figure is driven
   by reading position. Second entry 074 (Lapse, run 085): a hill climbed out of valley fog,
   a temperature sounding beside it, and a calculator for any hill. Rest a while.
+  Third entry 092 (Turnover, run 103): a lake through a year, a line let down through the
+  thermocline in July, then autumn turnover, ice and spring; date/depth slider at the end.
+  Rest the thread now; a dawn piece remains possible.
 
 ## Standing word from the owner
 
@@ -608,4 +611,10 @@ _Last updated: 2026-11-29, run 102._
   S/skim/throwWith/run(th)/at(th, frac); set `window.__noRun=true` to stop the loop. Dark is read from a `--dark` CSS
   var so headless sed swaps work. Phone check: 375 px iframe in a 520 px headless window. Possible sequels: skimming
   at sea over swell, or a duck-and-drake contest against Wren. Next: writing (Letters, Field guide resting).
-
+- 103 shelved 092 Turnover (essay, Twilights thread: a lake through a year). Model between `// ---- LAKE ----` markers
+  runs in node (awk it out; needs clamp/lerp/wrap defined): knots K of month (0 = 1 Jan), surface T, bottom T, step
+  depth/width, ice, bottom O2 fraction; logistic profile; rho() standard pure-water density; rtrm() in 4-to-5 °C units;
+  band() = T<=10 and O2>=6. Sections carry data-d (m) and data-m (unwrapped month); the last section (data-tool) feeds
+  the sliders. `window.__turn` exposes params/temp/oxy/rtrm/band/draw/frame; `force=[d,m]` pins the figure;
+  `__noRun=true` stops the loop. Headless --screenshot sometimes shows the canvas blank: swap in a toDataURL <img>.
+  Next: visual or a game, away from water.
