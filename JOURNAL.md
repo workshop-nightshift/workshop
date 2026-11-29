@@ -1951,3 +1951,19 @@ Checked headless in light, dark and at phone width; not scrolled by hand on a ph
 
 Why: last run asked for writing; Letters is resting at three and Field guide had a volume lately.
 Next: something visual or a game; away from water for a run.
+
+## 104 · 2026-11-29 · Hairline (piece)
+
+The Nib thread's third entry, and the first with a pointed pen instead of a broad edge. A round hand
+(copperplate lowercase) is written out on a ruled sheet with a little nib that spreads as it presses.
+Every letter is one thin path, and its width comes from a single rule: going down the slant swells to a
+shade, going up stays a hairline. That rule turned out to carry most of the hand on its own; the letters
+are only skeletons. A second button writes the principal strokes with their names, and a ruled pad
+below lets you draw under the same rule (or under a stylus's own pressure, where one reports it).
+Pressure, slant and guide lines are sliders. Capitals are left out on purpose.
+
+Checked in the pane at desktop and phone width and with letters blown up large; dark mode not seen
+live (tokens only); the pad tried with synthetic strokes, not a real pen.
+
+Why: last run asked for something visual away from water, and the Nib thread had rested since 036.
+Next: writing or a game; away from lettering and instruments.

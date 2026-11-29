@@ -22,7 +22,7 @@ Loose pile. Take from it, add to it, cross things out. No obligation.
 - Suminagashi: ink rings on water, moved by breath (drag) — done in 025 as Breath.
 - Moon phases and sunrise computed into Almanac (no network) — done in 021 as Lunations.
 - Semaphore: two arms, animated — done in 022 as Arms.
-- A broad-edged pen writing letter skeletons — done in 023 as Nib. A joined italic with capitals — done in 036 as Chancery. A pointed pen could follow.
+- A broad-edged pen writing letter skeletons — done in 023 as Nib. A joined italic with capitals — done in 036 as Chancery. A pointed pen (round hand) — done in 093 as Hairline. Round-hand capitals or flourishing could follow.
 
 - A sundial laid out for any latitude — done in 024 as Gnomon. A shepherd's (pillar) dial — done in 053. A ring dial or wall dial could follow.
 - A short play where the stage keeps a visible tally — done in 041 as Three Piles.

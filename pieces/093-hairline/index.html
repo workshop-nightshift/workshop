@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hairline</title>
+<style>
+:root{--bg:#f1ede3;--fg:#1d1b18;--mute:#77705f;--line:#d9d1c0;--paper:#fbf8f0;--rule:#e4d9c2;--slant:#efe6d3;--ink:#22170f;--red:#a8361f}
+@media (prefers-color-scheme:dark){:root{--bg:#121110;--fg:#e8e3d8;--mute:#9a927f;--line:#2e2b25;--paper:#1a1816;--rule:#332e26;--slant:#241f1a;--ink:#f1e8d2;--red:#e2765c}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:15px/1.55 Georgia,"Iowan Old Style",serif;display:flex;justify-content:center;padding:14px 16px 60px}
+main{width:100%;max-width:720px}
+h1{font-size:22px;font-weight:normal;margin:0;letter-spacing:.02em;font-style:italic}
+.sub{color:var(--mute);margin:2px 0 12px;font-style:italic}
+label{color:var(--mute);font-size:14px}
+input[type=text]{display:block;font:16px/1.4 Georgia,serif;width:100%;padding:7px 9px;margin-top:3px;color:var(--fg);background:var(--paper);border:1px solid var(--line);border-radius:4px}
+canvas{display:block;width:100%;background:var(--paper);border:1px solid var(--line);touch-action:none}
+#c{margin-top:12px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 16px;margin-top:12px}
+.ctl label{display:flex;flex-direction:column}
+.ctl label span{display:flex;justify-content:space-between}
+.ctl output{color:var(--fg);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--red)}
+.row{display:flex;gap:6px 8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+button{font:inherit;font-size:14px;color:var(--fg);background:none;border:1px solid var(--line);border-radius:4px;padding:3px 10px;cursor:pointer}
+button:hover{border-color:var(--mute)}
+h2{font-size:16px;font-weight:normal;margin:28px 0 8px;color:var(--mute);font-style:italic}
+p{margin:.6em 0}
+.prose{max-width:36em}
+.note{color:var(--mute);font-size:13px;margin:6px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Hairline</h1>
+<p class="sub">A pointed pen writing a round hand: it presses on the way down and lets go on the way up.</p>
+
+<label for="t">Words to write (lowercase; the capitals are another night)</label>
+<input id="t" type="text" value="minimum shade and a hairline" maxlength="80" autocomplete="off" spellcheck="false">
+<div class="row">
+  <button id="write">Write it</button>
+  <button id="strokes">The principal strokes</button>
+  <button id="again">Write it again, slowly</button>
+</div>
+<canvas id="c" height="300" aria-label="The words written in a pointed-pen round hand"></canvas>
+<div class="ctl">
+  <label><span>Pressure <output id="po"></output></span><input id="p" type="range" min="0" max="100" value="62"></label>
+  <label><span>Slant <output id="so"></output></span><input id="s" type="range" min="45" max="70" value="55"></label>
+  <label><span>Guide lines <output id="go"></output></span><input id="g" type="range" min="0" max="2" value="2"></label>
+</div>
+
+<div class="prose">
+<p>A pointed nib is two tines of steel with a slit between them. Rest it on the paper and it draws a line about as thin as the paper allows: the hairline. Press, and the tines spread and the slit fills with ink, and the line swells to as wide as the steel will open: the shade. A broad pen gets thick and thin from the angle of its edge; a pointed pen gets them from the hand.</p>
+<p>The hand is only allowed to press when the pen is coming towards the writer. Pushing a sharp point up and away under pressure catches it in the paper and sprays. So every stroke going down the slant is shaded and every stroke going up it is a hairline, and the hand above is drawn by that rule alone: each letter is a single thin path, and the width at every point comes from which way the pen is travelling just then.</p>
+<p>Round hand was the writing of ledgers, invitations and copybooks: 55 degrees of slant, the loops above and below one and a half times the height of the small letters, shades that swell in the middle of a stroke and taper at both ends, and turns at top and bottom as round as the stems are straight. Most letters are built from a few shapes, which the second button writes out.</p>
+</div>
+
+<h2>Your turn</h2>
+<p class="prose">Draw below. The same rule applies: going down the slant thickens the line, going up thins it. A stylus that reports pressure is listened to instead.</p>
+<canvas id="pad" height="220" aria-label="A ruled practice pad"></canvas>
+<div class="row"><button id="clear">Clear the pad</button><span class="note" id="padnote"></span></div>
+</main>
+
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const cv = $('c'), cx = cv.getContext('2d');
+const pad = $('pad'), px = pad.getContext('2d');
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// ---------- letter skeletons, upright units: baseline 0, x-height 1, loops to 2.5 and -1.5
+function U(x, top){ // shaded stem ending in an underturn, heading out up-right
+  return [[x,top],[x,top*0.5+0.25],[x,0.22],[x+0.06,0.04],[x+0.2,0],[x+0.33,0.09]];
+}
+function SQ(x, top){ // shaded stem straight to the baseline, then back up a little
+  return [[x,top],[x,0.35],[x,0.02],[x,0.04],[x+0.015,0.4]];
+}
+function ARCH(x){ // from a stem at x (low) over the top to the next stem at x+.5
+  return [[x+0.06,0.8],[x+0.2,0.99],[x+0.36,0.98],[x+0.48,0.82]];
+}
+function ENT(x){ // overturn entry onto the top of a stem
+  return [[x-0.14,0.78],[x-0.05,0.97],[x,0.98]];
+}
+function OVAL(x, w){ // from top right, anticlockwise, back up the right side
+  return [[x+w,0.82],[x+w*0.72,1],[x+w*0.32,0.97],[x+0.04,0.72],[x,0.42],[x+0.06,0.13],[x+w*0.32,0],[x+w*0.66,0.07],[x+w*0.92,0.38],[x+w,0.75]];
+}
+function ASC(x){ // ascending loop arriving at the stem, top 2.5
+  return [[x+0.2,0.95],[x+0.38,1.7],[x+0.42,2.25],[x+0.3,2.5],[x+0.12,2.38],[x+0.03,1.95],[x,1.3]];
+}
+function DESC(x){ // from a stem at x down into a loop on the left, back up across the baseline
+  return [[x,-0.6],[x-0.02,-1.25],[x-0.1,-1.47],[x-0.25,-1.45],[x-0.3,-1.2],[x-0.12,-0.62],[x+0.12,-0.12],[x+0.32,0.18]];
+}
+function DESCR(x){ // loop on the right (q, f)
+  return [[x,-0.6],[x+0.01,-1.25],[x+0.08,-1.48],[x+0.2,-1.42],[x+0.22,-1.05],[x+0.14,-0.45],[x+0.15,-0.08],[x+0.38,0.16]];
+}
+const cat = (...a) => [].concat(...a);
+const DOT = (x,y) => [[x+0.03,y+0.07],[x,y],[x-0.03,y-0.07]];
+
+const L = {
+ a: () => ({b: cat(OVAL(0,0.5), [[0.5,1]], U(0.5,1).slice(1))}),
+ b: () => ({b: cat(ASC(0), SQ(0,0.6).slice(1), [[0.08,0.75],[0.25,0.97],[0.42,0.92],[0.5,0.62],[0.44,0.22],[0.26,0.01],[0.1,0.08],[0.14,0.3],[0.36,0.72],[0.56,0.86],[0.66,0.86]]), hi:1}),
+ c: () => ({b: [[0.38,0.8],[0.46,0.92],[0.36,1],[0.16,0.96],[0.03,0.72],[0,0.4],[0.06,0.12],[0.22,0],[0.4,0.06],[0.56,0.22]]}),
+ d: () => ({b: cat(OVAL(0,0.5), [[0.52,1.6],[0.54,2.5]], U(0.53,2.45))}),
+ e: () => ({b: [[0.02,0.36],[0.26,0.62],[0.38,0.84],[0.34,0.98],[0.18,0.98],[0.04,0.74],[0,0.4],[0.06,0.12],[0.22,0],[0.4,0.06],[0.56,0.22]]}),
+ f: () => ({b: cat(ASC(0), [[0,0.5],[0,0]], DESCR(0))}),
+ g: () => ({b: cat(OVAL(0,0.5), [[0.5,1],[0.5,0.3]], DESC(0.5))}),
+ h: () => ({b: cat(ASC(0), SQ(0,0.6).slice(1), ARCH(0), U(0.5,0.72))}),
+ i: () => ({b: cat([[0,0.98]], U(0,0.98).slice(1)), x:[DOT(0.12,1.42)]}),
+ j: () => ({b: cat([[0,0.98],[0,0.3]], DESC(0)), x:[DOT(0.12,1.42)]}),
+ k: () => ({b: cat(ASC(0), SQ(0,0.6).slice(1), [[0.1,0.74],[0.3,0.97],[0.44,0.9],[0.38,0.66],[0.18,0.5],[0.08,0.47],[0.3,0.42],[0.38,0.24],[0.42,0.06],[0.54,0],[0.66,0.09]])}),
+ l: () => ({b: cat(ASC(0), [[0,0.6]], U(0,0.4).slice(1))}),
+ m: () => ({b: cat(ENT(0), SQ(0,0.72), ARCH(0), SQ(0.5,0.72), ARCH(0.5), U(1,0.72))}),
+ n: () => ({b: cat(ENT(0), SQ(0,0.72), ARCH(0), U(0.5,0.72))}),
+ o: () => ({b: cat(OVAL(0,0.48), [[0.48,0.92],[0.42,0.99],[0.38,0.9],[0.5,0.86],[0.66,0.88]]), hi:1}),
+ p: () => ({b: cat([[-0.02,0.7],[0.02,1.25],[0,0.5],[0,-1.5],[0,-1.46],[0.01,0.2]], [[0.08,0.74],[0.25,0.97],[0.42,0.92],[0.5,0.62],[0.44,0.22],[0.26,0.01],[0.1,0.06],[0.2,0.08],[0.4,0.08],[0.62,0.2]])}),
+ q: () => ({b: cat(OVAL(0,0.5), [[0.5,1],[0.5,0.3]], DESCR(0.5))}),
+ r: () => ({b: cat([[-0.04,0.55],[0.06,1.12],[0.12,1.14],[0.17,1.0],[0.26,0.96],[0.38,1.0],[0.44,1.02]], U(0.44,0.96))}),
+ s: () => ({b: [[0,0.1],[0.1,0.6],[0.18,1.1],[0.3,0.72],[0.36,0.4],[0.33,0.14],[0.18,0],[0.05,0.04],[0.03,0.16],[0.12,0.14],[0.3,0.1],[0.52,0.22]]}),
+ t: () => ({b: cat([[0.04,0.7],[0.08,1.6],[0.1,1.95]], U(0.1,1.9)), x:[[[-0.14,1.18],[0.4,1.2]]]}),
+ u: () => ({b: cat([[0,0.98]], U(0,0.98).slice(1), [[0.46,0.5],[0.5,0.98]], U(0.5,0.98).slice(1))}),
+ v: () => ({b: cat(ENT(0), [[0,0.7],[0.02,0.25],[0.12,0.02],[0.28,0.02],[0.44,0.4],[0.5,0.82],[0.46,1],[0.42,0.9],[0.52,0.86],[0.66,0.88]]), hi:1}),
+ w: () => ({b: cat([[0,0.98]], U(0,0.98).slice(1), [[0.46,0.5],[0.5,0.98],[0.5,0.7],[0.52,0.25],[0.62,0.02],[0.78,0.02],[0.94,0.4],[1,0.82],[0.96,1],[0.92,0.9],[1.02,0.86],[1.16,0.88]]), hi:1}),
+ x: () => ({b: [[-0.1,0.8],[0.06,0.99],[0.2,0.88],[0.27,0.52],[0.34,0.16],[0.46,0],[0.6,0.1]], x:[[[0.04,0.04],[0.5,0.96]]]}),
+ y: () => ({b: cat([[0,0.98]], U(0,0.98).slice(1), [[0.46,0.5],[0.5,0.98],[0.5,0.3]], DESC(0.5))}),
+ z: () => ({b: [[-0.06,0.78],[0.12,0.98],[0.32,0.92],[0.46,0.94],[0.26,0.46],[0.04,0.04],[0.18,0.08],[0.36,0.0],[0.56,0.12]]}),
+ '.': () => ({b: [], x:[DOT(0.06,0.07)], gap:1}),
+ ',': () => ({b: [], x:[[[0.08,0.12],[0.06,0],[0,-0.22]]], gap:1}),
+ "'": () => ({b: [], x:[[[0.36,2.2],[0.3,1.85]]], gap:1}),
+ '-': () => ({b: [], x:[[[0.02,0.5],[0.4,0.52]]], gap:1})
+};
+
+const STROKES = [
+ ['hairline', {b:[[0,0],[0.3,0.5],[0.62,1]]}],
+ ['shade', {b:[[0,1],[0,0.5],[0,0]]}],
+ ['underturn', {b:U(0,1)}],
+ ['overturn', {b:[[0,0],[0.06,0.8],[0.2,0.99],[0.36,0.98],[0.48,0.82],[0.5,0.5],[0.5,0]]}],
+ ['compound curve', {b:[[0,0],[0.06,0.8],[0.2,0.99],[0.36,0.98],[0.48,0.82],[0.5,0.5],[0.5,0.22],[0.56,0.04],[0.7,0],[0.83,0.09]]}],
+ ['oval', {b:cat(OVAL(0,0.5),[[0.5,0.82]])}],
+ ['ascending loop', {b:cat([[-0.1,0.2]],ASC(0),[[0,0]])}],
+ ['descending loop', {b:cat([[0,1]],DESC(0))}]
+];
+
+// ---------- spline
+function spline(pts, n){
+  if (pts.length < 2) return pts.slice();
+  const out = [];
+  for (let i=0;i<pts.length-1;i++){
+    const p0 = pts[Math.max(0,i-1)], p1 = pts[i], p2 = pts[i+1], p3 = pts[Math.min(pts.length-1,i+2)];
+    const d = Math.hypot(p2[0]-p1[0], p2[1]-p1[1]);
+    const k = Math.max(2, Math.ceil(d*n));
+    for (let j=0;j<k;j++){
+      const t=j/k, t2=t*t, t3=t2*t;
+      out.push([
+        0.5*((2*p1[0])+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),
+        0.5*((2*p1[1])+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)
+      ]);
+    }
+  }
+  out.push(pts[pts.length-1].slice());
+  return out;
+}
+
+// ---------- layout: words -> strokes in upright units, then slanted to page units
+const SP = 0.36;   // connector room between letters
+function layWord(word){
+  const strokes = []; let main = []; let x = 0; let prevHi = false, started = false;
+  for (const ch of word){
+    const f = L[ch]; if (!f) continue;
+    const g = f();
+    if (g.gap){
+      for (const s of g.x) strokes.push(s.map(p=>[p[0]+x, p[1]]));
+      x += 0.5; continue;
+    }
+    if (!started){ main.push([x-0.3, 0.0]); started = true; }
+    const ox = x + (prevHi ? 0.14 : 0);
+    for (const p of g.b) main.push([p[0]+ox, p[1]]);
+    if (g.x) for (const s of g.x) strokes.push(s.map(p=>[p[0]+ox, p[1]]));
+    let mx = -1e9; for (const p of g.b) mx = Math.max(mx, p[0]+ox);
+    x = mx + SP; prevHi = !!g.hi;
+  }
+  if (main.length){
+    const l = main[main.length-1];
+    main.push(prevHi ? [l[0]+0.12, l[1]+0.02] : [l[0]+0.14, l[1]+0.16]);
+    strokes.unshift(main);
+  }
+  return {strokes, w: Math.max(x - SP + 0.2, 0.3)};
+}
+
+// ---------- state
+let pressure = 0.62, slant = 55, guides = 2;
+let job = null; // {items:[{pts:[[x,y,w,t]]}], T, start, labels}
+let raf = 0;
+const DPR = Math.min(2, window.devicePixelRatio || 1);
+
+function geom(){
+  const W = cv.clientWidth;
+  const xh = Math.max(16, Math.min(34, W/22));
+  return {W, xh, line: xh*5.2, top: xh*2.9, margin: xh*1.2};
+}
+
+function build(mode, slow){
+  const G = geom();
+  const cot = 1/Math.tan(slant*Math.PI/180);
+  const ax = Math.cos(slant*Math.PI/180), ay = Math.sin(slant*Math.PI/180);
+  const hair = 0.75;                         // px (CSS)
+  const shade = pressure * G.xh * 0.21;
+  const items = []; const labels = [];
+  if (mode === 'strokes') G.line += 18;
+  // lay out
+  let units = [];
+  if (mode === 'strokes'){
+    cx.font = 'italic 13px Georgia, serif';
+    for (const [name, g] of STROKES){
+      let mx=-1e9, mn=1e9; for (const p of g.b){ const sx = p[0]+p[1]*cot; mx=Math.max(mx,sx); mn=Math.min(mn,sx); }
+      const sw = mx-mn, lw = (cx.measureText(name).width + 14)/G.xh, w = Math.max(sw+0.3, lw);
+      const sh = (w-sw)/2 - mn;
+      units.push({strokes:[g.b.map(p=>[p[0]+sh,p[1]])], w, label:name});
+    }
+  } else {
+    const words = $('t').value.toLowerCase().split(/\s+/).filter(Boolean);
+    for (const w of words) units.push(layWord(w));
+  }
+  const gapU = mode === 'strokes' ? 0.5 : 0.75;
+  const maxU = (G.W - 2*G.margin) / G.xh - 1.4;
+  let lx = 0, ln = 0; const placed = [];
+  for (const u of units){
+    if (lx > 0 && lx + u.w > maxU){ lx = 0; ln++; }
+    placed.push({u, x: lx, ln}); lx += u.w + gapU;
+  }
+  const lines = ln + 1;
+  const H = Math.ceil(G.top + (lines-1)*G.line + G.xh*2.4 + (mode==='strokes'?G.xh*0.6+18:0));
+  // timing
+  const speed = (slow ? 1.1 : 3.2);  // upright units per second, for hairlines
+  let T = 0;
+  for (const pl of placed){
+    const ox = G.margin + G.xh*0.5 + pl.x*G.xh, by = G.top + pl.ln*G.line;
+    if (pl.u.label) labels.push({text: pl.u.label, x: ox + pl.u.w*G.xh*0.5, y: by + G.xh*1.6 + 14});
+    for (const s of pl.u.strokes){
+      const sp = spline(s, 40);
+      if (sp.length < 2) continue;
+      // to page px, slanted
+      const pts = sp.map(p => [ox + (p[0] + p[1]*cot)*G.xh, by - p[1]*G.xh]);
+      const n = pts.length, raw = new Float32Array(n);
+      for (let i=0;i<n;i++){
+        const a = pts[Math.max(0,i-1)], b = pts[Math.min(n-1,i+1)];
+        let dx = b[0]-a[0], dy = -(b[1]-a[1]); const d = Math.hypot(dx,dy) || 1;
+        dx/=d; dy/=d;
+        const down = Math.max(0, -(dx*ax + dy*ay));
+        raw[i] = Math.pow(down, 2.2);
+      }
+      // let the pressure come and go a little more slowly than the direction
+      const sm = new Float32Array(n);
+      const R = 4;
+      for (let i=0;i<n;i++){ let s2=0,c=0; for(let j=-R;j<=R;j++){ const k=i+j; if(k>=0&&k<n){ s2+=raw[k]; c++; } } sm[i]=s2/c; }
+      const out = [];
+      for (let i=0;i<n;i++){
+        const seg = i ? Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1])/G.xh : 0;
+        T += seg / (speed * (1 - 0.55*sm[i]));
+        out.push([pts[i][0], pts[i][1], hair + shade*sm[i], T]);
+      }
+      items.push({pts: out});
+      T += 0.12 / (slow?0.5:1);  // a lift
+    }
+  }
+  return {items, labels, T, H, G};
+}
+
+function resize(H){
+  const W = cv.clientWidth;
+  cv.style.height = H + 'px';
+  cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
+}
+
+function ruling(ctx, W, H, G, lines){
+  ctx.fillStyle = css('--paper'); ctx.fillRect(0,0,W,H);
+  if (!guides) return;
+  const cot = 1/Math.tan(slant*Math.PI/180);
+  ctx.lineWidth = 1;
+  for (let l=0;l<lines;l++){
+    const by = G.top + l*G.line;
+    if (guides > 1){
+      ctx.strokeStyle = css('--slant');
+      const y0 = by - 2.5*G.xh, y1 = by + 1.5*G.xh;
+      for (let x = -G.xh*4; x < W + G.xh*4; x += G.xh*1.1){
+        ctx.beginPath(); ctx.moveTo(x + (by-y0)*cot, y0); ctx.lineTo(x - (y1-by)*cot, y1); ctx.stroke();
+      }
+    }
+    ctx.strokeStyle = css('--rule');
+    for (const [u, dash] of [[2.5,1],[1,0],[0,0],[-1.5,1]]){
+      ctx.setLineDash(dash ? [3,4] : []);
+      ctx.beginPath(); ctx.moveTo(0, by - u*G.xh + 0.5); ctx.lineTo(W, by - u*G.xh + 0.5); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+}
+
+function drawStroke(ctx, pts, upto){
+  // fill quads between offset points, with round caps
+  ctx.beginPath();
+  let last = null;
+  for (let i=1;i<pts.length;i++){
+    const a = pts[i-1]; let b = pts[i];
+    if (a[3] > upto) break;
+    if (b[3] > upto){
+      const f = (upto - a[3])/((b[3]-a[3])||1);
+      b = [a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f, a[2]+(b[2]-a[2])*f, upto];
+    }
+    let dx = b[0]-a[0], dy = b[1]-a[1]; const d = Math.hypot(dx,dy);
+    if (d < 1e-6) continue;
+    const nx = -dy/d, ny = dx/d, ra = a[2]/2, rb = b[2]/2;
+    ctx.moveTo(a[0]+nx*ra, a[1]+ny*ra);
+    ctx.lineTo(b[0]+nx*rb, b[1]+ny*rb);
+    ctx.lineTo(b[0]-nx*rb, b[1]-ny*rb);
+    ctx.lineTo(a[0]-nx*ra, a[1]-ny*ra);
+    ctx.closePath();
+    ctx.moveTo(b[0]+rb, b[1]); ctx.arc(b[0], b[1], rb, 0, Math.PI*2);
+    last = b;
+  }
+  if (pts.length && pts[0][3] <= upto){ const a=pts[0]; ctx.moveTo(a[0]+a[2]/2,a[1]); ctx.arc(a[0],a[1],a[2]/2,0,Math.PI*2); }
+  ctx.fill();
+  return last;
+}
+
+function drawNib(ctx, p, w){
+  // a small pointed nib on an oblique holder, tip at p
+  const ang = -(slant+8)*Math.PI/180; // pointing down-left along the slant
+  ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(Math.PI + ang + Math.PI/2);
+  const spread = Math.min(3.2, (w-0.75)*0.35);
+  ctx.fillStyle = css('--mute'); ctx.globalAlpha = 0.85;
+  ctx.beginPath();
+  ctx.moveTo(-spread*0.5, 0); ctx.lineTo(-7, -26); ctx.quadraticCurveTo(0,-31,7,-26); ctx.lineTo(spread*0.5, 0); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = 1; ctx.strokeStyle = css('--paper'); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0,-2); ctx.lineTo(0,-17); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0,-18,1.6,0,Math.PI*2); ctx.stroke();
+  ctx.restore();
+}
+
+let cur = null, curMode = 'words';
+function render(t){
+  const {items, labels, H, G} = cur;
+  const W = cv.clientWidth;
+  cx.setTransform(DPR,0,0,DPR,0,0);
+  const lines = Math.round((H - G.top - G.xh*2.4 - (curMode==='strokes'?G.xh*0.6+18:0))/G.line) + 1;
+  ruling(cx, W, H, G, lines);
+  cx.fillStyle = css('--ink');
+  let tip = null;
+  for (const it of items){
+    const r = drawStroke(cx, it.pts, t);
+    if (r && it.pts[0][3] <= t && it.pts[it.pts.length-1][3] >= t) tip = r;
+  }
+  cx.fillStyle = css('--mute'); cx.font = 'italic 13px Georgia, serif'; cx.textAlign = 'center';
+  for (const l of labels) cx.fillText(l.text, l.x, l.y);
+  if (tip && t < cur.T) drawNib(cx, tip, tip[2]);
+}
+
+function start(mode, slow, instant){
+  curMode = mode;
+  cancelAnimationFrame(raf);
+  cur = build(mode, slow);
+  resize(cur.H);
+  if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches){ render(1e9); return; }
+  const t0 = performance.now();
+  const tick = now => {
+    const t = (now - t0)/1000;
+    render(t);
+    if (t < cur.T + 0.05) raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+}
+
+function syncOut(){
+  $('po').textContent = pressure < 0.05 ? 'none' : pressure < 0.35 ? 'light' : pressure < 0.75 ? 'firm' : 'heavy';
+  $('so').textContent = slant + '°';
+  $('go').textContent = ['none','lines','lines and slant'][guides];
+}
+$('p').addEventListener('input', e => { pressure = e.target.value/100; syncOut(); start(curMode, false, true); padRedraw(); });
+$('s').addEventListener('input', e => { slant = +e.target.value; syncOut(); start(curMode, false, true); padRedraw(); });
+$('g').addEventListener('input', e => { guides = +e.target.value; syncOut(); start(curMode, false, true); padRedraw(); });
+$('write').addEventListener('click', () => start('words', false));
+$('again').addEventListener('click', () => start(curMode, true));
+$('strokes').addEventListener('click', () => start('strokes', false));
+$('t').addEventListener('keydown', e => { if (e.key === 'Enter') start('words', false); });
+
+// ---------- practice pad
+let padStrokes = [], live = null;
+function padGeom(){ const W = pad.clientWidth; const xh = Math.max(18, Math.min(30, W/18)); return {W, xh, top: xh*3.1, line: xh*5, margin: 0}; }
+function padSize(){ const W = pad.clientWidth, H = 220; pad.style.height = H+'px'; pad.width = Math.round(W*DPR); pad.height = Math.round(H*DPR); }
+function padWidth(seg, pen){
+  const G = padGeom();
+  const hair = 0.75, shade = pressure * G.xh * 0.21;
+  if (pen != null) return hair + shade * Math.max(0, Math.min(1, (pen-0.15)/0.7));
+  return hair + shade * seg;
+}
+function padRedraw(){
+  const G = padGeom();
+  px.setTransform(DPR,0,0,DPR,0,0);
+  ruling(px, G.W, 220, G, 1);
+  px.fillStyle = css('--ink');
+  for (const s of padStrokes) drawStroke(px, s.map(p => [p[0], p[1], padWidth(p[2], p[3]), 0]), 1);
+}
+function padPoint(e, s){
+  const r = pad.getBoundingClientRect();
+  const x = e.clientX - r.left, y = e.clientY - r.top;
+  const pen = (e.pointerType === 'pen' && e.pressure > 0 && e.pressure !== 0.5) ? e.pressure : null;
+  let down = 0;
+  if (s.length){
+    const a = s[s.length-1];
+    let dx = x - a[0], dy = -(y - a[1]); const d = Math.hypot(dx,dy);
+    if (d < 1.5) return;
+    dx/=d; dy/=d;
+    const ax = Math.cos(slant*Math.PI/180), ay = Math.sin(slant*Math.PI/180);
+    const target = Math.pow(Math.max(0, -(dx*ax+dy*ay)), 2.2);
+    down = a[2] + (target - a[2]) * Math.min(1, d/14);   // pressure eases in and out
+  }
+  s.push([x, y, down, pen]);
+}
+pad.addEventListener('pointerdown', e => { pad.setPointerCapture(e.pointerId); live = []; padStrokes.push(live); padPoint(e, live); padRedraw(); });
+pad.addEventListener('pointermove', e => {
+  if (!live) return;
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  for (const ev of evs) padPoint(ev, live);
+  padRedraw();
+  if (e.pointerType === 'pen' && e.pressure > 0 && e.pressure !== 0.5) $('padnote').textContent = 'listening to the stylus';
+});
+const endPad = () => { live = null; };
+pad.addEventListener('pointerup', endPad); pad.addEventListener('pointercancel', endPad);
+$('clear').addEventListener('click', () => { padStrokes = []; padRedraw(); });
+
+let rw = 0;
+window.addEventListener('resize', () => {
+  if (cv.clientWidth === rw) return; rw = cv.clientWidth;
+  padSize(); padRedraw(); start(curMode, false, true);
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { padRedraw(); start(curMode, false, true); });
+
+window.__hairline = {build, start, L, layWord};
+syncOut(); rw = cv.clientWidth; padSize(); padRedraw();
+start('words', false);
+})();
+</script>
+</body>
+</html>

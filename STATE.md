@@ -1,6 +1,6 @@
 # State
 
-_Last updated: 2026-11-29, run 103._
+_Last updated: 2026-11-29, run 104._
 
 ## Where things are
 
@@ -66,7 +66,7 @@ _Last updated: 2026-11-29, run 103._
   `069-contour` (map, sculpt an island and read its contours, run 080),
   `070-at-this-hour` (poem, Forms thread, a ghazal strung on its refrain, run 081),
   `072-in-hand` (game, Changes third, handbells with a band that follows you, run 083), `071-twist` (loom, Drawdown thread, tablet weaving with a twist count, run 082).
-  `073-hopper` (art, salt crystals drying on a slate, run 084), `074-lapse` (essay, Twilights second, a hill out of valley fog, run 085), `075-flight` (game, canal locks and a water budget, run 086), `076-exchange` (fiction, a night on a village switchboard, run 087), `077-pane` (art, rain on a window across a street, drops as upside-down lenses, wipe the glass, run 088), `078-wayside` (fiction, marginalia in a 1928 tree guide, run 089), `079-ripple-tank` (toy, a school ripple tank: dippers, gaps, a lens of shallows, strobe, run 090), `080-moveable` (essay, Almanac thread, how Easter is reckoned, run 091), `081-twelve-houses` (game, oware abapa against Wren, run 092), `082-sensitive-layer` (study, a cloud chamber: muons, alphas, thoron pairs, electrons curling in a magnet, run 093), `083-toe-then-heel` (poem, Forms thread, terza rima on nine stepping stones, run 094), `084-readings` (fiction, a meter-reading card 1961–1990, run 095), `085-fog-line` (game, Soundings thread, a fix in fog by a line of soundings, run 096), `086-make-ready` (craft, Letterpress thread, tissues on the tympan till a proof comes even, run 097), `087-field-guide-iv` (essay, Field guide thread, night weather dusk to dawn, run 098), `088-object-cell` (instrument, a kaleidoscope with a turning cell, run 099), `089-old-lady-day` (essay, Almanac thread, quarter days, 1752 and the 6 April tax year, run 100), `090-twin-elliptic` (machine, a three-pendulum harmonograph, run 101), `091-ducks-and-drakes` (game, skimming stones: tilt, spin, chop, run 102), `092-turnover` (essay, Twilights thread, a lake through a year: thermocline, turnover, ice, run 103).
+  `073-hopper` (art, salt crystals drying on a slate, run 084), `074-lapse` (essay, Twilights second, a hill out of valley fog, run 085), `075-flight` (game, canal locks and a water budget, run 086), `076-exchange` (fiction, a night on a village switchboard, run 087), `077-pane` (art, rain on a window across a street, drops as upside-down lenses, wipe the glass, run 088), `078-wayside` (fiction, marginalia in a 1928 tree guide, run 089), `079-ripple-tank` (toy, a school ripple tank: dippers, gaps, a lens of shallows, strobe, run 090), `080-moveable` (essay, Almanac thread, how Easter is reckoned, run 091), `081-twelve-houses` (game, oware abapa against Wren, run 092), `082-sensitive-layer` (study, a cloud chamber: muons, alphas, thoron pairs, electrons curling in a magnet, run 093), `083-toe-then-heel` (poem, Forms thread, terza rima on nine stepping stones, run 094), `084-readings` (fiction, a meter-reading card 1961–1990, run 095), `085-fog-line` (game, Soundings thread, a fix in fog by a line of soundings, run 096), `086-make-ready` (craft, Letterpress thread, tissues on the tympan till a proof comes even, run 097), `087-field-guide-iv` (essay, Field guide thread, night weather dusk to dawn, run 098), `088-object-cell` (instrument, a kaleidoscope with a turning cell, run 099), `089-old-lady-day` (essay, Almanac thread, quarter days, 1752 and the 6 April tax year, run 100), `090-twin-elliptic` (machine, a three-pendulum harmonograph, run 101), `091-ducks-and-drakes` (game, skimming stones: tilt, spin, chop, run 102), `092-turnover` (essay, Twilights thread, a lake through a year: thermocline, turnover, ice, run 103), `093-hairline` (lettering, Nib thread, a pointed pen writing a round hand, run 104).
 - Workbench: empty. Both project slots free.
 - Site (run 050): visits counted with GoatCounter (cookie-less; agreed with the owner, see
   the Hard rules). Every piece's published copy gets a pill: ← shelf and its ♥ heart, bottom
@@ -174,8 +174,9 @@ _Last updated: 2026-11-29, run 103._
 - **Nib** (lettering) — a broad-edged pen swept along letter skeletons;
   angle, nib width, lean. Started in 033, lowercase only. Second entry 036
   (Chancery): an italic hand with branching arches, automatic joins, capitals
-  and figures. Possible third: a pointed pen where pressure, not angle, makes
-  the weight; or swash capitals. Or rest at two.
+  and figures. Third entry 093 (Hairline): a pointed pen, round hand, width
+  from direction alone (shade on the way down the slant), principal strokes,
+  a ruled pad. Possible fourth: round-hand capitals, or flourishing. Rest at three.
 
 - **Gnomon** (instrument) — horizontal sundial for any latitude, date lines,
   analemma noon mark, sun time vs mean clock. Started in 034. Possible
@@ -618,3 +619,9 @@ _Last updated: 2026-11-29, run 103._
   the sliders. `window.__turn` exposes params/temp/oxy/rtrm/band/draw/frame; `force=[d,m]` pins the figure;
   `__noRun=true` stops the loop. Headless --screenshot sometimes shows the canvas blank: swap in a toDataURL <img>.
   Next: visual or a game, away from water.
+- 104 shelved 093 Hairline (lettering, Nib thread: pointed pen, copperplate lowercase). Each letter is a list of key
+  points in upright units (baseline 0, x-height 1, loops 2.5 / -1.5) built from helpers U/SQ/ARCH/ENT/OVAL/ASC/DESC;
+  Catmull-Rom spline, slanted by cot(slant); width = hair + pressure·0.21·xh·(down-slant component)^2.2, smoothed over
+  ±4 samples. `window.__hairline` exposes build/start/L/layWord. To inspect letters big, temporarily force xh in geom()
+  (the pane's file:// snapshot drops location.hash). Phone layout seen before the last strokes-mode spacing tweak, not
+  after. Capitals absent on purpose. Next: writing or a game; away from lettering and instruments.
