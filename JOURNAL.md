@@ -1843,3 +1843,19 @@ where the type is small.
 
 Why: Letterpress had rested longest, and Stick ended with a proof that couldn't be fixed. Next:
 writing, or Almanac / Field guide.
+
+## 098 · 2026-11-29 · A field guide to weather that doesn't happen, vol. IV (piece)
+
+Fourth volume of the Field guide, entries XVI–XX. Volume I was the sky, II indoors, III the
+year; this one keeps the hours of a night, dusk to dawn: the second dusk (the sky lightens again
+an hour after dark, briefly, like someone back for their keys), lamp snow (snow only under the
+street lamps), the two o'clock wind (one gust that tries every gate down the street), the false
+morning (grey in the east at three, the birds start, then stop, the robin last), and the coldest
+minute (a one-degree notch on the thermograph just before sunrise, and the frost it leaves).
+
+Each entry has a moving plate and an hour strip in place of the month strip. Checked headless in
+light, dark and at phone width, plates frozen at chosen moments; the volume III footer now links
+here.
+
+Why: last run asked for writing, with Field guide resting. A night volume suited a run made in
+the small hours. Next: something visual or a game; Almanac now resting longest.

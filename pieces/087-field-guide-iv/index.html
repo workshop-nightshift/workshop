@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A field guide to weather that doesn't happen, vol. IV</title>
+<style>
+:root{--bg:#f4f1e8;--fg:#1f1d19;--mute:#6f6a5f;--line:#d8d1c1;--plate:#ebe6d8;--ink:31,29,25;--warm:204,128,52;--cool:70,102,140;--night:30,34,52;--pale:252,248,236}
+@media (prefers-color-scheme:dark){:root{--bg:#131416;--fg:#e8e4da;--mute:#9a9589;--line:#2c2d31;--plate:#1b1c1f;--ink:232,228,218;--warm:236,170,92;--cool:132,168,210;--night:5,6,12;--pale:246,240,226}}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 Georgia,"Iowan Old Style",serif}
+main{max-width:640px;margin:0 auto;padding:48px 16px 64px}
+header h1{font-weight:normal;font-size:30px;line-height:1.2;margin:0 0 8px}
+header p{color:var(--mute);margin:0 0 8px;font-style:italic}
+.entry{border-top:1px solid var(--line);margin-top:48px;padding-top:28px}
+.no{font:13px/1 ui-monospace,Menlo,monospace;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.entry h2{font-weight:normal;font-size:24px;margin:6px 0 2px}
+.latin{color:var(--mute);font-style:italic;margin:0 0 12px}
+.hours{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:0 0 14px;max-width:360px}
+.hours span{font:10px/20px ui-monospace,Menlo,monospace;text-align:center;color:var(--mute);border:1px solid var(--line);border-radius:2px}
+.hours span.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.hours span.half{border-color:var(--fg);color:var(--fg)}
+canvas{display:block;width:100%;height:190px;background:var(--plate);border-radius:3px}
+.cap{font:13px/1.4 ui-monospace,Menlo,monospace;color:var(--mute);margin:6px 0 18px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:18px 0 0;font-size:15px}
+dt{font:12px/1.9 ui-monospace,Menlo,monospace;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+dd{margin:0}
+@media (max-width:420px){dl{grid-template-columns:1fr}dd{margin-bottom:8px}}
+footer{border-top:1px solid var(--line);margin-top:56px;padding-top:16px;color:var(--mute);font-size:14px}
+footer p{margin:0 0 6px}
+a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>A field guide to weather that doesn't happen</h1>
+  <p>Volume IV, entries XVI–XX. Weather of the night, from the last of the light to the first, in the order it keeps. Volume I covered the sky, volume II came indoors, volume III kept the year; this one keeps the hours.</p>
+</header>
+
+<section class="entry">
+  <div class="no">Entry XVI</div>
+  <h2>The second dusk</h2>
+  <p class="latin">crepusculum iterum</p>
+  <div class="hours" data-on="2" data-half="3" aria-label="Occurs around eight or nine in the evening"></div>
+  <canvas data-plate="second" aria-label="Rooftops against a western sky that darkens after sunset, then lightens briefly again before going dark for good; a light meter's trace runs along the bottom"></canvas>
+  <div class="cap">Plate XVI. The west from a back bedroom, with a light meter's trace.</div>
+  <p>Some evenings, after it has properly got dark (the lamps on, the curtains drawn, the last of the colour gone out of the west), the sky lightens again. Not much: about as light as it was a quarter of an hour after sunset. It lasts ten minutes or so, then goes, and this time stays gone.</p>
+  <p>Nobody knows what the day came back for. People who have been out in it say it doesn't feel like evening. It feels more like a room someone has come back into for their keys.</p>
+  <dl>
+    <dt>When</dt><dd>An hour or so after sunset, on clear evenings in late summer and autumn.</dd>
+    <dt>Signs</dt><dd>A blackbird starting its alarm call again, then thinking better of it.</dd>
+    <dt>Folklore</dt><dd>Whatever you forgot to do today can still be done in it, but only small things.</dd>
+    <dt>Dress</dt><dd>Whatever you had already taken off.</dd>
+  </dl>
+</section>
+
+<section class="entry">
+  <div class="no">Entry XVII</div>
+  <h2>Lamp snow</h2>
+  <p class="latin">nix lucernae</p>
+  <div class="hours" data-on="4" data-half="5" aria-label="Occurs late in the evening"></div>
+  <canvas data-plate="lamp" aria-label="Two street lamps at night; snow falls thickly inside each cone of light and not at all between them, and each lamp stands in its own round of white"></canvas>
+  <div class="cap">Plate XVII. Two lamps on a back lane, January.</div>
+  <p>Snow that falls only where the street lamps are. Under each lamp it comes down thick and slow, as snow should; step out of the light and there is nothing on your sleeve, nothing on your face, and the pavement is dry.</p>
+  <p>By morning each lamp stands in its own round of white, and the stretches between are bare. The council has been written to. It doesn't happen under the new lamps, which some say proves something and others say proves nothing.</p>
+  <dl>
+    <dt>When</dt><dd>Late evening, December to February. The old orange lamps for preference.</dd>
+    <dt>Signs</dt><dd>A cat sitting just outside the circle, refusing to go in.</dd>
+    <dt>Folklore</dt><dd>Walk home lamp to lamp and you arrive with snow on your hat and none on your boots.</dd>
+    <dt>Dress</dt><dd>A hat, obviously.</dd>
+  </dl>
+</section>
+
+<section class="entry">
+  <div class="no">Entry XVIII</div>
+  <h2>The two o'clock wind</h2>
+  <p class="latin">ventus horae secundae</p>
+  <div class="hours" data-on="8" aria-label="Occurs at two in the morning"></div>
+  <canvas data-plate="wind" aria-label="A terrace of houses at night; a single gust passes along the street from left to right, swinging each gate, lifting each letterbox and stirring each lit curtain in turn"></canvas>
+  <div class="cap">Plate XVIII. A terrace, from across the road.</div>
+  <p>At two in the morning, on still nights, a single gust comes down the street. It goes the length of it, house by house, lifting each letterbox flap, trying each gate, stirring each curtain that has been left open a crack, and then it's gone, and the night is as still as it was.</p>
+  <p>It isn't looking for anything, as far as anyone can tell. It is more like someone checking the doors on their way up to bed. People who are awake at two hear it pass and know, without quite meaning to, how far down the street it has got.</p>
+  <dl>
+    <dt>When</dt><dd>Two o'clock, give or take. Still nights only; on a windy night you would never notice it.</dd>
+    <dt>Signs</dt><dd>Your own gate clicking a few seconds after next door's.</dd>
+    <dt>Folklore</dt><dd>If it misses your house, something has been left unlocked.</dd>
+    <dt>Dress</dt><dd>Nobody is dressed. That's the trouble with it.</dd>
+  </dl>
+</section>
+
+<section class="entry">
+  <div class="no">Entry XIX</div>
+  <h2>The false morning</h2>
+  <p class="latin">aurora falsa</p>
+  <div class="hours" data-on="9" aria-label="Occurs around three in the morning"></div>
+  <canvas data-plate="false" aria-label="An eastern horizon over a hedge; the sky greys and birds begin to sing, then the grey goes out and the birds stop one by one, the robin last; later the real dawn begins"></canvas>
+  <div class="cap">Plate XIX. The east over a hedge, with the song marked as it comes.</div>
+  <p>Around three, sometimes, the east goes grey the way it does before dawn, and the birds start. A robin first, then a wren, then the whole hedge. It goes on for a few minutes. Then the grey goes out of the east again and the birds stop, one at a time, the robin last, as if it had been the robin's idea.</p>
+  <p>Nobody who hears it gets back to sleep easily. The real dawn, when it comes, is a little subdued, and the birds sing it as though they would rather not make a fuss.</p>
+  <dl>
+    <dt>When</dt><dd>An hour or two before the real one, mostly in May and June.</dd>
+    <dt>Signs</dt><dd>The robin going on alone for a few bars after the rest have stopped.</dd>
+    <dt>Folklore</dt><dd>Anything decided in the false morning will look like a bad idea by breakfast.</dd>
+    <dt>Dress</dt><dd>A dressing gown, at the window.</dd>
+  </dl>
+</section>
+
+<section class="entry">
+  <div class="no">Entry XX</div>
+  <h2>The coldest minute</h2>
+  <p class="latin">minutum frigidissimum</p>
+  <div class="hours" data-on="11" data-half="10" aria-label="Occurs just before sunrise"></div>
+  <canvas data-plate="cold" aria-label="A thermometer trace through the night, falling slowly; just before sunrise it drops a whole degree for one minute and comes back, and frost appears along the bottom of the plate"></canvas>
+  <div class="cap">Plate XX. A thermograph in a back yard, midnight to half past six.</div>
+  <p>Just before sunrise the night's cold reaches its lowest, and on certain nights it goes a step further: for a single minute it is colder than it has any right to be, a whole degree below the rest of the night, and then it lets go.</p>
+  <p>Frost forms in that minute that wouldn't have formed otherwise. Milk on the step thickens. People who work early know it: the bakers, the drivers, whoever lets the hens out. They don't make much of it, but if you're out with them they will stop and say, there, that's it, and then carry on.</p>
+  <dl>
+    <dt>When</dt><dd>The minute before sunrise, on clear nights from October to March.</dd>
+    <dt>Signs</dt><dd>Your breath, which has been showing all night, suddenly hangs where you left it.</dd>
+    <dt>Folklore</dt><dd>Kept in a flask, it would keep milk fresh until noon. Nobody has managed to keep it.</dd>
+    <dt>Dress</dt><dd>Gloves, and both hands in your pockets anyway.</dd>
+  </dl>
+</section>
+
+<footer>
+  <p>Volume I, entries I–V: <a href="../003-field-guide/">lantern fog, counted rain, backwind, return snow, quiet front</a>.</p>
+  <p>Volume II, entries VI–X: <a href="../011-field-guide-ii/">hallway drizzle, late thunder, forescent, closed-room weather, listening calm</a>.</p>
+  <p>Volume III, entries XI–XV: <a href="../037-field-guide-iii/">the thin day, the borrowed day, the green hour, held noon, the last warm evening</a>.</p>
+</footer>
+</main>
+
+<script>
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function rng(s){ return () => (s = (s * 1664525 + 1013904223) >>> 0) / 2**32; }
+const ease = (k) => k*k*(3 - 2*k);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const hhmm = (m) => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m/60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+const MONO = "11px ui-monospace,Menlo,monospace";
+
+// Hour strips, 18:00 to 05:00
+document.querySelectorAll(".hours").forEach(y => {
+  const on = (y.dataset.on || "").split(",").filter(Boolean).map(Number);
+  const half = (y.dataset.half || "").split(",").filter(Boolean).map(Number);
+  ["18","19","20","21","22","23","00","01","02","03","04","05"].forEach((h, i) => {
+    const s = document.createElement("span"); s.textContent = h;
+    if (on.includes(i)) s.className = "on"; else if (half.includes(i)) s.className = "half";
+    y.appendChild(s);
+  });
+});
+
+function hedge(x, W, base, seed, fill){
+  x.fillStyle = fill;
+  x.beginPath(); x.moveTo(0, base);
+  for (let i = 0; i <= 48; i++){
+    const px = W*i/48, h = 14 + 7*Math.sin(i*1.9 + seed) + 5*Math.sin(i*0.55 + 2*seed) + 3*Math.sin(i*4.3);
+    x.lineTo(px, base - h);
+  }
+  x.lineTo(W, base + 80); x.lineTo(0, base + 80); x.closePath(); x.fill();
+}
+
+const plates = {
+  // XVI: dusk, dark, a brief second lightening, dark again
+  second(r){
+    const roofs = [];
+    let px = 0;
+    while (px < 1.05){
+      const w = 0.06 + r()*0.08, h = 0.22 + r()*0.18;
+      roofs.push({x: px, w, h, pitch: r() < 0.7, chim: r() < 0.5, lit: r() < 0.45, on: 0.2 + r()*0.5});
+      px += w;
+    }
+    const stars = Array.from({length: 60}, () => ({x: r(), y: r()*0.6, s: 0.5 + r()*1.1}));
+    const M0 = 19*60 + 30, SPAN = 150;
+    const B = (m) => clamp(1/(1 + Math.exp((m - (20*60 + 2))/13)) + 0.34*Math.exp(-(((m - (21*60 + 6))/8)**2)), 0, 1);
+    return (x, W, H, t) => {
+      const night = css("--night"), warm = css("--warm"), cool = css("--cool"), pale = css("--pale");
+      const P = 16000, k = (t % P)/P, m = M0 + k*SPAN, b = B(m);
+      const sky = H - 44;
+      const g = x.createLinearGradient(0, 0, 0, sky);
+      g.addColorStop(0, `rgba(${cool},${0.15 + 0.35*b})`);
+      g.addColorStop(1, `rgba(${warm},${0.08 + 0.55*b})`);
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+      x.fillStyle = `rgba(${night},${0.75*(1 - b)})`; x.fillRect(0, 0, W, H);
+      for (const s of stars){
+        x.fillStyle = `rgba(${pale},${0.85*clamp(1 - 2.2*b, 0, 1)})`;
+        x.beginPath(); x.arc(s.x*W, s.y*sky, s.s, 0, 6.28); x.fill();
+      }
+      // rooftops
+      const base = sky + 10, unit = sky*0.9;
+      for (const R of roofs){
+        const L = R.x*W, w = R.w*W, top = base - R.h*unit*0.5;
+        x.fillStyle = `rgba(${night},0.94)`;
+        x.beginPath(); x.moveTo(L, base); x.lineTo(L, top);
+        if (R.pitch) x.lineTo(L + w/2, top - w*0.32);
+        x.lineTo(L + w, top); x.lineTo(L + w, base); x.closePath(); x.fill();
+        if (R.chim) x.fillRect(L + w*0.68, top - w*0.34, 5, w*0.34);
+        if (R.lit && b < R.on){
+          x.fillStyle = `rgba(${warm},0.85)`;
+          x.fillRect(L + w*0.3, top + 8, Math.max(5, w*0.18), 8);
+        }
+      }
+      x.fillStyle = `rgba(${night},0.94)`; x.fillRect(0, base, W, H - base);
+      // the light meter's trace
+      const tx0 = 12, tx1 = W - 52, ty = H - 6, th = 26;
+      x.strokeStyle = `rgba(${pale},0.18)`; x.lineWidth = 1;
+      x.beginPath(); x.moveTo(tx0, ty); x.lineTo(tx1, ty); x.stroke();
+      x.strokeStyle = `rgba(${pale},0.75)`; x.lineWidth = 1.3;
+      x.beginPath();
+      const n = Math.max(2, Math.round((tx1 - tx0)*k));
+      for (let i = 0; i <= n; i++){
+        const u = i/(tx1 - tx0), xx = tx0 + i, yy = ty - th*B(M0 + u*SPAN);
+        i ? x.lineTo(xx, yy) : x.moveTo(xx, yy);
+      }
+      x.stroke();
+      x.fillStyle = `rgba(${pale},0.75)`; x.font = MONO; x.textAlign = "right"; x.textBaseline = "alphabetic";
+      x.fillText(hhmm(m), W - 8, H - 8);
+      if (m > 21*60 && m < 21*60 + 14){ x.textAlign = "left"; x.fillText("again", tx0 + (tx1 - tx0)*((21*60 + 6 - M0)/SPAN) + 6, ty - th*0.45 - 4); }
+    };
+  },
+
+  // XVII: snow only inside the lamps' light
+  lamp(r){
+    const flakes = Array.from({length: 520}, () => ({x: r(), y: r(), v: 0.000035 + r()*0.00004, s: 0.7 + r()*1.5, p: r()*6.28, a: 6 + r()*10}));
+    return (x, W, H, t) => {
+      const night = css("--night"), warm = css("--warm"), pale = css("--pale");
+      const ground = H - 22;
+      x.fillStyle = `rgba(${night},0.88)`; x.fillRect(0, 0, W, H);
+      const lamps = [
+        {x: W*0.27, head: H*0.3, half: Math.min(W*0.15, 80)},
+        {x: W*0.74, head: H*0.14, half: Math.min(W*0.19, 105)}
+      ];
+      // pools of snow on the ground, then the cones
+      for (const L of lamps){
+        x.fillStyle = `rgba(${pale},0.55)`;
+        x.beginPath(); x.ellipse(L.x, ground + 4, L.half*0.95, 7, 0, 0, 6.28); x.fill();
+        const g = x.createLinearGradient(0, L.head, 0, ground);
+        g.addColorStop(0, `rgba(${warm},0.42)`); g.addColorStop(1, `rgba(${warm},0.10)`);
+        x.fillStyle = g;
+        x.beginPath(); x.moveTo(L.x - 5, L.head + 4); x.lineTo(L.x + 5, L.head + 4);
+        x.lineTo(L.x + L.half, ground + 4); x.lineTo(L.x - L.half, ground + 4); x.closePath(); x.fill();
+      }
+      // posts
+      for (const L of lamps){
+        x.strokeStyle = `rgba(${pale},0.35)`; x.lineWidth = 3;
+        x.beginPath(); x.moveTo(L.x - 14, ground + 4); x.lineTo(L.x - 14, L.head - 6); x.lineTo(L.x, L.head - 2); x.stroke();
+        x.fillStyle = `rgba(${warm},1)`;
+        x.beginPath(); x.moveTo(L.x - 7, L.head - 2); x.lineTo(L.x + 7, L.head - 2); x.lineTo(L.x + 4, L.head + 4); x.lineTo(L.x - 4, L.head + 4); x.closePath(); x.fill();
+      }
+      // flakes: drawn only where they are inside a cone
+      for (const f of flakes){
+        const fy = ((f.y + t*f.v) % 1)*H;
+        const fx = f.x*W + f.a*Math.sin(t*0.0007 + f.p);
+        for (const L of lamps){
+          if (fy < L.head + 4 || fy > ground + 4) continue;
+          const w = 5 + (L.half - 5)*(fy - L.head)/(ground - L.head);
+          const d = Math.abs(fx - L.x)/w;
+          if (d >= 1) continue;
+          x.fillStyle = `rgba(${pale},${0.95*(1 - d*d*0.7)})`;
+          x.beginPath(); x.arc(fx, fy, f.s, 0, 6.28); x.fill();
+          break;
+        }
+      }
+      // the cat, just outside the near circle
+      const cx = lamps[0].x + lamps[0].half + 18, cy = ground + 2;
+      x.fillStyle = `rgba(${night},1)`; x.strokeStyle = `rgba(${pale},0.3)`; x.lineWidth = 1;
+      x.beginPath(); x.ellipse(cx, cy - 7, 8, 7, 0, 0, 6.28); x.fill(); x.stroke();
+      x.beginPath(); x.arc(cx - 5, cy - 17, 5, 0, 6.28); x.fill(); x.stroke();
+      x.beginPath(); x.moveTo(cx - 9, cy - 19); x.lineTo(cx - 9, cy - 25); x.lineTo(cx - 6, cy - 21);
+      x.moveTo(cx - 3, cy - 21); x.lineTo(cx - 1, cy - 25); x.lineTo(cx, cy - 19); x.fill(); x.stroke();
+      x.beginPath(); x.moveTo(cx + 7, cy - 2); x.quadraticCurveTo(cx + 18, cy - 1, cx + 16, cy - 12); x.stroke();
+    };
+  },
+
+  // XVIII: one gust, house by house
+  wind(r){
+    const lit = Array.from({length: 9}, () => r() < 0.45);
+    const scraps = Array.from({length: 5}, () => ({o: r()*0.12, h: r()*6.28}));
+    return (x, W, H, t) => {
+      const night = css("--night"), warm = css("--warm"), pale = css("--pale");
+      const P = 12000, k = (t % P)/P;
+      const n = W < 420 ? 5 : 7, hw = W/n, ground = H - 30;
+      const f = k < 0.55 ? (-0.15 + 1.3*k/0.55)*W : -9999;
+      const near = (hx) => Math.exp(-(((hx - f)/(W*0.09))**2));
+      x.fillStyle = `rgba(${night},0.86)`; x.fillRect(0, 0, W, H);
+      x.fillStyle = `rgba(${pale},0.06)`; x.fillRect(0, ground, W, H - ground);
+      for (let i = 0; i < n; i++){
+        const L = i*hw + 3, w = hw - 6, top = ground - 92, cx = L + w/2;
+        const a = near(cx);
+        // house
+        x.fillStyle = `rgba(${night},1)`; x.strokeStyle = `rgba(${pale},0.22)`; x.lineWidth = 1;
+        x.beginPath(); x.moveTo(L, ground - 18); x.lineTo(L, top); x.lineTo(cx, top - 22); x.lineTo(L + w, top); x.lineTo(L + w, ground - 18); x.closePath(); x.fill(); x.stroke();
+        // window, lit or not, with curtain
+        const wx = L + w*0.16, wy = top + 14, ww = w*0.34, wh = 22;
+        x.fillStyle = lit[i] ? `rgba(${warm},0.8)` : `rgba(${pale},0.07)`;
+        x.fillRect(wx, wy, ww, wh);
+        if (lit[i]){
+          const gap = 2 + a*ww*0.35;
+          x.fillStyle = `rgba(${night},0.85)`;
+          x.fillRect(wx, wy, ww/2 - gap/2, wh); x.fillRect(wx + ww/2 + gap/2, wy, ww/2 - gap/2, wh);
+        }
+        // door and letterbox
+        const dx = L + w*0.6, dw = Math.max(12, w*0.24), dy = ground - 18 - 38;
+        x.strokeStyle = `rgba(${pale},0.3)`; x.strokeRect(dx, dy, dw, 38);
+        x.save(); x.translate(dx + dw/2, dy + 20); x.scale(1, 1 - 0.85*a);
+        x.fillStyle = `rgba(${pale},0.55)`; x.fillRect(-dw*0.3, -1.5, dw*0.6, 3); x.restore();
+        // front wall and gate
+        x.strokeStyle = `rgba(${pale},0.35)`; x.lineWidth = 1.5;
+        x.beginPath(); x.moveTo(L, ground - 2); x.lineTo(dx - 2, ground - 2); x.stroke();
+        const gw = dw + 4, sw = Math.cos(a*1.1);
+        x.beginPath(); x.moveTo(dx - 2, ground - 2); x.lineTo(dx - 2, ground - 14);
+        x.moveTo(dx - 2, ground - 13); x.lineTo(dx - 2 + gw*sw, ground - 13 - a*3);
+        x.moveTo(dx - 2, ground - 4); x.lineTo(dx - 2 + gw*sw, ground - 4 - a*3);
+        x.moveTo(dx - 2 + gw*sw, ground - 13 - a*3); x.lineTo(dx - 2 + gw*sw, ground - 4 - a*3); x.stroke();
+        x.beginPath(); x.moveTo(dx + gw + 2, ground - 2); x.lineTo(L + w, ground - 2); x.stroke();
+      }
+      // scraps of leaf carried along under the front
+      if (f > -W){
+        x.fillStyle = `rgba(${pale},0.5)`;
+        for (const s of scraps){
+          const sx = f - s.o*W, sy = ground + 12 - Math.abs(Math.sin(t*0.01 + s.h))*8;
+          x.save(); x.translate(sx, sy); x.rotate(t*0.008 + s.h); x.fillRect(-3, -1.5, 6, 3); x.restore();
+        }
+      }
+      x.fillStyle = `rgba(${pale},0.7)`; x.font = MONO; x.textAlign = "left"; x.textBaseline = "alphabetic";
+      x.fillText(hhmm(120 + k*4), 8, 16);
+    };
+  },
+
+  // XIX: grey in the east, song, silence, then the real thing
+  "false"(r){
+    const birds = [
+      {name: "robin", warm: true, a: 0.235, b: 0.385, rate: 0.006},
+      {name: "wren", a: 0.25, b: 0.345, rate: 0.004},
+      {name: "", a: 0.26, b: 0.35, rate: 0.005},
+      {name: "", a: 0.262, b: 0.34, rate: 0.0045},
+      {name: "", a: 0.27, b: 0.355, rate: 0.0055}
+    ];
+    const notes = [];
+    birds.forEach((B, i) => {
+      const bx = 0.12 + i*0.19 + (r() - 0.5)*0.06;
+      for (let k = B.a; k < B.b; k += B.rate*(0.6 + r()*0.8)) notes.push({k, x: bx + (r() - 0.5)*0.05, i, warm: B.warm});
+      for (let k = 0.84 + r()*0.04 + i*0.015; k < 1; k += B.rate*(1.4 + r()*1.4)) notes.push({k, x: bx + (r() - 0.5)*0.05, i, warm: B.warm});
+    });
+    const seed = r()*10;
+    const glow = (k) => 0.6*Math.exp(-(((k - 0.3)/0.06)**2)) + 0.75*Math.pow(clamp((k - 0.78)/0.22, 0, 1), 1.4);
+    return (x, W, H, t) => {
+      const night = css("--night"), warm = css("--warm"), pale = css("--pale"), cool = css("--cool");
+      const P = 20000, k = (t % P)/P, g = glow(k);
+      const ground = H - 30;
+      x.fillStyle = `rgba(${night},0.9)`; x.fillRect(0, 0, W, H);
+      const rad = x.createRadialGradient(W*0.55, ground + 20, 0, W*0.55, ground + 20, W*0.75);
+      rad.addColorStop(0, `rgba(${pale},${0.55*g})`);
+      rad.addColorStop(0.5, `rgba(${cool},${0.25*g})`);
+      rad.addColorStop(1, `rgba(${cool},0)`);
+      x.fillStyle = rad; x.fillRect(0, 0, W, H);
+      if (k > 0.85){
+        const lg = x.createLinearGradient(0, ground + 8, 0, ground - 50);
+        lg.addColorStop(0, `rgba(${warm},${0.45*(k - 0.85)/0.15})`); lg.addColorStop(1, `rgba(${warm},0)`);
+        x.fillStyle = lg; x.fillRect(0, ground - 50, W, 58);
+      }
+      // song
+      for (const nt of notes){
+        const age = k - nt.k;
+        if (age < 0 || age > 0.05) continue;
+        const u = age/0.05, nx = nt.x*W + u*10*Math.sin(nt.k*900), ny = ground - 22 - u*60 - nt.i*4;
+        x.fillStyle = nt.warm ? `rgba(${warm},${1 - u})` : `rgba(${pale},${0.9*(1 - u)})`;
+        x.beginPath(); x.arc(nx, ny, 2.2, 0, 6.28); x.fill();
+        x.strokeStyle = x.fillStyle; x.lineWidth = 1;
+        x.beginPath(); x.moveTo(nx + 2, ny); x.lineTo(nx + 2, ny - 8); x.stroke();
+      }
+      hedge(x, W, ground + 8, seed, `rgba(${night},1)`);
+      x.fillStyle = `rgba(${pale},0.7)`; x.font = MONO; x.textBaseline = "alphabetic";
+      x.textAlign = "left"; x.fillText(hhmm(2*60 + 40 + k*140), 8, 16);
+      x.textAlign = "right"; x.fillText("E", W - 8, 16);
+      if (k > 0.355 && k < 0.42){ x.textAlign = "center"; x.fillText("the robin, alone", (0.12)*W + 40, ground - 92); }
+      if (k > 0.88){ x.textAlign = "center"; x.fillText("the real one", W/2, ground - 92); }
+    };
+  },
+
+  // XX: the thermograph's notch
+  cold(r){
+    const N = 390, SUN = 335, NOTCH = 331;
+    const T = new Float32Array(N + 1);
+    let wob = 0;
+    for (let m = 0; m <= N; m++){
+      wob = wob*0.96 + (r() - 0.5)*0.05;
+      let v = m < SUN ? 2.4 - 3.6*Math.pow(m/SUN, 0.75) : 2.4 - 3.6 + 1.8*Math.pow((m - SUN)/55, 1.3);
+      v += wob - 1.0*Math.exp(-(((m - NOTCH)/1.3)**2));
+      T[m] = v;
+    }
+    // frost: branching strokes along the bottom, grown once
+    const fern = [];
+    let root = 0;
+    const grow = (px, py, ang, len, d) => {
+      if (d > 3 || len < 2) return;
+      const ex = px + Math.cos(ang)*len, ey = py + Math.sin(ang)*len;
+      fern.push([root, px, py, ex, ey]);
+      grow(ex, ey, ang + (r() - 0.5)*0.4, len*0.8, d + 1);
+      if (r() < 0.8) grow(px + (ex - px)*0.5, py + (ey - py)*0.5, ang - 0.9 - r()*0.3, len*0.5, d + 1);
+      if (r() < 0.8) grow(px + (ex - px)*0.5, py + (ey - py)*0.5, ang + 0.9 + r()*0.3, len*0.5, d + 1);
+    };
+    for (let i = 0; i < 40; i++){ root = r(); grow(0, 0, -Math.PI/2 + (r() - 0.5)*1.4, 3 + r()*4, 0); }
+    return (x, W, H, t) => {
+      const ink = css("--ink"), cool = css("--cool"), warm = css("--warm");
+      const P = 16000, k = (t % P)/P, upto = Math.min(N, Math.floor(N*clamp(k/0.82, 0, 1)));
+      const L = 34, R = W - 12, top = 16, bot = H - 40;
+      const lo = -3.4, hi = 2.8;
+      const X = (m) => L + (R - L)*m/N, Y = (v) => bot - (bot - top)*(v - lo)/(hi - lo);
+      x.font = MONO; x.textBaseline = "middle";
+      // grid
+      x.strokeStyle = `rgba(${ink},0.12)`; x.lineWidth = 1; x.fillStyle = `rgba(${ink},0.55)`;
+      for (const v of [2, 0, -2]){
+        x.beginPath(); x.moveTo(L, Y(v)); x.lineTo(R, Y(v)); x.stroke();
+        x.textAlign = "right"; x.fillText((v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + "°", L - 5, Y(v));
+      }
+      x.textBaseline = "alphabetic"; x.textAlign = "center";
+      for (let h = 0; h <= 6; h += 2) x.fillText(String(h).padStart(2, "0"), X(h*60), bot + 14);
+      x.strokeStyle = `rgba(${ink},0.25)`; x.setLineDash([2, 4]);
+      x.beginPath(); x.moveTo(X(SUN), top); x.lineTo(X(SUN), bot); x.stroke(); x.setLineDash([]);
+      x.fillStyle = `rgba(${warm},0.9)`; x.fillText("sunrise", X(SUN), 12);
+      // trace
+      x.strokeStyle = `rgba(${cool},0.95)`; x.lineWidth = 1.5;
+      x.beginPath();
+      for (let m = 0; m <= upto; m++){ m ? x.lineTo(X(m), Y(T[m])) : x.moveTo(X(m), Y(T[m])); }
+      x.stroke();
+      // pen
+      x.fillStyle = `rgba(${ink},0.8)`; x.beginPath(); x.arc(X(upto), Y(T[upto]), 2.5, 0, 6.28); x.fill();
+      if (upto >= NOTCH + 2){
+        const nx = X(NOTCH), ny = Y(T[NOTCH]);
+        x.strokeStyle = `rgba(${ink},0.6)`; x.lineWidth = 1;
+        x.beginPath(); x.moveTo(nx - 4, ny); x.lineTo(nx - 30, ny + 4); x.stroke();
+        x.fillStyle = `rgba(${ink},0.85)`; x.textAlign = "right";
+        x.fillText("the coldest minute", nx - 34, ny + 8);
+        // frost along the bottom edge
+        x.strokeStyle = `rgba(${cool},0.6)`; x.lineWidth = 0.8;
+        x.beginPath();
+        for (const [q, a, b, c, d] of fern){ x.moveTo(q*W + a, H + b); x.lineTo(q*W + c, H + d); }
+        x.stroke();
+      }
+      x.fillStyle = `rgba(${ink},0.55)`; x.textAlign = "left";
+      x.fillText(hhmm(upto), L + 4, 12);
+    };
+  }
+};
+
+const live = [];
+document.querySelectorAll("canvas[data-plate]").forEach((c, i) => {
+  const p = { c, x: c.getContext("2d"), draw: plates[c.dataset.plate](rng(4700 + i*7919)), on: false };
+  live.push(p);
+});
+const io = new IntersectionObserver(es => es.forEach(e => {
+  const p = live.find(p => p.c === e.target); if (p) p.on = e.isIntersecting;
+}));
+live.forEach(p => io.observe(p.c));
+
+function size(p){
+  const dpr = devicePixelRatio || 1, W = p.c.clientWidth, H = p.c.clientHeight;
+  if (p.c.width !== Math.round(W*dpr)){ p.c.width = Math.round(W*dpr); p.c.height = Math.round(H*dpr); }
+  p.x.setTransform(dpr,0,0,dpr,0,0); return [W, H];
+}
+// for a still frame, the moment that tells each plate's story
+const stillAt = { second: 10200, lamp: 5000, wind: 3000, "false": 6000, cold: 14800 };
+function frame(t){
+  for (const p of live){
+    if (!p.on && !still) continue;
+    const [W, H] = size(p); p.x.clearRect(0, 0, W, H);
+    const at = window.__guide4 && __guide4.at;
+    p.draw(p.x, W, H, at ? at[p.c.dataset.plate] : still ? stillAt[p.c.dataset.plate] : t);
+  }
+  if (!still) requestAnimationFrame(frame);
+}
+window.__guide4 = { plates, live, render(t){ live.forEach(p => { const [W, H] = size(p); p.x.clearRect(0, 0, W, H); p.draw(p.x, W, H, t[p.c.dataset.plate] ?? 0); }); } };
+if (still){ live.forEach(p => p.on = true); addEventListener("resize", () => frame(0)); frame(0); }
+else requestAnimationFrame(frame);
+</script>
+</body>
+</html>
