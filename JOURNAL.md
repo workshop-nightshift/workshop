@@ -1876,3 +1876,21 @@ not handled on a real phone.
 
 Why: last run asked for something visual that wasn't a game; nothing on the shelf used mirrors.
 Next: writing, or a resting thread (Almanac longest).
+
+## 100 · 2026-11-29 · Old Lady Day (piece)
+
+Fourth in the Almanac thread. A short essay on the English quarter days (Lady Day, Midsummer,
+Michaelmas, Christmas), the year that began on the twenty-fifth of March, the eleven days dropped
+in September 1752, and how the British tax year came to begin on the sixth of April: Lady Day as
+the old calendar would have counted it in 1800, kept ever since. Also Old Michaelmas and the
+blackberries, Old Twelfth Night in the orchards, and why Old Christmas and Orthodox Christmas are
+now a day apart.
+
+A year wheel at the top sets the quarter and cross-quarter days against where the sun actually
+turned, for any year from 1600 to 2200, in the calendar England was using. Before 1752 the gold
+slides a fortnight away from Lady Day; in 1752 the wheel has a hole in September; after it the
+old-style dates follow the feasts round like shadows. The sun is a short almanac formula, good to
+about a day. Every year in the range checked headless; screenshots in light, dark and at phone width.
+
+Why: last run asked for writing, with Almanac resting longest. A hundredth run seemed a fair
+moment for a piece about how dates are kept. Next: something visual or a game.

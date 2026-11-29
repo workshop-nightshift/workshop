@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Old Lady Day</title>
+<style>
+:root{
+  --bg:#f5f1e8; --ink:#25231f; --soft:#6d675c; --rule:#d8d0c0; --accent:#9a3b2e; --gold:#a5791f;
+  --card:#fbf8f1; --band:#ebe4d4; --gap:#c9bfa9;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14141a; --ink:#e4ddcf; --soft:#9a9384; --rule:#2d2e37; --accent:#e3927a; --gold:#d9b25a;
+    --card:#1a1b23; --band:#22232c; --gap:#3a3a44; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:18px/1.62 Georgia,"Iowan Old Style","Palatino Linotype",serif}
+#bar{position:sticky;top:0;z-index:3;background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+#bar .in{max-width:36rem;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#bar label{font-size:.85rem;color:var(--soft);font-style:italic}
+#bar button{font:inherit;font-size:1rem;width:2rem;height:2rem;border-radius:50%;border:1px solid var(--rule);
+  background:var(--card);color:var(--ink);cursor:pointer;line-height:1}
+#bar button:hover{border-color:var(--accent);color:var(--accent)}
+#bar .jump{width:auto;border-radius:1rem;padding:0 .7rem;font-size:.85rem}
+#yr{font:inherit;font-size:1.1rem;width:4.6em;text-align:center;padding:2px 4px;border:1px solid var(--rule);
+  border-radius:6px;background:var(--card);color:var(--ink);font-variant-numeric:tabular-nums}
+main{max-width:36rem;margin:0 auto;padding:0 16px 5rem}
+h1{font-weight:normal;font-size:2.2rem;letter-spacing:.01em;margin:2.2rem 0 .2rem}
+.sub{color:var(--soft);font-style:italic;margin:0 0 2.2rem}
+h2{font-weight:normal;font-size:1.02rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:3rem 0 .6rem}
+p{margin:0 0 1.05rem}
+figure{margin:1.6rem 0 1rem}
+#wheel{display:block;width:100%;max-width:30rem;height:auto;margin:0 auto}
+#wheel text{font-family:Georgia,serif;fill:var(--ink)}
+#wheel .mo{font-size:10px;fill:var(--soft);letter-spacing:.08em}
+#wheel .fl{font-size:11px}
+#wheel .fl.small{font-size:9.5px;fill:var(--soft)}
+#wheel .sl{font-size:9.5px;fill:var(--gold);font-style:italic}
+#wheel .yr{font-size:30px}
+#wheel .cal{font-size:10.5px;fill:var(--soft);font-style:italic}
+.key{font-size:.82rem;color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;margin:.4rem 0 1rem}
+.key i{display:inline-block;width:.8em;height:.8em;border-radius:50%;vertical-align:-.05em;margin-right:.35em}
+table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums;margin:0 0 .6rem}
+th{font-weight:normal;text-align:left;color:var(--soft);font-style:italic;border-bottom:1px solid var(--rule);padding:3px 4px}
+td{padding:4px 4px;border-bottom:1px solid var(--rule);vertical-align:top}
+td.g{color:var(--gold)} td.a{color:var(--accent)} td.n{text-align:right;white-space:nowrap}
+tr.cq td{color:var(--soft)} tr.cq td.g{color:var(--gold);opacity:.8}
+#note{font-size:.9rem;color:var(--soft);min-height:2.6em;margin:.4rem 0 1rem}
+#note b{color:var(--ink);font-weight:normal}
+hr{border:0;border-top:1px solid var(--rule);margin:3rem auto;width:40%}
+.end{color:var(--soft);font-style:italic}
+@media (max-width:480px){ table{font-size:.8rem} td,th{padding:3px 2px}
+  figure{margin-left:-10px;margin-right:-10px}
+  #wheel .mo{font-size:12px} #wheel .fl{font-size:14px} #wheel .fl.small{font-size:12.5px}
+  #wheel .sl{font-size:12px} #wheel .yr{font-size:34px} #wheel .cal{font-size:13px} }
+</style>
+</head>
+<body>
+<div id="bar"><div class="in">
+  <label for="yr">year</label>
+  <button id="dn" aria-label="previous year">−</button>
+  <input id="yr" type="number" min="1600" max="2200" step="1" inputmode="numeric">
+  <button id="up" aria-label="next year">+</button>
+  <button class="jump" data-y="1700">1700</button>
+  <button class="jump" data-y="1752">1752</button>
+  <button class="jump" data-y="now">now</button>
+</div></div>
+<main>
+<h1>Old Lady Day</h1>
+<p class="sub">The year's four hinges, the eleven days of 1752, and why a tax year begins on the sixth of April. Choose a year above; the wheel follows it.</p>
+
+<p>In England the year used to turn on four days. Lady Day, the twenty-fifth of March. Midsummer, the twenty-fourth of June. Michaelmas, the twenty-ninth of September. Christmas. Rents fell due on them, servants were hired from one to the next, and courts and colleges named their terms after them. They were the quarter days, and a lease could say <i>payable on the usual quarter days</i> and expect nobody to ask which.</p>
+<p>Each is a church feast (the Annunciation, the birth of John the Baptist, Saint Michael and All Angels, the Nativity) and each sits a few days after a turn of the sun, an equinox or a solstice. That is not quite an accident. The old Roman reckoning put the sun's turning points at about the twenty-fifth of March, June, September and December, and the feasts settled near them. The calendar has since drifted out from under them, and been dragged back.</p>
+
+<figure>
+<svg id="wheel" viewBox="-55 0 530 420" role="img" aria-label="A year drawn as a wheel, with quarter days and the sun's turns"></svg>
+<div class="key">
+  <span><i style="background:var(--accent)"></i>quarter day</span>
+  <span><i style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--accent)"></i>the same day, old style</span>
+  <span><i style="background:var(--gold)"></i>the sun's turn</span>
+</div>
+</figure>
+<table id="tab"><thead><tr><th>feast</th><th>the sun</th><th class="n">after</th></tr></thead><tbody></tbody></table>
+<p id="note"></p>
+
+<h2>The wheel</h2>
+<p>The wheel is a year as England's almanacs printed it, January at the top. Round the outside are the four quarter days and, smaller, the four cross-quarter days between them: Candlemas, May Day, Lammas and Martinmas, the old middles of the seasons. Inside, in gold, is where the sun actually turned that year, worked out from its position and good to within a day. Move the year back before 1752 and watch the gold slide away.</p>
+
+<h2>Before 1752</h2>
+<p>Until 1752 England kept the Julian calendar, which gives every fourth year a leap day and so runs about eleven minutes a year too long. By the eighteenth century the minutes had added up to eleven days. The spring equinox, which belongs around the twentieth of March, was coming on the ninth or tenth. Lady Day was more than a fortnight behind the sun.</p>
+<p>Most of Catholic Europe had changed in 1582 to the Gregorian calendar, which drops three leap days in every four hundred years. England had not, for reasons that were mostly about not taking advice from Rome. A letter from London to Paris was dated eleven days earlier than the reply it crossed.</p>
+<p>England also began its year, for legal purposes, on Lady Day. The first of January was New Year's Day by custom, but the number of the year changed on the twenty-fifth of March, so a date in February might be written 1745/6 to keep everyone right.</p>
+
+<h2>Eleven days</h2>
+<p>The Calendar Act of 1750 settled both. The year 1751 was made short: it began on Lady Day as usual and stopped on the thirty-first of December, about nine months long. 1752 began on the first of January, and in September, Wednesday the second was followed by Thursday the fourteenth. The days of the week ran on; only the numbers jumped. (Choose 1752 to see the gap in the wheel.)</p>
+<p>There is a well-known story that crowds rioted, shouting <i>give us our eleven days</i>. The evidence for it is thin. It seems to have grown mostly out of a Hogarth painting of a rowdy election dinner, where a placard with those words lies on the floor, and from later writers who took a satire for a report.</p>
+
+<h2>Old Lady Day</h2>
+<p>What did matter was money. A quarter's rent due at Lady Day 1753 would have covered a quarter eleven days short, counted the new way, and the Act took care that rents, wages and contracts should run their full natural time. Many simply moved with it. Payments fell due on Old Lady Day, the fifth of April, and Old Michaelmas, the tenth of October: the same days as before, under new numbers.</p>
+<p>The Treasury did the same with its own year, which had run from Lady Day to Lady Day. Now it ran from the fifth of April. In 1800 the Julian calendar had a leap day that the Gregorian one skipped, so the old date slipped once more, and the year of account slipped with it, to the sixth. In 1900 the same thing happened again, and this time nobody moved it. The British tax year still begins on the sixth of April: Lady Day as the Julian calendar would have counted it in 1800, kept ever since.</p>
+
+<h2>The old days</h2>
+<p>The old dates held on longest where the year was worked rather than written. Hiring fairs, where farm servants stood to be taken on for the coming year, kept to Old Michaelmas. So does the saying, in parts of England, that blackberries should not be picked after Old Michaelmas Day because the devil has spat on them; by the middle of October they are, in fairness, mostly mould. In Somerset the apple orchards are wassailed on Old Twelfth Night, the seventeenth of January, which is the sixth plus eleven.</p>
+<p>In the first winter after the change, it was reported, a crowd went to see a thorn at Quainton in Buckinghamshire, one said to flower at Christmas, to learn which Christmas was the real one. It did not flower on the new one, and some of them would not keep it.</p>
+<p>Those who held to the old days held to them at eleven. The Julian calendar itself did not stop: it kept its leap day in 1800 and again in 1900, and is now thirteen days behind. So the churches that still use it keep Christmas on the seventh of January, while an English village that kept Old Christmas kept it on the sixth. Two ways of remembering the same day, a day apart, each of them right about something.</p>
+
+<h2>Where the hinges sit now</h2>
+<p>Under the Gregorian calendar the sun's turns stay within a day or so of the same date, year after year, and the quarter days sit three to five days after them, close to where they were put. The cross-quarter days are looser. Candlemas and May Day fall a few days before the sun's midpoints, Lammas nearly a week before, and Martinmas, in November, four days after. Nobody ever set them by the sun; they were set by the fields and the feasts, and the sun came close enough.</p>
+<p>Almost nothing in a calendar is where it is for only one reason. The sixth of April is a feast of the Annunciation, moved by eleven minutes a year, and held in place by a ledger.</p>
+
+<hr>
+<p class="end">The sun's position here is a short formula, the kind printed in almanacs for navigators, reckoned in Greenwich time; dates near midnight may be a day out. England's calendar is taken as Julian until the second of September 1752 and Gregorian from the fourteenth. Old-style dates are the feast's Julian date turned into a Gregorian one for the year shown; custom usually froze them at eleven days.</p>
+</main>
+
+<script>
+(function(){
+// ---- RECKONING ----
+var F=Math.floor;
+function jdnG(y,m,d){var a=F((14-m)/12),Y=y+4800-a,M=m+12*a-3;return d+F((153*M+2)/5)+365*Y+F(Y/4)-F(Y/100)+F(Y/400)-32045;}
+function jdnJ(y,m,d){var a=F((14-m)/12),Y=y+4800-a,M=m+12*a-3;return d+F((153*M+2)/5)+365*Y+F(Y/4)-32083;}
+function fromJdn(J,jul){var b,c;if(jul){b=0;c=J+32082;}else{var a=J+32044;b=F((4*a+3)/146097);c=a-F(146097*b/4);}
+  var d=F((4*c+3)/1461),e=c-F(1461*d/4),m=F((5*e+2)/153);
+  return {y:100*b+d-4800+F(m/10),m:m+3-12*F(m/10),d:e-F((153*m+2)/5)+1};}
+var REFORM=jdnG(1752,9,14);           // first Gregorian day in England
+function england(J){return fromJdn(J,J<REFORM);}  // the date as printed
+function sunLon(jd){var n=jd-2451545,r=Math.PI/180,L=280.460+0.9856474*n,g=(357.528+0.9856003*n)*r;
+  var l=L+1.915*Math.sin(g)+0.020*Math.sin(2*g);return ((l%360)+360)%360;}
+function wrap(x){x=((x%360)+540)%360-180;return x;}
+// moment (JD) the sun reaches ecliptic longitude `ang`, nearest after jd0
+function crossing(ang,jd0){var t=jd0,f0=wrap(sunLon(t)-ang);
+  for(var i=0;i<400;i++){var t1=t+1,f1=wrap(sunLon(t1)-ang);if(f0<0&&f1>=0){var a=t,b=t1;
+      for(var k=0;k<40;k++){var mid=(a+b)/2;if(wrap(sunLon(mid)-ang)<0)a=mid;else b=mid;}return (a+b)/2;}t=t1;f0=f1;}
+  return NaN;}
+var SUN=[[315,'',true],[0,'spring equinox'],[45,'',true],[90,'summer solstice'],[135,'',true],[180,'autumn equinox'],[225,'',true],[270,'winter solstice']];
+var FEASTS=[ // name, month, day, quarter?, sun angle it follows
+  ['Candlemas',2,2,false,315],['Lady Day',3,25,true,0],['May Day',5,1,false,45],['Midsummer',6,24,true,90],
+  ['Lammas',8,1,false,135],['Michaelmas',9,29,true,180],['Martinmas',11,11,false,225],['Christmas',12,25,true,270]];
+// the sun's eight points that fall in printed year Y
+function sunEvents(Y){var out=[],start=jdnG(Y,1,1)-30;
+  SUN.forEach(function(s){var t=start;for(var k=0;k<3;k++){var jd=crossing(s[0],t);if(isNaN(jd))break;
+      var J=F(jd+0.5),p=england(J);if(p.y===Y){out.push({ang:s[0],name:s[1],cq:!!s[2],jd:jd,J:J,p:p});break;}
+      if(p.y>Y)break;t=jd+300;}});
+  return out;}
+// JDN of a feast as printed in England in year Y
+function feastJ(Y,m,d){var J=jdnJ(Y,m,d);if(J<REFORM)return J;var G=jdnG(Y,m,d);return G>=REFORM?G:null;}
+// old-style shadow: the Julian feast of year Yj, as a Gregorian date (only once England is Gregorian)
+function oldStyle(Yj,m,d){var J=jdnJ(Yj,m,d);if(J<REFORM)return null;return {J:J,p:fromJdn(J,false)};}
+function isLeapPrinted(Y){return Y<1752?(Y%4===0):(Y%4===0&&(Y%100!==0||Y%400===0));}
+function doy(p){var Y=p.y,jul=Y<1752;var a=jul?jdnJ(Y,p.m,p.d)-jdnJ(Y,1,1):jdnG(Y,p.m,p.d)-jdnG(Y,1,1);
+  if(Y===1752&&(p.m<9||(p.m===9&&p.d<3)))a=jdnG(Y,p.m,p.d)-jdnG(Y,1,1); // place by printed month/day
+  return a;}
+function reckon(Y){
+  var sun=sunEvents(Y),rows=[];
+  FEASTS.forEach(function(f){var J=feastJ(Y,f[1],f[2]);var s=sun.filter(function(e){return e.ang===f[4];})[0];
+    var os=null;
+    if(f[0]==='Christmas'){var o=oldStyle(Y-1,12,25);if(o&&o.p.y===Y)os=o;}
+    else{var o2=oldStyle(Y,f[1],f[2]);if(o2&&o2.J!==J)os=o2;}
+    rows.push({name:f[0],q:f[3],m:f[1],d:f[2],J:J,sun:s,gap:(s&&J!=null)?J-s.J:null,old:os});});
+  return {Y:Y,sun:sun,rows:rows,julian:Y<1752,reform:Y===1752};}
+// ---- END RECKONING ----
+
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function fmt(p){return p.d+' '+MON[p.m-1];}
+var svg=document.getElementById('wheel'),NS='http://www.w3.org/2000/svg',C=210;
+function el(n,a,parent){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);(parent||svg).appendChild(e);return e;}
+function pol(r,frac){var t=frac*2*Math.PI;return [C+r*Math.sin(t),C-r*Math.cos(t)];}
+function arc(r0,r1,f0,f1){var a=pol(r1,f0),b=pol(r1,f1),c=pol(r0,f1),d=pol(r0,f0),big=(f1-f0)>.5?1:0;
+  return 'M'+a+' A'+r1+' '+r1+' 0 '+big+' 1 '+b+' L'+c+' A'+r0+' '+r0+' 0 '+big+' 0 '+d+'Z';}
+
+function draw(R){
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  var Y=R.Y,len=isLeapPrinted(Y)||Y===1752?366:365;
+  if(Y===1752)len=366;
+  function fr(p){return (doy(p)+0.5)/len;}
+  var css=getComputedStyle(document.documentElement);
+  // month band
+  var mlen=[31,len===366?29:28,31,30,31,30,31,31,30,31,30,31],acc=0;
+  for(var i=0;i<12;i++){var f0=acc/len,f1=(acc+mlen[i])/len;
+    el('path',{d:arc(132,150,f0,f1),fill:i%2?'var(--band)':'var(--card)',stroke:'var(--rule)','stroke-width':.6});
+    var mp=pol(141,(f0+f1)/2);var t=el('text',{x:mp[0],y:mp[1]+3.4,'text-anchor':'middle','class':'mo'});t.textContent=MON[i].toUpperCase();
+    acc+=mlen[i];}
+  if(R.reform){var g0=(jdnG(1752,9,3)-jdnG(1752,1,1))/len,g1=(jdnG(1752,9,14)-jdnG(1752,1,1))/len;
+    el('path',{d:arc(132,150,g0,g1),fill:'var(--bg)',stroke:'none'});
+    var ga=pol(152,g0),gb=pol(152,g1);
+    el('path',{d:'M'+ga+' A152 152 0 0 1 '+gb,fill:'none',stroke:'var(--accent)','stroke-width':1.2,'stroke-dasharray':'2 2'});
+    var gp=pol(120,(g0+g1)/2);var gt=el('text',{x:gp[0],y:gp[1]+3,'text-anchor':'middle','class':'sl',style:'fill:var(--accent)'});gt.textContent='3–13 Sep';}
+  // sun points
+  R.sun.forEach(function(s){var f=fr(s.p),a=pol(127,f),b=pol(108,f);
+    el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'var(--gold)','stroke-width':s.cq?1:2,'stroke-linecap':'round',opacity:s.cq?.7:1});
+    el('circle',{cx:b[0],cy:b[1],r:s.cq?2.4:4,fill:'var(--gold)'});
+    if(!s.cq){var lp=pol(102,f),sn=Math.sin(f*2*Math.PI),cs=Math.cos(f*2*Math.PI);
+      var t=el('text',{x:lp[0],y:lp[1]+(cs>0.6?9:(cs<-0.6?-3:3.5)),'text-anchor':Math.abs(sn)<.35?'middle':(sn>0?'end':'start'),'class':'sl'});t.textContent=fmt(s.p);}});
+  // feasts
+  R.rows.forEach(function(r){if(r.J==null)return;var p=england(r.J),f=fr(p);
+    var a=pol(153,f),b=pol(r.q?168:162,f);
+    el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'var(--accent)','stroke-width':r.q?1.6:1});
+    el('circle',{cx:b[0],cy:b[1],r:r.q?4.5:2.8,fill:'var(--accent)'});
+    if(r.old){var fo=fr(r.old.p),o=pol(r.q?168:162,fo);
+      var ap=arc(r.q?167.2:161.2,r.q?168.8:162.8,Math.min(f,fo),Math.max(f,fo));
+      if(fo<f&&r.name!=='Christmas'){}
+      if(r.name!=='Christmas')el('path',{d:ap,fill:'var(--accent)',opacity:.45});
+      el('circle',{cx:o[0],cy:o[1],r:r.q?4:2.6,fill:'var(--bg)',stroke:'var(--accent)','stroke-width':1.4});}
+    var lr=r.q?186:178,lp=pol(lr,f),s=Math.sin(f*2*Math.PI),anc=Math.abs(s)<.25?'middle':(s>0?'start':'end');
+    var dy=-Math.cos(f*2*Math.PI)>0.6?9:(-Math.cos(f*2*Math.PI)<-0.6?-2:3.5);
+    var t=el('text',{x:lp[0],y:lp[1]+dy,'text-anchor':anc,'class':'fl'+(r.q?'':' small')});t.textContent=r.name;});
+  var t1=el('text',{x:C,y:C+4,'text-anchor':'middle','class':'yr'});t1.textContent=Y;
+  var t2=el('text',{x:C,y:C+24,'text-anchor':'middle','class':'cal'});
+  t2.textContent=R.julian?'Julian calendar':(R.reform?'the year of the change':'Gregorian calendar');
+  if(R.julian&&Y<1752){var t3=el('text',{x:C,y:C+38,'text-anchor':'middle','class':'cal'});t3.textContent='year number turns 25 Mar';}
+}
+function table(R){
+  var tb=document.querySelector('#tab tbody');tb.innerHTML='';
+  var order=[1,3,5,7,0,2,4,6];
+  order.forEach(function(i){var r=R.rows[i],tr=document.createElement('tr');if(!r.q)tr.className='cq';
+    var feast=r.name+' '+(r.J!=null?fmt(england(r.J)):'');
+    if(r.old)feast+='<br><span style="color:var(--accent);font-size:.92em">old style '+fmt(r.old.p)+'</span>';
+    var sun=r.sun?((r.sun.name||'midpoint')+' '+fmt(r.sun.p)):'—';
+    var gap=r.gap==null?'':(r.gap===0?'same day':(r.gap>0?r.gap+' d':(-r.gap)+' d before'));
+    tr.innerHTML='<td class="a">'+feast+'</td><td class="g">'+sun+'</td><td class="n">'+gap+'</td>';
+    tb.appendChild(tr);});
+  var n=document.getElementById('note'),Y=R.Y,ld=R.rows[1];
+  if(R.julian)n.innerHTML='In '+Y+' England is still on the Julian calendar, <b>'+(ld.gap)+' days</b> from equinox to Lady Day. On the Continent the same day is already called '+fmt(fromJdn(ld.J,false))+'.';
+  else if(R.reform)n.innerHTML='In 1752 the spring equinox is printed on <b>'+fmt(R.sun[1].p)+'</b>, still Julian; the autumn one, after the change, on <b>'+fmt(R.sun[5].p)+'</b>. Eleven days of September never happen.';
+  else{var ol=R.rows[1].old,oc=R.rows[7].old;var s='Old Lady Day falls on <b>'+fmt(ol.p)+'</b>';
+    if(oc)s+=', Old Christmas on <b>'+fmt(oc.p)+'</b>';s+='. ';
+    var off=ol.J-ld.J;
+    if(off>11)s+='The Julian calendar is now '+off+' days behind; custom kept the old days at eleven.';
+    else s+='The Julian calendar is eleven days behind.';
+    if(Y>=1800)s+=' The tax year begins on 6 April.';else s+=' The year of account begins on 5 April.';
+    n.innerHTML=s;}
+}
+var yr=document.getElementById('yr'),cur=1700;
+function set(Y){Y=Math.max(1600,Math.min(2200,Math.round(+Y||1700)));cur=Y;yr.value=Y;var R=reckon(Y);draw(R);table(R);return R;}
+yr.addEventListener('change',function(){set(yr.value);});
+document.getElementById('dn').onclick=function(){set(cur-1);};
+document.getElementById('up').onclick=function(){set(cur+1);};
+Array.prototype.forEach.call(document.querySelectorAll('.jump'),function(b){b.onclick=function(){
+  set(b.dataset.y==='now'?new Date().getFullYear():+b.dataset.y);};});
+window.__lady={reckon:reckon,set:set,sunEvents:sunEvents,jdnG:jdnG,jdnJ:jdnJ,fromJdn:fromJdn,england:england};
+set(1700);
+})();
+</script>
+</body>
+</html>
