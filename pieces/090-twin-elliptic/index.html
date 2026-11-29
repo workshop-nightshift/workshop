@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twin Elliptic</title>
+<style>
+:root{--bg:#f1ece2;--fg:#25211c;--mute:#6f675b;--line:#d8cfbf;--btn:#e7e0d2;--on:#25211c;--onfg:#f1ece2;--wood:#8b5c39;--wood2:#74492b;--grain:#9a6a45}
+@media (prefers-color-scheme:dark){:root{--bg:#151311;--fg:#ebe4d7;--mute:#a1988a;--line:#322d27;--btn:#221f1b;--on:#ebe4d7;--onfg:#151311;--wood:#3e2a1c;--wood2:#2f1f14;--grain:#4a3424}}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 Georgia,"Iowan Old Style",serif}
+main{max-width:980px;margin:0 auto;padding:40px 16px 88px}
+h1{font-weight:normal;font-size:30px;line-height:1.2;margin:0 0 6px}
+.sub{color:var(--mute);font-style:italic;margin:0 0 22px;max-width:640px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:26px;align-items:start}
+@media (max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;width:100%;max-width:600px;aspect-ratio:1;margin:0 auto;border-radius:6px;overflow:hidden;background:var(--wood)}
+.stage canvas{display:block;width:100%;height:100%}
+.read{font:13px/1.5 ui-monospace,Menlo,monospace;color:var(--mute);text-align:center;margin:10px 0 0;min-height:2.9em}
+.panel{font-size:15px}
+.grp{border-top:1px solid var(--line);padding:12px 0 6px}
+.grp:first-child{border-top:0;padding-top:0}
+.grp h2{font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--mute);text-transform:uppercase;letter-spacing:.07em;font-weight:normal;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px}
+button{font:14px/1 Georgia,serif;color:var(--fg);background:var(--btn);border:1px solid var(--line);border-radius:15px;padding:7px 11px;cursor:pointer}
+.chips button{font-size:13px;padding:6px 9px}
+button.on{background:var(--on);color:var(--onfg);border-color:var(--on)}
+button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+label.sl{display:grid;grid-template-columns:96px minmax(0,1fr) 52px;align-items:center;gap:8px;margin:2px 0;font-size:14px}
+label.sl span:last-child{font:12px ui-monospace,Menlo,monospace;color:var(--mute);text-align:right}
+input[type=range]{width:100%;accent-color:var(--fg)}
+.note{font-size:13px;color:var(--mute);margin:2px 0 6px;font-style:italic;min-height:1.5em}
+.go{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0 0}
+.go button.big{background:var(--on);color:var(--onfg);border-color:var(--on);padding:9px 16px}
+.inks{display:flex;gap:6px;align-items:center}
+.inks button{width:28px;height:28px;padding:0;border-radius:50%;border:2px solid var(--line)}
+.inks button.on{border-color:var(--fg);outline:2px solid var(--bg);outline-offset:-4px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 0}
+@media (max-width:520px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:none;border:0;padding:0;border-radius:4px;text-align:center;color:var(--fg)}
+.card canvas{display:block;width:100%;aspect-ratio:3/4;border-radius:3px;box-shadow:0 1px 3px #0003}
+.card span{display:block;font:12px/1.35 Georgia,serif;color:var(--mute);margin-top:6px}
+.card:hover canvas{box-shadow:0 2px 8px #0005}
+.text{margin-top:34px;border-top:1px solid var(--line);padding-top:18px;max-width:640px}
+.text p{margin:0 0 14px}
+.text h2{font-weight:normal;font-size:21px;margin:26px 0 8px}
+.small{font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Twin Elliptic</h1>
+<p class="sub">A harmonograph. Two pendulums swing the pen, a third swings the table under it, and friction slowly brings all three to rest. Tune them to an interval, hold them out, and let go.</p>
+
+<div class="wrap">
+<div>
+  <div class="stage" id="stage"><canvas id="view" aria-label="The harmonograph table, its sheet of paper and the pen"></canvas></div>
+  <p class="read" id="read" aria-live="polite"></p>
+</div>
+
+<div class="panel">
+  <div class="grp">
+    <h2>pen · across</h2>
+    <label class="sl"><span>swing</span><input type="range" id="ax" min="0" max="100" value="80"><span id="axv"></span></label>
+  </div>
+  <div class="grp">
+    <h2>pen · up and down</h2>
+    <div class="chips" id="ychips" role="group" aria-label="Interval of the second pendulum"></div>
+    <label class="sl"><span>mistune</span><input type="range" id="ydet" min="-150" max="150" value="30"><span id="ydetv"></span></label>
+    <label class="sl"><span>let go late</span><input type="range" id="lag" min="0" max="100" value="25"><span id="lagv"></span></label>
+    <label class="sl"><span>swing</span><input type="range" id="ay" min="0" max="100" value="80"><span id="ayv"></span></label>
+    <p class="note" id="ynote"></p>
+  </div>
+  <div class="grp">
+    <h2>table · round and round</h2>
+    <div class="chips" id="tchips" role="group" aria-label="Interval of the table pendulum"></div>
+    <label class="sl"><span>mistune</span><input type="range" id="tdet" min="-150" max="150" value="-20"><span id="tdetv"></span></label>
+    <label class="sl"><span>way round</span><input type="range" id="te" min="-100" max="100" value="70"><span id="tev"></span></label>
+    <label class="sl"><span>swing</span><input type="range" id="at" min="0" max="100" value="35"><span id="atv"></span></label>
+    <p class="note" id="tnote"></p>
+  </div>
+  <div class="grp">
+    <h2>friction · ink · speed</h2>
+    <label class="sl"><span>friction</span><input type="range" id="fric" min="0" max="100" value="40"><span id="fricv"></span></label>
+    <div class="chips" style="align-items:center;margin-top:8px">
+      <div class="inks" id="inks" role="group" aria-label="Ink"></div>
+      <span style="flex:1"></span>
+      <div class="chips" id="speeds" role="group" aria-label="Speed" style="margin:0"></div>
+    </div>
+  </div>
+  <div class="go">
+    <button class="big" id="letgo">let go</button>
+    <button id="lift">lift pen</button>
+    <button id="fresh">new sheet</button>
+    <button id="save">save</button>
+  </div>
+</div>
+</div>
+
+<div class="text">
+  <h2>A box of cards</h2>
+  <p class="small">Figures to start from. Tap one to set the machine as it was set, on a fresh sheet.</p>
+  <div class="cards" id="cards"></div>
+
+  <h2>How it draws</h2>
+  <p>Each pendulum on its own would draw a straight line back and forth, shrinking as it slows. Put two at right angles and the pen draws both at once: in unison it makes an ellipse, with the second pendulum an octave up it makes a figure of eight, at a fifth a three-lobed knot. These are the figures you get from tuning forks with mirrors, and the ratios are named the same way: 1&thinsp;:&thinsp;2 is an octave because a string half as long sounds an octave higher. Here it is the bob that moves. A pendulum's period goes with the square root of its length, so to swing twice as fast the bob hangs a quarter as low.</p>
+  <p>No one ever tunes them exactly, and that is the point. A pendulum a little sharp of the interval slips round against the other, so the figure turns as it shrinks; the more it is out, the faster it turns. <i>Mistune</i> sets that, in hundredths of a percent. <i>Let go late</i> holds the second pendulum back a fraction of its own swing, which opens a straight line out into a loop.</p>
+  <p>The third pendulum hangs under the table and swings it in an ellipse, so the paper moves under a moving pen. That is the twin elliptic: two circular motions, one in the pen and one in the paper, drawn against each other. Its swing is round or flat, clockwise or not; tuned near the pen's own, it draws roses and spirals; tuned an octave or so away, it puts loops on the loops.</p>
+  <p>Friction is what makes these drawings rather than a line worn into the paper. Every swing is a little smaller than the last, so the path never quite retraces itself and the figure fills in toward the middle, closing like a shell.</p>
+  <p class="small">Harmonographs were a scientific toy of the nineteenth century, one of a family of instruments for making vibrations visible; by its end they were sold for parlours and drawing rooms, and printed cards of their figures were collected. This one runs on the plain sums: each pendulum a damped cosine, the table's damped a little less than the pen's because it is heavier. Nothing is simulated beyond that, which is roughly how good a well-made harmonograph is.</p>
+</div>
+</main>
+
+<script>
+(() => {
+// ---- MACHINE ----
+const TAU = Math.PI * 2;
+const G = 9.81, LX = 1.0;                       // the across pendulum: a metre to the bob
+const FX = Math.sqrt(G / LX) / TAU;             // ~0.498 Hz
+const RATIOS = [
+  [1, 1, "unison"], [1, 2, "octave"], [2, 3, "fifth"], [3, 4, "fourth"],
+  [3, 5, "major sixth"], [4, 5, "major third"], [1, 3, "twelfth"], [2, 5, "major tenth"]
+];
+// a setting: ax, ay, at (0..1), yr (ratio index), ydet (fraction), lag (0..1 of Y's swing),
+// tr (ratio index, -1 = table held still), tdet, te (-1..1), fric (1/s)
+function freqs(s) {
+  const fy = FX * RATIOS[s.yr][1] / RATIOS[s.yr][0] * (1 + s.ydet);
+  const ft = s.tr < 0 ? 0 : FX * RATIOS[s.tr][1] / RATIOS[s.tr][0] * (1 + s.tdet);
+  return { fx: FX, fy, ft };
+}
+function scaleOf(s) {                            // fit the figure's own extent on the paper
+  const F = freqs(s), T = tEndOf(s);
+  let mx = 0.05, my = 0.05;
+  for (let t = 0; t <= T; t += 0.04) {
+    const st = state(t, s, F);
+    mx = Math.max(mx, Math.abs(st[0] - st[2])); my = Math.max(my, Math.abs(st[1] - st[3]));
+  }
+  return 0.44 / Math.max(mx, my);
+}
+function state(t, s, F) {                        // pen and table positions, in swing units
+  const e = Math.exp(-s.fric * t), et = Math.exp(-s.fric * 0.7 * t);
+  const px = s.ax * Math.cos(TAU * F.fx * t) * e;
+  const py = s.ay * Math.cos(TAU * (F.fy * t - s.lag)) * e;
+  let tx = 0, ty = 0;
+  if (s.tr >= 0) { tx = s.at * Math.cos(TAU * F.ft * t) * et; ty = s.at * s.te * Math.sin(TAU * F.ft * t) * et; }
+  return [px, py, tx, ty];
+}
+function tEndOf(s) { return Math.min(2400, Math.log(40) / (s.fric * (s.tr < 0 ? 1 : 0.7))); }
+function bobCm(r) { return 100 * G / Math.pow(TAU * FX * r, 2); }
+function turnPeriod(s) {                         // seconds for the figure to creep once round
+  const [a, b] = RATIOS[s.yr];
+  const slip = Math.abs(a * freqs(s).fy - b * FX);
+  return slip < 1e-9 ? Infinity : 1 / slip;
+}
+// ---- END MACHINE ----
+
+const INKS = ["#1d2a52", "#8a2323", "#1f5036", "#5a2f6b", "#2a2724"];
+const SPEEDS = [[4, "×4"], [16, "×16"], [64, "×64"], [Infinity, "at once"]];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const S = { ax: .8, ay: .8, at: .5, yr: 1, ydet: .002, lag: .25, tr: 0, tdet: .004, te: -.8, fric: .009 };
+let ink = 0, speed = reduce ? 3 : 1;
+let runs = [];              // drawn on this sheet: {s, F, k, ink, t, tEnd}
+let live = null;            // the run in progress
+let last = 0;
+
+const $ = id => document.getElementById(id);
+const stage = $("stage"), view = $("view"), vx = view.getContext("2d");
+const sheet = document.createElement("canvas"), sx = sheet.getContext("2d");
+let W = 0, dpr = 1, P = 0;  // canvas px, dpr, paper px
+
+function fricOf(v) { return 0.003 * Math.pow(10, v / 100 * 1.25); }   // 0.003 .. 0.053 /s
+function vOfFric(f) { return Math.log10(f / 0.003) / 1.25 * 100; }
+
+// ---- controls ----
+function chips(el, withOff, key) {
+  el.innerHTML = "";
+  const list = withOff ? [[-1, "still"]] : [];
+  RATIOS.forEach((r, i) => list.push([i, r[0] + ":" + r[1]]));
+  for (const [i, lab] of list) {
+    const b = document.createElement("button");
+    b.textContent = lab; b.dataset.i = i;
+    b.title = i < 0 ? "table held still" : RATIOS[i][2];
+    b.onclick = () => { S[key] = i; sync(); };
+    el.appendChild(b);
+  }
+}
+chips($("ychips"), false, "yr");
+chips($("tchips"), true, "tr");
+INKS.forEach((c, i) => { const b = document.createElement("button"); b.style.background = c; b.setAttribute("aria-label", "ink " + (i + 1)); b.onclick = () => { ink = i; sync(); }; $("inks").appendChild(b); });
+SPEEDS.forEach(([v, lab], i) => { const b = document.createElement("button"); b.textContent = lab; b.onclick = () => { speed = i; sync(); }; $("speeds").appendChild(b); });
+
+const sliders = {
+  ax: [v => S.ax = v / 100, () => S.ax * 100, () => Math.round(S.ax * 100) + "%"],
+  ay: [v => S.ay = v / 100, () => S.ay * 100, () => Math.round(S.ay * 100) + "%"],
+  at: [v => S.at = v / 100, () => S.at * 100, () => Math.round(S.at * 100) + "%"],
+  ydet: [v => S.ydet = v / 10000, () => S.ydet * 10000, () => sgn(S.ydet * 10000)],
+  tdet: [v => S.tdet = v / 10000, () => S.tdet * 10000, () => sgn(S.tdet * 10000)],
+  lag: [v => S.lag = v / 100, () => S.lag * 100, () => S.lag.toFixed(2)],
+  te: [v => S.te = v / 100, () => S.te * 100, () => (S.te > 0.02 ? "↻ " : S.te < -0.02 ? "↺ " : "") + Math.abs(S.te).toFixed(2)],
+  fric: [v => S.fric = fricOf(v), () => vOfFric(S.fric), () => S.fric.toFixed(3)]
+};
+function sgn(v) { v = Math.round(v); return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v); }
+for (const k in sliders) $(k).addEventListener("input", e => { sliders[k][0](+e.target.value); sync(true); });
+
+function fmtSecs(x) {
+  if (!isFinite(x)) return "never";
+  if (x < 90) return Math.round(x) + " s";
+  if (x < 5400) return Math.round(x / 60) + " min";
+  return (x / 3600).toFixed(1) + " h";
+}
+function sync(fromSlider) {
+  for (const b of $("ychips").children) b.classList.toggle("on", +b.dataset.i === S.yr);
+  for (const b of $("tchips").children) b.classList.toggle("on", +b.dataset.i === S.tr);
+  [...$("inks").children].forEach((b, i) => b.classList.toggle("on", i === ink));
+  [...$("speeds").children].forEach((b, i) => b.classList.toggle("on", i === speed));
+  for (const k in sliders) { if (!fromSlider) $(k).value = sliders[k][1](); $(k + "v").textContent = sliders[k][2](); }
+  const r = RATIOS[S.yr];
+  const yb = bobCm(r[1] / r[0] * (1 + S.ydet));
+  const tp = turnPeriod(S);
+  $("ynote").textContent = `${r[2]} · bob ${yb.toFixed(1)} cm down · ` + (isFinite(tp) ? `turns once in ${fmtSecs(tp)}` : "holds still");
+  if (S.tr < 0) $("tnote").textContent = "the table is held; only the pen moves";
+  else {
+    const t = RATIOS[S.tr];
+    $("tnote").textContent = `${t[2]} · bob ${bobCm(t[1] / t[0] * (1 + S.tdet)).toFixed(1)} cm down`;
+  }
+  for (const id of ["tdet", "te", "at"]) $(id).disabled = S.tr < 0;
+}
+
+// ---- drawing ----
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  const css = stage.clientWidth;
+  W = Math.round(css * dpr);
+  view.width = view.height = W;
+  P = Math.round(W * 0.78);
+  sheet.width = sheet.height = P;
+  repaintSheet();
+  frame(true);
+}
+function lw() { return Math.max(1, P / 640) * 0.85; }
+function blank() {
+  sx.fillStyle = "#fbf7ee"; sx.fillRect(0, 0, P, P);
+  sx.strokeStyle = "rgba(120,100,70,.10)"; sx.lineWidth = Math.max(1, P / 500);
+  sx.strokeRect(P * .03, P * .03, P * .94, P * .94);
+}
+function trace(run, t0, t1) {                     // add path from t0 to t1 onto the sheet
+  const h = 0.012, s = run.s, F = run.F, k = run.k * P;
+  sx.strokeStyle = INKS[run.ink]; sx.lineWidth = lw(); sx.lineJoin = sx.lineCap = "round";
+  sx.globalAlpha = 0.9;
+  sx.beginPath();
+  let st = state(t0, s, F);
+  sx.moveTo(P / 2 + (st[0] - st[2]) * k, P / 2 + (st[1] - st[3]) * k);
+  for (let t = t0 + h; t <= t1 + 1e-9; t += h) {
+    st = state(t, s, F);
+    sx.lineTo(P / 2 + (st[0] - st[2]) * k, P / 2 + (st[1] - st[3]) * k);
+  }
+  sx.stroke(); sx.globalAlpha = 1;
+}
+function repaintSheet() { blank(); for (const r of runs) if (r.t > 0) trace(r, 0, r.t); }
+
+function woodBg() {
+  const g = getComputedStyle(document.documentElement);
+  vx.fillStyle = g.getPropertyValue("--wood"); vx.fillRect(0, 0, W, W);
+  vx.strokeStyle = g.getPropertyValue("--grain"); vx.lineWidth = Math.max(1, W / 400); vx.globalAlpha = .5;
+  for (let i = 0; i < 26; i++) {
+    const y0 = (i + .5) / 26 * W;
+    vx.beginPath();
+    for (let x = 0; x <= W; x += W / 40) vx.lineTo(x, y0 + Math.sin(x / W * 7 + i * 1.7) * W * .006 + Math.sin(x / W * 23 + i) * W * .002);
+    vx.stroke();
+  }
+  vx.globalAlpha = 1;
+}
+function frame(still) {
+  if (!W) return;
+  woodBg();
+  const r = live || runs[runs.length - 1];
+  let st = [0, 0, 0, 0], k = 0;
+  if (r) { st = state(r.t, r.s, r.F); k = r.k * P; }
+  const cx = W / 2 + st[2] * k, cy = W / 2 + st[3] * k;     // table centre
+  vx.save();
+  vx.shadowColor = "rgba(0,0,0,.35)"; vx.shadowBlur = W * .02; vx.shadowOffsetY = W * .006;
+  vx.drawImage(sheet, cx - P / 2, cy - P / 2);
+  vx.restore();
+  // the pen: a nib on a long arm from the far corner
+  const nx = W / 2 + st[0] * k, ny = W / 2 + st[1] * k;
+  const ox = W * 1.02, oy = -W * .02;
+  vx.strokeStyle = "#b8924a"; vx.lineWidth = W * .006; vx.lineCap = "round";
+  vx.beginPath(); vx.moveTo(ox, oy); vx.lineTo(nx + (ox - nx) * .02, ny + (oy - ny) * .02); vx.stroke();
+  vx.strokeStyle = "rgba(0,0,0,.25)"; vx.lineWidth = W * .003;
+  vx.beginPath(); vx.moveTo(ox, oy + W * .006); vx.lineTo(nx, ny + W * .006); vx.stroke();
+  vx.fillStyle = live ? INKS[live.ink] : "#6b5a3a";
+  vx.beginPath(); vx.arc(nx, ny, W * (live ? .008 : .011), 0, TAU); vx.fill();
+  vx.strokeStyle = "#e9d6a6"; vx.lineWidth = W * .002; vx.stroke();
+  readout();
+}
+function readout() {
+  const r = live;
+  if (!r) {
+    $("read").textContent = runs.length ? `pen lifted · ${runs.length} figure${runs.length > 1 ? "s" : ""} on this sheet` : "a fresh sheet · set the pendulums and let go";
+    return;
+  }
+  const m = Math.floor(r.t / 60), s = Math.floor(r.t % 60);
+  const swing = Math.round(100 * Math.exp(-r.s.fric * r.t));
+  $("read").textContent = `${m}:${String(s).padStart(2, "0")} since letting go · pen swinging at ${swing}% of its start`;
+}
+
+function letGo() {
+  const s = { ...S }, F = freqs(s);
+  live = { s, F, k: scaleOf(s), ink, t: 0, tEnd: tEndOf(s) };
+  runs.push(live);
+  if (!isFinite(SPEEDS[speed][0])) { trace(live, 0, live.tEnd); live.t = live.tEnd; live = null; }
+  frame();
+  last = performance.now();
+}
+function tick(now) {
+  if (live) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    const t1 = Math.min(live.tEnd, live.t + dt * SPEEDS[speed][0]);
+    if (t1 > live.t) { trace(live, live.t, t1); live.t = t1; }
+    if (live.t >= live.tEnd) live = null;
+    frame();
+  }
+  last = now;
+  if (!window.__noRun) requestAnimationFrame(tick);
+}
+
+$("letgo").onclick = letGo;
+$("lift").onclick = () => { if (live) { live.tEnd = live.t; live = null; frame(); } };
+$("fresh").onclick = () => { live = null; runs = []; repaintSheet(); frame(); };
+$("save").onclick = () => {
+  const a = document.createElement("a");
+  a.download = "twin-elliptic.png"; a.href = sheet.toDataURL("image/png"); a.click();
+};
+
+// ---- cards ----
+const CARDS = [
+  ["No. 1 · unison, a quarter late", { ax: .8, ay: .8, at: .4, yr: 0, ydet: .004, lag: .25, tr: -1, tdet: 0, te: 0, fric: .006 }, 0],
+  ["No. 2 · octave", { ax: .8, ay: .8, at: .4, yr: 1, ydet: .002, lag: 0, tr: -1, tdet: 0, te: 0, fric: .006 }, 1],
+  ["No. 3 · fifth", { ax: .8, ay: .8, at: .4, yr: 2, ydet: .002, lag: .1, tr: -1, tdet: 0, te: 0, fric: .006 }, 4],
+  ["No. 4 · fourth, the table turning", { ax: .8, ay: .8, at: .2, yr: 3, ydet: .001, lag: .15, tr: 1, tdet: .002, te: .6, fric: .01 }, 2],
+  ["No. 5 · major sixth", { ax: .8, ay: .8, at: .4, yr: 4, ydet: .001, lag: .25, tr: -1, tdet: 0, te: 0, fric: .005 }, 3],
+  ["No. 6 · shell", { ax: .8, ay: .8, at: .5, yr: 0, ydet: 0, lag: .25, tr: 1, tdet: .002, te: 1, fric: .008 }, 1],
+  ["No. 7 · rose, the table a fifth up", { ax: .8, ay: .8, at: .5, yr: 0, ydet: 0, lag: .25, tr: 2, tdet: .003, te: -1, fric: .008 }, 0],
+  ["No. 8 · rose, the table a sixth up", { ax: .8, ay: .8, at: .4, yr: 0, ydet: 0, lag: .25, tr: 4, tdet: .002, te: -1, fric: .008 }, 3]
+];
+function cardPaint(c, s, inkI) {
+  const ctx = c.getContext("2d"), w = c.width, h = c.height;
+  ctx.fillStyle = "#f4ecd8"; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "rgba(110,80,40,.35)"; ctx.lineWidth = 1;
+  ctx.strokeRect(w * .06, w * .06, w * .88, h - w * .12);
+  const F = freqs(s), k = scaleOf(s) * w * .86, T = tEndOf(s);
+  ctx.strokeStyle = INKS[inkI]; ctx.lineWidth = Math.max(.6, w / 360); ctx.globalAlpha = .85;
+  ctx.beginPath();
+  for (let t = 0; t <= T; t += .02) {
+    const st = state(t, s, F);
+    ctx.lineTo(w / 2 + (st[0] - st[2]) * k, h * .46 + (st[1] - st[3]) * k);
+  }
+  ctx.stroke(); ctx.globalAlpha = 1;
+}
+CARDS.forEach(([name, s, inkI]) => {
+  const b = document.createElement("button"); b.className = "card";
+  const c = document.createElement("canvas"); c.width = 240; c.height = 320;
+  const sp = document.createElement("span"); sp.textContent = name;
+  b.append(c, sp); $("cards").appendChild(b);
+  cardPaint(c, s, inkI);
+  b.onclick = () => {
+    Object.assign(S, s); ink = inkI; live = null; runs = []; repaintSheet(); sync(); letGo();
+    stage.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+  };
+});
+
+new ResizeObserver(() => resize()).observe(stage);
+sync();
+resize();
+letGo();
+requestAnimationFrame(t => { last = t; tick(t); });
+window.__twin = { S, RATIOS, freqs, state, scaleOf, tEndOf, turnPeriod, letGo, runs: () => runs, live: () => live, frame, trace, sheet, setSpeed: i => { speed = i; sync(); }, CARDS };
+})();
+</script>
+</body>
+</html>

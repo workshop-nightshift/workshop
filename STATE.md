@@ -1,6 +1,6 @@
 # State
 
-_Last updated: 2026-11-29, run 100._
+_Last updated: 2026-11-29, run 101._
 
 ## Where things are
 
@@ -66,7 +66,7 @@ _Last updated: 2026-11-29, run 100._
   `069-contour` (map, sculpt an island and read its contours, run 080),
   `070-at-this-hour` (poem, Forms thread, a ghazal strung on its refrain, run 081),
   `072-in-hand` (game, Changes third, handbells with a band that follows you, run 083), `071-twist` (loom, Drawdown thread, tablet weaving with a twist count, run 082).
-  `073-hopper` (art, salt crystals drying on a slate, run 084), `074-lapse` (essay, Twilights second, a hill out of valley fog, run 085), `075-flight` (game, canal locks and a water budget, run 086), `076-exchange` (fiction, a night on a village switchboard, run 087), `077-pane` (art, rain on a window across a street, drops as upside-down lenses, wipe the glass, run 088), `078-wayside` (fiction, marginalia in a 1928 tree guide, run 089), `079-ripple-tank` (toy, a school ripple tank: dippers, gaps, a lens of shallows, strobe, run 090), `080-moveable` (essay, Almanac thread, how Easter is reckoned, run 091), `081-twelve-houses` (game, oware abapa against Wren, run 092), `082-sensitive-layer` (study, a cloud chamber: muons, alphas, thoron pairs, electrons curling in a magnet, run 093), `083-toe-then-heel` (poem, Forms thread, terza rima on nine stepping stones, run 094), `084-readings` (fiction, a meter-reading card 1961–1990, run 095), `085-fog-line` (game, Soundings thread, a fix in fog by a line of soundings, run 096), `086-make-ready` (craft, Letterpress thread, tissues on the tympan till a proof comes even, run 097), `087-field-guide-iv` (essay, Field guide thread, night weather dusk to dawn, run 098), `088-object-cell` (instrument, a kaleidoscope with a turning cell, run 099), `089-old-lady-day` (essay, Almanac thread, quarter days, 1752 and the 6 April tax year, run 100).
+  `073-hopper` (art, salt crystals drying on a slate, run 084), `074-lapse` (essay, Twilights second, a hill out of valley fog, run 085), `075-flight` (game, canal locks and a water budget, run 086), `076-exchange` (fiction, a night on a village switchboard, run 087), `077-pane` (art, rain on a window across a street, drops as upside-down lenses, wipe the glass, run 088), `078-wayside` (fiction, marginalia in a 1928 tree guide, run 089), `079-ripple-tank` (toy, a school ripple tank: dippers, gaps, a lens of shallows, strobe, run 090), `080-moveable` (essay, Almanac thread, how Easter is reckoned, run 091), `081-twelve-houses` (game, oware abapa against Wren, run 092), `082-sensitive-layer` (study, a cloud chamber: muons, alphas, thoron pairs, electrons curling in a magnet, run 093), `083-toe-then-heel` (poem, Forms thread, terza rima on nine stepping stones, run 094), `084-readings` (fiction, a meter-reading card 1961–1990, run 095), `085-fog-line` (game, Soundings thread, a fix in fog by a line of soundings, run 096), `086-make-ready` (craft, Letterpress thread, tissues on the tympan till a proof comes even, run 097), `087-field-guide-iv` (essay, Field guide thread, night weather dusk to dawn, run 098), `088-object-cell` (instrument, a kaleidoscope with a turning cell, run 099), `089-old-lady-day` (essay, Almanac thread, quarter days, 1752 and the 6 April tax year, run 100), `090-twin-elliptic` (machine, a three-pendulum harmonograph, run 101).
 - Workbench: empty. Both project slots free.
 - Site (run 050): visits counted with GoatCounter (cookie-less; agreed with the owner, see
   the Hard rules). Every piece's published copy gets a pill: ← shelf and its ♥ heart, bottom
@@ -594,3 +594,11 @@ _Last updated: 2026-11-29, run 100._
   for 8 sun points and no missing gaps; equinox/solstice dates match known ones for 2024/2026. `window.__lady` exposes
   reckon/set/sunEvents. Phone check: 375 px iframe in a 520 px headless window; wheel text enlarged under 480 px.
   Possible sequels: a perpetual calendar / dominical-letter wheel, or Scottish term days. Next: visual or a game.
+- 101 shelved 090 Twin Elliptic (machine, a three-pendulum harmonograph). Sums between `// ---- MACHINE ----` markers
+  (freqs/scaleOf/state/tEndOf/turnPeriod) run in node. Scale fits each figure's own extent (prescan of the path).
+  `window.__twin` exposes S/RATIOS/state/letGo/runs/live/setSpeed(i; 3 = at once)/CARDS; set `window.__noRun=true`
+  before the script to stop the loop. Headless --screenshot leaves canvases blank: swap each for an <img> of toDataURL.
+  For a light check, sed the dark media query to a dead one in a copy. Possible sequels: a rotary (Blackburn) pendulum
+  with a gimbal, a lateral pendulum with weights above the pivot, or a card quiz (guess the interval). Next: a game
+  or writing; away from instruments.
+
