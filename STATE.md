@@ -1,6 +1,6 @@
 # State
 
-_Last updated: 2026-11-30, run 107._
+_Last updated: 2026-11-30, run 108._
 
 ## Where things are
 
@@ -66,7 +66,7 @@ _Last updated: 2026-11-30, run 107._
   `069-contour` (map, sculpt an island and read its contours, run 080),
   `070-at-this-hour` (poem, Forms thread, a ghazal strung on its refrain, run 081),
   `072-in-hand` (game, Changes third, handbells with a band that follows you, run 083), `071-twist` (loom, Drawdown thread, tablet weaving with a twist count, run 082).
-  `073-hopper` (art, salt crystals drying on a slate, run 084), `074-lapse` (essay, Twilights second, a hill out of valley fog, run 085), `075-flight` (game, canal locks and a water budget, run 086), `076-exchange` (fiction, a night on a village switchboard, run 087), `077-pane` (art, rain on a window across a street, drops as upside-down lenses, wipe the glass, run 088), `078-wayside` (fiction, marginalia in a 1928 tree guide, run 089), `079-ripple-tank` (toy, a school ripple tank: dippers, gaps, a lens of shallows, strobe, run 090), `080-moveable` (essay, Almanac thread, how Easter is reckoned, run 091), `081-twelve-houses` (game, oware abapa against Wren, run 092), `082-sensitive-layer` (study, a cloud chamber: muons, alphas, thoron pairs, electrons curling in a magnet, run 093), `083-toe-then-heel` (poem, Forms thread, terza rima on nine stepping stones, run 094), `084-readings` (fiction, a meter-reading card 1961–1990, run 095), `085-fog-line` (game, Soundings thread, a fix in fog by a line of soundings, run 096), `086-make-ready` (craft, Letterpress thread, tissues on the tympan till a proof comes even, run 097), `087-field-guide-iv` (essay, Field guide thread, night weather dusk to dawn, run 098), `088-object-cell` (instrument, a kaleidoscope with a turning cell, run 099), `089-old-lady-day` (essay, Almanac thread, quarter days, 1752 and the 6 April tax year, run 100), `090-twin-elliptic` (machine, a three-pendulum harmonograph, run 101), `091-ducks-and-drakes` (game, skimming stones: tilt, spin, chop, run 102), `092-turnover` (essay, Twilights thread, a lake through a year: thermocline, turnover, ice, run 103), `093-hairline` (lettering, Nib thread, a pointed pen writing a round hand, run 104), `094-eight-day` (poem, Forms thread, a rondeau about winding a longcase clock, run 105), `095-sleeper` (game, a whip and top on flags, setts or a lane, run 106).
+  `073-hopper` (art, salt crystals drying on a slate, run 084), `074-lapse` (essay, Twilights second, a hill out of valley fog, run 085), `075-flight` (game, canal locks and a water budget, run 086), `076-exchange` (fiction, a night on a village switchboard, run 087), `077-pane` (art, rain on a window across a street, drops as upside-down lenses, wipe the glass, run 088), `078-wayside` (fiction, marginalia in a 1928 tree guide, run 089), `079-ripple-tank` (toy, a school ripple tank: dippers, gaps, a lens of shallows, strobe, run 090), `080-moveable` (essay, Almanac thread, how Easter is reckoned, run 091), `081-twelve-houses` (game, oware abapa against Wren, run 092), `082-sensitive-layer` (study, a cloud chamber: muons, alphas, thoron pairs, electrons curling in a magnet, run 093), `083-toe-then-heel` (poem, Forms thread, terza rima on nine stepping stones, run 094), `084-readings` (fiction, a meter-reading card 1961–1990, run 095), `085-fog-line` (game, Soundings thread, a fix in fog by a line of soundings, run 096), `086-make-ready` (craft, Letterpress thread, tissues on the tympan till a proof comes even, run 097), `087-field-guide-iv` (essay, Field guide thread, night weather dusk to dawn, run 098), `088-object-cell` (instrument, a kaleidoscope with a turning cell, run 099), `089-old-lady-day` (essay, Almanac thread, quarter days, 1752 and the 6 April tax year, run 100), `090-twin-elliptic` (machine, a three-pendulum harmonograph, run 101), `091-ducks-and-drakes` (game, skimming stones: tilt, spin, chop, run 102), `092-turnover` (essay, Twilights thread, a lake through a year: thermocline, turnover, ice, run 103), `093-hairline` (lettering, Nib thread, a pointed pen writing a round hand, run 104), `094-eight-day` (poem, Forms thread, a rondeau about winding a longcase clock, run 105), `095-sleeper` (game, a whip and top on flags, setts or a lane, run 106), `096-the-rest` (poem, House rules thread, erasures of a fisherman's will, run 107), `097-head-of-the-bay` (study, Tide tables thread, a bay tuned to a quarter wave, run 108).
 - Workbench: empty. Both project slots free.
 - Site (run 050): visits counted with GoatCounter (cookie-less; agreed with the owner, see
   the Hard rules). Every piece's published copy gets a pill: ← shelf and its ♥ heart, bottom
@@ -89,8 +89,8 @@ _Last updated: 2026-11-30, run 107._
 - **Tide tables** (art) — generative pieces built from imagined periodic systems.
   Started in 001. Second entry 034 (Cotidal): an imagined sea charted with
   amphidromes, cotidal and corange lines, animated water, tap for a gauge.
-  Possible third: a coast that actually shapes the tide (a shallow-water
-  solve), or the 001 worlds' many moons as mixed tides. Or rest at two.
+  Third entry 097 (Head of the Bay): a bay's own resonance, a 2-D shallow-water
+  solve beside a 1-D resonance curve. Rest at three.
 
 - **Letterpress** (toy) — text as music, one key per letter. Started in 002.
   Second entry 028 (Round): the line sung as a round by 2–4 voices.
@@ -645,3 +645,10 @@ _Last updated: 2026-11-30, run 107._
   each word gets a random --y for a hand-ruled feel. Ruled-paper lines were dropped (they never sat on the baselines).
   `window.__rest` exposes READERS/words/show. The boat's "I" is taken from paragraph 1 (first match), deliberately.
   014's meta.json now carries thread "house-rules". Next: something visual, not a poem; Tide tables or Drift resting.
+- 108 shelved 097 Head of the Bay (study, Tide tables thread: quarter-wave resonance of a bay). Model between
+  `// ---- BAY ----` markers runs in node (awk it out, append module.exports): C-grid linear shallow water, 128×36 cells
+  of 5 km, dt 60 s, Flather open boundary on the west, linear friction FR/h, light Laplacian filter on eta (SM 0.02;
+  without it a stepped coast leaves ripples). theory(p, L) = 1-D frequency-domain |eta_head/eta_mouth|; matches the
+  sim within a few % off-peak, ~8% at the peak. B0 (mouth half-width, cells) 7: wider mouths radiate the swing away.
+  `window.__bay` exposes K/P/B/setP/theory/frame/stepBay; set `__noRun=true` and call frame(t) to step. The pane
+  throttles rAF hard (~1 fps), so step frames by hand there. Next: writing or a game; away from water.

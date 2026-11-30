@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Head of the Bay</title>
+<style>
+:root{--bg:#f5f2ea;--fg:#1e1c19;--mute:#6e695f;--land:#e2d9c5;--coast:#8a7f6a;--low:#efe3c4;--mid:#c9d8d6;--high:#2f6f7a;--flow:30,28,25;--accent:#b4472b;--grid:rgba(30,28,25,.12)}
+@media (prefers-color-scheme:dark){:root{--bg:#121315;--fg:#e8e5de;--mute:#9a958b;--land:#25252a;--coast:#6f6b63;--low:#4a4230;--mid:#1d2b2d;--high:#5fb0bb;--flow:232,229,222;--accent:#e58a63;--grid:rgba(232,229,222,.13)}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:15px/1.55 Georgia,"Iowan Old Style",serif;padding:20px 16px 72px;max-width:860px;margin:0 auto}
+h1{font-weight:normal;font-size:28px;margin:0 0 2px;letter-spacing:.01em}
+.sub{color:var(--mute);margin:0 0 14px}
+.mono,.ctl,.read,figcaption{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+#mapw{position:relative;width:100%;aspect-ratio:128/36}
+@media (max-width:560px){#mapw{aspect-ratio:128/58}}
+canvas{display:block;width:100%;height:100%}
+#map{cursor:ew-resize;touch-action:pan-y}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin:10px 0 4px}
+.g{display:flex;gap:10px;align-items:center;min-width:0}
+.g canvas{flex:0 0 96px;height:40px}
+.read b{font-weight:600}
+.read span{color:var(--mute)}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin:14px 0 8px}
+.ctl label{color:var(--mute)}
+.ctl output{min-width:7.5em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--high)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
+button{font:13px ui-monospace,Menlo,monospace;color:var(--fg);background:none;border:1px solid var(--mute);border-radius:3px;padding:3px 10px;cursor:pointer}
+button:hover{border-color:var(--fg)}
+#curvew{width:100%;aspect-ratio:16/6;min-height:170px}
+figure{margin:0 0 18px}
+figcaption{color:var(--mute);margin-top:4px}
+.big{font-size:19px;margin:4px 0 12px}
+.big b{color:var(--accent);font-weight:normal}
+p{margin:0 0 12px}
+.note{color:var(--mute);font-size:14px}
+@media (max-width:560px){.gauges{grid-template-columns:1fr}body{font-size:15px}}
+</style>
+</head>
+<body>
+<h1>Head of the Bay</h1>
+<p class="sub">The sea sends the same small tide into every bay. Change the bay, and see what comes back.</p>
+
+<div id="mapw"><canvas id="map" aria-label="Plan view of a bay opening to the sea on the left. Colour shows the water level, from low water in sand to high water in deep blue; small strokes show the flow."></canvas></div>
+<div class="gauges">
+  <div class="g"><canvas id="gm" aria-hidden="true"></canvas><div class="read" id="rm"></div></div>
+  <div class="g"><canvas id="gh" aria-hidden="true"></canvas><div class="read" id="rh"></div></div>
+</div>
+<p class="big" id="big"></p>
+
+<div class="ctl">
+  <label for="sL">length</label><input id="sL" type="range" min="60" max="560" step="5" value="210"><output id="oL"></output>
+  <label for="sD">depth</label><input id="sD" type="range" min="20" max="120" step="1" value="60"><output id="oD"></output>
+  <label for="sT">shape</label><input id="sT" type="range" min="0" max="0.9" step="0.01" value="0.6"><output id="oT"></output>
+</div>
+<div class="presets">
+  <button data-p="210,60,0.6">a short bay</button>
+  <button data-p="330,60,0.6">tuned</button>
+  <button data-p="520,60,0.6">too long</button>
+  <button data-p="330,60,0">same, straight sides</button>
+  <button data-p="170,25,0.8">shallow funnel</button>
+</div>
+
+<figure>
+  <div id="curvew"><canvas id="curve" aria-label="Chart: how many times the mouth's tide range reaches the head, against the bay's length, for the present depth and shape. It rises to a peak near a quarter of a tidal wavelength."></canvas></div>
+  <figcaption id="cap">head range ÷ mouth range, against the length of the bay</figcaption>
+</figure>
+
+<p>The tide comes in from the ocean as a wave: a very long, very low one, a metre high and a
+thousand kilometres from crest to crest. In shallow water a wave like that travels at
+√(g·depth), so in sixty metres of water it moves at about 24 m/s, the speed of a car on a
+fast road. One tide takes twelve hours and twenty-five minutes to go by.</p>
+<p>When it reaches the closed end of a bay, it comes back. The wave going in and the wave
+coming out add together. At the head, they always agree: the water there rises and falls
+the most. A quarter of a wavelength out from the head, they always cancel: the level barely
+moves there, but the flow runs hardest.</p>
+<p>So if a bay is about a quarter of a wavelength long, that quiet place lands on the mouth.
+The ocean nudges the water there by only a little, but in time with the bay's own slosh,
+like a swing pushed at the top of each arc, and the swing grows until friction on the bottom
+takes away as much as each tide brings. The Bay of Fundy is close to this length for
+its depth, and has the largest tides in the world.</p>
+<p>A funnel helps too: the same flow squeezed into less width has to rise higher. Its
+shoaling end slows the wave, and its narrowing moves the best length, so the dashed line on
+the chart, worked from the mean depth alone, is only a first guess at where the peak will be.</p>
+<p class="note">The map solves the linear shallow-water equations on five-kilometre squares
+every simulated minute: friction in proportion to the flow, the earth's turning left out,
+no banks that dry, no bore. The open sea at the left sends in a one-metre tide and lets
+the reflections out. The chart is the same physics along the bay's length, solved
+directly for each length; the ring is what the map measured. Away from the peak they agree to within a few per cent; at the
+peak, where the mouth barely moves, to within about a tenth. The dashed line is a quarter wavelength at the bay's mean depth.</p>
+
+<script>
+// ---- BAY ----
+var K = { NX: 128, NY: 36, DX: 5000, DT: 60, G: 9.81, PERIOD: 44712, A: 1, I0: 16, HSEA: 110, FR: 0.0012, B0: 7, SM: 0.02 };
+function halfw(p, s){ return Math.max(1.0, K.B0*(1 - p.taper*s)); }
+function depthAt(p, s){ return p.D*(1.3 - 0.6*s); }
+function bayGeom(p){
+  var NX=K.NX, NY=K.NY, h=new Float32Array(NX*NY), cells=Math.round(p.L*1000/K.DX), yc=(NY-1)/2;
+  for (var i=0;i<NX;i++) for (var j=0;j<NY;j++){
+    var d=0;
+    if (i<K.I0) d=K.HSEA;
+    else { var s=(i-K.I0+0.5)/cells; if (s<1 && Math.abs(j-yc)<=halfw(p,s)) d=depthAt(p,s); }
+    h[j*NX+i]=d;
+  }
+  return { h:h, cells:cells };
+}
+function rOf(h){ return K.FR/Math.max(h,5); }
+// a light filter on the level: damps the short ripples a stepped coast throws off, leaves the tide alone
+var _tmp=null;
+function smooth(B){
+  var NX=K.NX, NY=K.NY, h=B.h, e=B.eta, c=K.SM; if (!_tmp) _tmp=new Float32Array(NX*NY); _tmp.set(e);
+  for (var j=0;j<NY;j++) for (var i=1;i<NX;i++){ var k=j*NX+i; if (!h[k]) continue;
+    var s=0, n=0; if (i<NX-1&&h[k+1]){s+=_tmp[k+1];n++} if (h[k-1]){s+=_tmp[k-1];n++} if (j<NY-1&&h[k+NX]){s+=_tmp[k+NX];n++} if (j>0&&h[k-NX]){s+=_tmp[k-NX];n++}
+    if (n) e[k]+=c*(s-n*_tmp[k]); }
+}
+function makeBay(p){
+  var g=bayGeom(p), N=K.NX*K.NY;
+  return { p:p, h:g.h, cells:g.cells, eta:new Float32Array(N), u:new Float32Array((K.NX+1)*K.NY), v:new Float32Array(K.NX*(K.NY+1)), t:0 };
+}
+function regeom(B,p){ var g=bayGeom(p); B.p=p; B.h=g.h; B.cells=g.cells; for (var k=0;k<B.h.length;k++) if (!B.h[k]) B.eta[k]=0; }
+function stepBay(B,n){
+  var NX=K.NX, NY=K.NY, dt=K.DT, dx=K.DX, g=K.G, h=B.h, eta=B.eta, u=B.u, v=B.v, w=2*Math.PI/K.PERIOD;
+  for (var it=0; it<n; it++){
+    B.t+=dt;
+    var ext=K.A*Math.cos(w*B.t)*Math.min(1,B.t/K.PERIOD);
+    for (var j=0;j<NY;j++){
+      var r=j*(NX+1), h0=h[j*NX];
+      u[r]=h0? Math.sqrt(g/h0)*(2*ext-eta[j*NX]) : 0;          // open sea: Flather condition
+      for (var i=1;i<NX;i++){
+        var a=h[j*NX+i-1], b=h[j*NX+i];
+        if (!a||!b){ u[r+i]=0; continue; }
+        u[r+i]=(u[r+i]-dt*g*(eta[j*NX+i]-eta[j*NX+i-1])/dx)/(1+dt*rOf((a+b)/2));
+      }
+      u[r+NX]=0;
+    }
+    for (var j=1;j<NY;j++) for (var i=0;i<NX;i++){
+      var a=h[(j-1)*NX+i], b=h[j*NX+i], k=j*NX+i;
+      if (!a||!b){ v[k]=0; continue; }
+      v[k]=(v[k]-dt*g*(eta[k]-eta[k-NX])/dx)/(1+dt*rOf((a+b)/2));
+    }
+    for (var j=0;j<NY;j++) for (var i=0;i<NX;i++){
+      var k=j*NX+i, hc=h[k]; if (!hc) continue;
+      var he=i<NX-1&&h[k+1]?(hc+h[k+1])/2:hc, hw=i>0&&h[k-1]?(hc+h[k-1])/2:hc;
+      var hn=j<NY-1&&h[k+NX]?(hc+h[k+NX])/2:hc, hs=j>0&&h[k-NX]?(hc+h[k-NX])/2:hc;
+      var fe=he*u[j*(NX+1)+i+1], fw=hw*u[j*(NX+1)+i], fn=j<NY-1?hn*v[k+NX]:0, fs=j>0?hs*v[k]:0;
+      eta[k]-=dt*((fe-fw)+(fn-fs))/dx;
+    }
+    smooth(B);
+  }
+}
+// one dimension, frequency domain: |eta_head / eta_mouth| for a bay of length Lkm
+function theory(p, Lkm){
+  var n=300, L=Lkm*1000, ds=L/n, w=2*Math.PI/K.PERIOD, er=1, ei=0, qr=0, qi=0;
+  for (var m=n;m>0;m--){
+    var s=(m-0.5)/n, b=2*halfw(p,s)*K.DX, hh=depthAt(p,s), rr=rOf(hh), ur=qr/(b*hh), ui=qi/(b*hh);
+    var der=-(rr*ur - w*ui)/K.G, dei=-(w*ur + rr*ui)/K.G, dqr=w*b*ei, dqi=-w*b*er;
+    er-=der*ds; ei-=dei*ds; qr-=dqr*ds; qi-=dqi*ds;
+  }
+  return 1/Math.hypot(er,ei);
+}
+function quarterKm(p){ var c=0, n=50; for (var m=0;m<n;m++) c+=Math.sqrt(K.G*depthAt(p,(m+0.5)/n)); c/=n; return c*K.PERIOD/4/1000; }
+// ---- END BAY ----
+
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const hex = h => { h=h.replace("#",""); return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)); };
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const PER_STEPS = Math.round(K.PERIOD/K.DT);
+let P = { L:210, D:60, taper:0.6 };
+let B = makeBay(P), changedAt = 0, hist = [], curvePts = [], col;
+let speed = PER_STEPS/10;            // one tide every ten seconds
+const NX=K.NX, NY=K.NY, YC=(NY-1)/2;
+
+function readCol(){
+  col = { low:hex(css("--low")), mid:hex(css("--mid")), high:hex(css("--high")), ink:css("--high"), land:css("--land"), coast:css("--coast"),
+    flow:css("--flow"), fg:css("--fg"), mute:css("--mute"), accent:css("--accent"), grid:css("--grid"), bg:css("--bg") };
+}
+readCol();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ()=>{ readCol(); drawCurve(); });
+
+// offscreen field
+const fcv = document.createElement("canvas"); fcv.width=NX; fcv.height=NY;
+const fx = fcv.getContext("2d"), fimg = fx.createImageData(NX,NY);
+const ESC = 6;  // metres to full colour
+function shade(e){
+  const t=Math.max(-1,Math.min(1,e/ESC));
+  const a=col.mid, b=t>=0?col.high:col.low, k=Math.abs(t)**0.8;
+  return [a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k, a[2]+(b[2]-a[2])*k];
+}
+
+const map=$("map"), mx=map.getContext("2d");
+function fit(cv){
+  const r=cv.getBoundingClientRect(), d=devicePixelRatio||1;
+  const w=Math.max(1,Math.round(r.width*d)), h=Math.max(1,Math.round(r.height*d));
+  if (cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; }
+  return { w:r.width, h:r.height, d };
+}
+function headI(){ return Math.min(NX-1, K.I0+B.cells-1); }
+function mouthI(){ return K.I0; }
+
+function drawMap(){
+  const { w, h, d } = fit(map); mx.setTransform(d,0,0,d,0,0);
+  const sx=w/NX, sy=h/NY;
+  for (let k=0;k<NX*NY;k++){
+    const i=k%NX, kc=(YC|0)*NX+i, c = shade(B.h[k]? B.eta[k] : B.h[kc]? B.eta[kc] : 0);
+    fimg.data[k*4]=c[0]; fimg.data[k*4+1]=c[1]; fimg.data[k*4+2]=c[2]; fimg.data[k*4+3]=255;
+  }
+  fx.putImageData(fimg,0,0);
+  mx.imageSmoothingEnabled=true; mx.drawImage(fcv,0,0,w,h);
+  // land: everything outside the bay outline
+  const top=[], bot=[], cells=B.cells, x0=K.I0*sx;
+  for (let m=0;m<=cells;m++){
+    const s=Math.min(1,(m+0.5)/cells), hw=halfw(P,Math.min(s,(cells-0.5)/cells))+0.5;
+    const x=(K.I0+m)*sx; top.push([x,(YC+0.5-hw)*sy]); bot.push([x,(YC+0.5+hw)*sy]);
+  }
+  mx.beginPath(); mx.rect(0,0,w,h);
+  mx.moveTo(0,0); mx.lineTo(x0,0);
+  for (const p of top) mx.lineTo(p[0],p[1]);
+  const xe=(K.I0+cells)*sx;
+  for (let m=bot.length-1;m>=0;m--) mx.lineTo(bot[m][0],bot[m][1]);
+  mx.lineTo(x0,h); mx.lineTo(0,h); mx.closePath();
+  mx.fillStyle=col.land; mx.fill("evenodd");
+  mx.strokeStyle=col.coast; mx.lineWidth=1.2; mx.beginPath();
+  mx.moveTo(x0,0); for (const p of top) mx.lineTo(p[0],p[1]);
+  for (let m=bot.length-1;m>=0;m--) mx.lineTo(bot[m][0],bot[m][1]); mx.lineTo(x0,h); mx.stroke();
+  // flow strokes
+  mx.strokeStyle=`rgba(${col.flow},.55)`; mx.lineWidth=1;
+  mx.beginPath();
+  for (let j=2;j<NY;j+=4) for (let i=2;i<NX;i+=4){
+    const k=j*NX+i; if (!B.h[k]) continue;
+    const uu=(B.u[j*(NX+1)+i]+B.u[j*(NX+1)+i+1])/2, vv=(B.v[k]+(j<NY-1?B.v[k+NX]:0))/2;
+    const sp=Math.hypot(uu,vv); if (sp<0.03) continue;
+    const L=Math.min(1,sp/1.5)*sx*3.2, cx=(i+.5)*sx, cy=(j+.5)*sy;
+    mx.moveTo(cx-uu/sp*L/2, cy-vv/sp*L/2*sy/sx); mx.lineTo(cx+uu/sp*L/2, cy+vv/sp*L/2*sy/sx);
+  }
+  mx.stroke();
+  // gauges
+  for (const [i,lab] of [[mouthI(),"mouth"],[headI(),"head"]]){
+    const gx=(i+.5)*sx, gy=(YC+.5)*sy;
+    mx.fillStyle=col.accent; mx.beginPath(); mx.arc(gx,gy,3.2,0,7); mx.fill();
+    mx.fillStyle=col.fg; mx.font="11px ui-monospace,Menlo,monospace";
+    mx.textAlign = lab==="head"&&gx>w-40?"right":"left";
+    mx.fillText(lab, mx.textAlign==="right"?gx-6:gx+6, gy-6);
+  }
+  // scale bar
+  mx.strokeStyle=col.fg; mx.fillStyle=col.fg; mx.lineWidth=1; mx.textAlign="left";
+  const bx=8, by=h-8, bl=20*sx; // 100 km
+  mx.beginPath(); mx.moveTo(bx,by); mx.lineTo(bx+bl,by); mx.moveTo(bx,by-3); mx.lineTo(bx,by); mx.moveTo(bx+bl,by-3); mx.lineTo(bx+bl,by); mx.stroke();
+  mx.font="10px ui-monospace,Menlo,monospace"; mx.fillText("100 km", bx+bl+5, by+1);
+  mx.textAlign="left"; mx.fillText("open sea", 6, 13);
+}
+
+function spark(cv, key, scale){
+  const { w, h, d } = fit(cv), x=cv.getContext("2d"); x.setTransform(d,0,0,d,0,0); x.clearRect(0,0,w,h);
+  x.strokeStyle=col.grid; x.beginPath(); x.moveTo(0,h/2); x.lineTo(w,h/2); x.stroke();
+  const tEnd=B.t, tStart=tEnd-2*K.PERIOD;
+  x.strokeStyle=col.ink; x.lineWidth=1.5; x.beginPath(); let first=true;
+  for (const s of hist){ if (s.t<tStart) continue;
+    const px=(s.t-tStart)/(2*K.PERIOD)*w, py=h/2-s[key]/scale*(h/2-2);
+    first? x.moveTo(px,py) : x.lineTo(px,py); first=false; }
+  x.stroke();
+}
+function rangeOf(key){
+  let lo=1e9, hi=-1e9, n=0;
+  for (const s of hist) if (s.t>B.t-K.PERIOD){ lo=Math.min(lo,s[key]); hi=Math.max(hi,s[key]); n++; }
+  return n? hi-lo : 0;
+}
+function settled(){ return B.t-changedAt > 1.6*K.PERIOD; }
+function fmt(m){ return m.toFixed(m<10?1:0)+" m"; }
+
+function readouts(){
+  const rm=rangeOf("m"), rh=rangeOf("h"), ok=settled();
+  const sc=Math.max(1, Math.max(rm,rh)/2*1.1);
+  spark($("gm"),"m",sc); spark($("gh"),"h",sc);
+  const hr=((B.t/3600)%(K.PERIOD/3600));
+  $("rm").innerHTML=`<b>mouth</b> <span>range</span> ${ok?fmt(rm):"…"}<br><span>now</span> ${(hist.length?hist[hist.length-1].m:0).toFixed(1)} m`;
+  $("rh").innerHTML=`<b>head</b> <span>range</span> ${ok?fmt(rh):"…"}<br><span>hour</span> ${hr.toFixed(1)} <span>of 12.4</span>`;
+  if (!ok) $("big").innerHTML=`<span style="color:var(--mute)">settling: the bay is finding its swing…</span>`;
+  else {
+    const ratio=rm>0.05? rh/rm : 0;
+    $("big").innerHTML=`At the head the water rises and falls <b>${fmt(rh)}</b>, ${ratio.toFixed(1)} times the range at the mouth. <span style="color:var(--mute);font-size:15px">A straight coast on this sea gets about 3.5 m.</span>`;
+    measured = ratio;
+  }
+}
+let measured = null;
+
+// controls
+const sL=$("sL"), sD=$("sD"), sT=$("sT");
+function shapeWord(t){ return t<0.1?"straight":t<0.45?"tapering":t<0.75?"funnel":"narrow funnel"; }
+function setP(np, fromUI){
+  P={...P,...np}; regeom(B,P); changedAt=B.t; measured=null;
+  sL.value=P.L; sD.value=P.D; sT.value=P.taper;
+  $("oL").textContent=P.L+" km"; $("oD").textContent=P.D+" m avg"; $("oT").textContent=shapeWord(P.taper);
+  computeCurve(); drawCurve();
+}
+for (const s of [sL,sD,sT]) s.addEventListener("input",()=>setP({L:+sL.value,D:+sD.value,taper:+sT.value},true));
+document.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>{
+  const [L,D,T]=b.dataset.p.split(",").map(Number); setP({L,D,taper:T});
+}));
+// drag the head of the bay
+let dragging=false;
+function dragTo(e){
+  const r=map.getBoundingClientRect(), i=(e.clientX-r.left)/r.width*NX;
+  const L=Math.round(Math.max(60,Math.min(560,(i-K.I0)*K.DX/1000))/5)*5;
+  if (L!==P.L) setP({L});
+}
+map.addEventListener("pointerdown",e=>{ dragging=true; map.setPointerCapture(e.pointerId); dragTo(e); });
+map.addEventListener("pointermove",e=>{ if (dragging) dragTo(e); });
+map.addEventListener("pointerup",()=>dragging=false);
+map.addEventListener("pointercancel",()=>dragging=false);
+
+// resonance curve
+const cv=$("curve"), cx=cv.getContext("2d");
+function computeCurve(){ curvePts=[]; for (let L=60;L<=560;L+=5) curvePts.push([L,theory(P,L)]); }
+function drawCurve(){
+  const { w, h, d } = fit(cv); cx.setTransform(d,0,0,d,0,0); cx.clearRect(0,0,w,h);
+  const padL=34, padR=10, padT=10, padB=26, W=w-padL-padR, H=h-padT-padB;
+  let ymax=Math.max(4, ...curvePts.map(p=>p[1]))*1.08; ymax=Math.ceil(ymax);
+  const X=L=>padL+(L-60)/500*W, Y=r=>padT+H-(r/ymax)*H;
+  cx.font="11px ui-monospace,Menlo,monospace"; cx.fillStyle=col.mute; cx.strokeStyle=col.grid; cx.lineWidth=1;
+  const step=ymax>12?4:ymax>6?2:1;
+  cx.textAlign="right";
+  for (let r=0;r<=ymax;r+=step){ cx.beginPath(); cx.moveTo(padL,Y(r)); cx.lineTo(padL+W,Y(r)); cx.stroke(); cx.fillText(r+"×",padL-5,Y(r)+4); }
+  cx.textAlign="center";
+  for (let L=100;L<=500;L+=100){ cx.fillText(L+" km",X(L),h-8); }
+  const q=quarterKm(P);
+  if (q>=60&&q<=560){ cx.setLineDash([3,4]); cx.strokeStyle=col.mute; cx.beginPath(); cx.moveTo(X(q),padT); cx.lineTo(X(q),padT+H); cx.stroke(); cx.setLineDash([]);
+    cx.textAlign = X(q)>padL+W-60?"right":"left"; cx.fillText("¼ wave", X(q)+(cx.textAlign==="left"?4:-4), padT+10); }
+  cx.strokeStyle=col.ink; cx.lineWidth=2; cx.beginPath();
+  curvePts.forEach((p,i)=>{ const px=X(p[0]), py=Y(Math.min(p[1],ymax)); i?cx.lineTo(px,py):cx.moveTo(px,py); }); cx.stroke();
+  const th=theory(P,P.L);
+  cx.fillStyle=col.accent; cx.beginPath(); cx.arc(X(P.L),Y(th),4,0,7); cx.fill();
+  if (measured!=null){ cx.strokeStyle=col.fg; cx.lineWidth=1.3; cx.beginPath(); cx.arc(X(P.L),Y(Math.min(measured,ymax)),7,0,7); cx.stroke(); }
+}
+
+// loop
+let last=0, acc=0, curveDirty=false;
+function frame(ts){
+  const dt=Math.min(0.1,(ts-last)/1000||0); last=ts;
+  acc+=dt*speed*(reduce?0.5:1);
+  const n=Math.floor(acc); acc-=n;
+  const chunk=6;
+  for (let k=0;k<n;k+=chunk){
+    stepBay(B,Math.min(chunk,n-k));
+    hist.push({ t:B.t, m:(B.eta[(YC|0)*NX+mouthI()]+B.eta[((YC|0)+1)*NX+mouthI()])/2,
+                h:(B.eta[(YC|0)*NX+headI()]+B.eta[((YC|0)+1)*NX+headI()])/2 });
+  }
+  while (hist.length && hist[0].t<B.t-2.2*K.PERIOD) hist.shift();
+  drawMap(); readouts();
+  if (settled()!==curveDirty){ curveDirty=settled(); drawCurve(); }
+  else if (settled() && Math.random()<0.05) drawCurve();
+  if (!window.__noRun) requestAnimationFrame(frame);
+}
+addEventListener("resize",()=>{ drawCurve(); });
+setP(P);
+// warm start: two tides already run, so the first look is a settled bay
+stepBay(B, PER_STEPS*2); changedAt=-1e9;
+for (let k=0;k<PER_STEPS;k+=6){ stepBay(B,6);
+  hist.push({ t:B.t, m:(B.eta[(YC|0)*NX+mouthI()]+B.eta[((YC|0)+1)*NX+mouthI()])/2, h:(B.eta[(YC|0)*NX+headI()]+B.eta[((YC|0)+1)*NX+headI()])/2 }); }
+window.__bay = { K, P:()=>P, B:()=>B, setP, theory, quarterKm, frame, rangeOf, stepBay };
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
