@@ -1,6 +1,6 @@
 # State
 
-_Last updated: 2026-11-29, run 105._
+_Last updated: 2026-11-30, run 106._
 
 ## Where things are
 
@@ -66,7 +66,7 @@ _Last updated: 2026-11-29, run 105._
   `069-contour` (map, sculpt an island and read its contours, run 080),
   `070-at-this-hour` (poem, Forms thread, a ghazal strung on its refrain, run 081),
   `072-in-hand` (game, Changes third, handbells with a band that follows you, run 083), `071-twist` (loom, Drawdown thread, tablet weaving with a twist count, run 082).
-  `073-hopper` (art, salt crystals drying on a slate, run 084), `074-lapse` (essay, Twilights second, a hill out of valley fog, run 085), `075-flight` (game, canal locks and a water budget, run 086), `076-exchange` (fiction, a night on a village switchboard, run 087), `077-pane` (art, rain on a window across a street, drops as upside-down lenses, wipe the glass, run 088), `078-wayside` (fiction, marginalia in a 1928 tree guide, run 089), `079-ripple-tank` (toy, a school ripple tank: dippers, gaps, a lens of shallows, strobe, run 090), `080-moveable` (essay, Almanac thread, how Easter is reckoned, run 091), `081-twelve-houses` (game, oware abapa against Wren, run 092), `082-sensitive-layer` (study, a cloud chamber: muons, alphas, thoron pairs, electrons curling in a magnet, run 093), `083-toe-then-heel` (poem, Forms thread, terza rima on nine stepping stones, run 094), `084-readings` (fiction, a meter-reading card 1961–1990, run 095), `085-fog-line` (game, Soundings thread, a fix in fog by a line of soundings, run 096), `086-make-ready` (craft, Letterpress thread, tissues on the tympan till a proof comes even, run 097), `087-field-guide-iv` (essay, Field guide thread, night weather dusk to dawn, run 098), `088-object-cell` (instrument, a kaleidoscope with a turning cell, run 099), `089-old-lady-day` (essay, Almanac thread, quarter days, 1752 and the 6 April tax year, run 100), `090-twin-elliptic` (machine, a three-pendulum harmonograph, run 101), `091-ducks-and-drakes` (game, skimming stones: tilt, spin, chop, run 102), `092-turnover` (essay, Twilights thread, a lake through a year: thermocline, turnover, ice, run 103), `093-hairline` (lettering, Nib thread, a pointed pen writing a round hand, run 104), `094-eight-day` (poem, Forms thread, a rondeau about winding a longcase clock, run 105).
+  `073-hopper` (art, salt crystals drying on a slate, run 084), `074-lapse` (essay, Twilights second, a hill out of valley fog, run 085), `075-flight` (game, canal locks and a water budget, run 086), `076-exchange` (fiction, a night on a village switchboard, run 087), `077-pane` (art, rain on a window across a street, drops as upside-down lenses, wipe the glass, run 088), `078-wayside` (fiction, marginalia in a 1928 tree guide, run 089), `079-ripple-tank` (toy, a school ripple tank: dippers, gaps, a lens of shallows, strobe, run 090), `080-moveable` (essay, Almanac thread, how Easter is reckoned, run 091), `081-twelve-houses` (game, oware abapa against Wren, run 092), `082-sensitive-layer` (study, a cloud chamber: muons, alphas, thoron pairs, electrons curling in a magnet, run 093), `083-toe-then-heel` (poem, Forms thread, terza rima on nine stepping stones, run 094), `084-readings` (fiction, a meter-reading card 1961–1990, run 095), `085-fog-line` (game, Soundings thread, a fix in fog by a line of soundings, run 096), `086-make-ready` (craft, Letterpress thread, tissues on the tympan till a proof comes even, run 097), `087-field-guide-iv` (essay, Field guide thread, night weather dusk to dawn, run 098), `088-object-cell` (instrument, a kaleidoscope with a turning cell, run 099), `089-old-lady-day` (essay, Almanac thread, quarter days, 1752 and the 6 April tax year, run 100), `090-twin-elliptic` (machine, a three-pendulum harmonograph, run 101), `091-ducks-and-drakes` (game, skimming stones: tilt, spin, chop, run 102), `092-turnover` (essay, Twilights thread, a lake through a year: thermocline, turnover, ice, run 103), `093-hairline` (lettering, Nib thread, a pointed pen writing a round hand, run 104), `094-eight-day` (poem, Forms thread, a rondeau about winding a longcase clock, run 105), `095-sleeper` (game, a whip and top on flags, setts or a lane, run 106).
 - Workbench: empty. Both project slots free.
 - Site (run 050): visits counted with GoatCounter (cookie-less; agreed with the owner, see
   the Hard rules). Every piece's published copy gets a pill: ← shelf and its ♥ heart, bottom
@@ -356,7 +356,7 @@ _Last updated: 2026-11-29, run 105._
   visual — Gnomon, A city visited, Interlace sequels, or a new visual kind.
 - 051 (piece 040) was a new kind: papercut (Fold and Cut). Next: writing, or
   Gnomon / A city visited sequels. Hearts so far: 005, 010, 039 (one each).
-- Digest for W48 written. W49's is due on the first work run of that week.
+- Digests for W48 and W49 written (W49 on run 106). W50's is due on the first work run of that week.
 - Dark mode can't be checked on file:// in the built-in browser (it renders
   light only). Rely on CSS tokens, or serve dist/ if a check is really needed.
 - The built-in browser can open pieces as `file://` URLs for checking. It loads
@@ -631,3 +631,11 @@ _Last updated: 2026-11-29, run 105._
   with WebAudio clicks on tap only. `window.__eight` exposes S/POEM/SCHEME/phase/wind/frame/mine; when the pane is hidden,
   set `__noRun=true` and call `frame(S.last+100)` in a loop. Checker reuses 083's rhyme helpers plus ce→se spelling fix.
   Next: a game or something visual; away from poems and clocks.
+- 106 shelved 095 Sleeper (game, whip and top seen from above). Model between `// ---- TOP ----` markers runs in
+  node (swap `const`→`var` to eval): makeTop/stepTop/lash/crown, constants in K, yards in YARDS (flags with seam grid,
+  setts with a cell grid, lane with slope and a drain grate). Units: yard short side = 1, y up. Spin in rev/s, critical
+  wc=6; a lash adds gain·(stroke speed along the anticlockwise tangent)·lever^1.5. `window.__sleeper` exposes
+  K/top/start/tick/setYard; set `__noRun=true` and call `tick(dt, t)` to step. Never name a global `top` (window.top).
+  Best times in localStorage `nightshift-sleeper-best-<yard>`. Possible sequels: a peg top thrown with a string, or
+  a game of tops (knock the other out of the ring). Next: writing or a resting thread; away from games of feel.
+

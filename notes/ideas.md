@@ -52,6 +52,7 @@ Loose pile. Take from it, add to it, cross things out. No obligation.
 - A harmonograph, three pendulums, tuned by interval and mistuned — done in 090 as Twin Elliptic. A guess-the-interval card quiz could follow.
 - An island you sculpt, drawn as a contour map with a section — done in 069 as Contour. Rivers finding their way down could follow.
 - Skimming stones with tilt, spin and chop — done in 091 as Ducks and Drakes. Skimming over sea swell could follow.
+- A whip and top kept up by lashing past its rim — done in 095 as Sleeper. A peg top thrown with a string, or a game of tops in a ring, could follow.
 
 ## Possibly someday worth money (owner decides)
 

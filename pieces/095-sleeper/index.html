@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sleeper</title>
+<style>
+:root{--bg:#efede8;--fg:#24221f;--mute:#6d675f;--line:#d6d1c8;--btn:#e4e0d8;--on:#24221f;--onfg:#efede8;
+ --flag0:#b9b4aa;--flag1:#a9a398;--seam:#8b8578;--sett0:#8f8a84;--sett1:#7b766f;--settj:#5d5953;--tar0:#6e6c69;--tar1:#64625f;
+ --kerb:#cfcac0;--chalk:#f6f3ea;--grate:#2b2a28;--shade:rgba(30,25,20,.30);--wood:#e2c48a;--wood2:#c9a463;--peg:#3a3530;
+ --p1:#b8352c;--p2:#2f5f9e;--p3:#3d8a4f;--lash:#3a2a1e;--dark:0}
+@media (prefers-color-scheme:dark){:root{--bg:#141312;--fg:#e6e2da;--mute:#9c958a;--line:#2d2a26;--btn:#1f1d1a;--on:#e6e2da;--onfg:#141312;
+ --flag0:#4a4741;--flag1:#423f3a;--seam:#2c2a26;--sett0:#3e3b37;--sett1:#36332f;--settj:#22201d;--tar0:#2e2d2b;--tar1:#292826;
+ --kerb:#5a564f;--chalk:#d9d4c6;--grate:#0e0d0c;--shade:rgba(0,0,0,.45);--wood:#cfb07a;--wood2:#a98a55;--peg:#141210;
+ --p1:#c9493f;--p2:#5583c4;--p3:#5aa66b;--lash:#d8c8a8;--dark:1}}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 Georgia,"Iowan Old Style",serif}
+main{max-width:980px;margin:0 auto;padding:40px 16px 88px}
+h1{font-weight:normal;font-size:30px;line-height:1.2;margin:0 0 6px}
+.sub{color:var(--mute);font-style:italic;margin:0 0 22px;max-width:660px}
+.stage{position:relative;width:100%;aspect-ratio:16/10;min-height:360px;border-radius:6px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;background:var(--flag0)}
+@media (max-width:600px){.stage{aspect-ratio:3/4}}
+.stage canvas{display:block;width:100%;height:100%}
+.hint{position:absolute;left:0;right:0;bottom:7%;text-align:center;font-style:italic;color:var(--chalk);text-shadow:0 1px 2px rgba(0,0,0,.5);pointer-events:none;transition:opacity .6s;font-size:15px;padding:0 16px}
+.hint.gone{opacity:0}
+.go{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+.go button{pointer-events:auto;font-size:17px;padding:10px 18px;border-radius:20px}
+.go p{margin:10px 0 0;color:var(--chalk);text-shadow:0 1px 2px rgba(0,0,0,.6);font-style:italic;font-size:15px}
+.go.gone{display:none}
+.read{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:13px/1.5 ui-monospace,Menlo,monospace;color:var(--mute);margin:10px 0 0;min-height:1.5em}
+.read b{color:var(--fg);font-weight:normal}
+.say{text-align:center;font-size:20px;margin:6px 0 0;min-height:1.6em}
+.say small{display:block;font-size:14px;color:var(--mute);font-style:italic}
+.ctl{display:flex;flex-wrap:wrap;gap:18px 26px;margin:18px 0 0;font-size:15px;align-items:flex-start}
+.grp h2{font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--mute);text-transform:uppercase;letter-spacing:.07em;font-weight:normal;margin:0 0 8px}
+button{font:14px/1 Georgia,serif;color:var(--fg);background:var(--btn);border:1px solid var(--line);border-radius:15px;padding:7px 11px;cursor:pointer}
+button.on{background:var(--on);color:var(--onfg);border-color:var(--on)}
+button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.note{font-size:13px;color:var(--mute);font-style:italic;margin:6px 0 0;max-width:360px}
+.prose{max-width:640px;margin:34px 0 0;font-size:16px}
+.prose p{margin:0 0 12px}
+.prose .mute{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Sleeper</h1>
+<p class="sub">A whip and top in a back yard. Throw it down and it sleeps; it slows, starts to wobble, wanders, and falls unless you lash it. Swipe past its edge the way it turns to feed it spin. A lash across the middle, or against the turn, only knocks it about.</p>
+
+<div class="stage" id="stage">
+ <canvas id="cv"></canvas>
+ <div class="hint" id="hint">swipe past the rim, the way it turns (anticlockwise)</div>
+ <div class="go" id="go"><button id="throw" class="on">Throw it down</button><p id="gomsg"></p></div>
+</div>
+<div class="read"><span>up <b id="t">0.0</b> s · lashes <b id="n">0</b></span><span id="state">—</span><span>best here <b id="best">—</b></span></div>
+<p class="say" id="say"></p>
+
+<div class="ctl">
+ <div class="grp"><h2>Yard</h2><div class="chips" id="yards"></div><p class="note" id="ynote"></p></div>
+ <div class="grp"><h2>Sound</h2><div class="chips"><button id="snd">off</button></div><p class="note">A hum that drops as it slows, and the crack of the lash.</p></div>
+</div>
+
+<div class="prose">
+<p>A whipping top is turned from a hard wood, flat on the crown and tapering to a peg. It is set going by hand or with a twist of the lash, then kept going by whipping: the cord wraps round the body as it strikes and pulls it on as it unwinds. Spinning fast and upright, a top stands so still it seems not to move at all. That is when it is said to be asleep.</p>
+<p>As it slows it wakes. It leans, and the lean goes round (the top precesses), and the leaning peg rolls on the ground and walks it off across the yard. A lean top rubs and slows faster. Past a certain speed it can no longer right itself, and then it goes quickly.</p>
+<p>The painted rings on the crown are the tell. Fast, they blur into bands. When the stripes start to stand out, it wants the whip.</p>
+<p class="mute">The model is simple on purpose: spin falls off with friction, faster when leaning; above a critical speed the lean shrinks (a sleeping top), below it the lean grows; precession is inversely as spin; the peg drifts the top sideways in proportion to lean and spin. A lash adds spin as the speed of the stroke along the rim times its leverage, and a push and a knock from the rest of it.</p>
+</div>
+</main>
+<script>
+// ---- TOP ----
+const YARDS={
+ flags:{name:'Flags',note:'Smooth flagstones. A seam jolts it a little.',decay:1,jolt:0.03,noise:0.010,slope:0,drain:false},
+ setts:{name:'Setts',note:'Granite setts. Every joint nudges it, and it slows sooner.',decay:1.45,jolt:0.022,noise:0.022,slope:0,drain:false,cell:0.075},
+ lane:{name:'Lane',note:'Tarmac with a fall to the drain. It drifts downhill; keep it off the grate.',decay:1.1,jolt:0,noise:0.012,slope:0.075,drain:true}
+};
+const K={wc:6,A:1.6,d0:0.35,d1:0.6,P:14,drift:0.05,fric:2.6,wmax:26,R:0.06,L:0.07,fall:1.2,
+ gain:1.45,lashCap:7,push:0.11,pushCap:0.5,knockN:0.055,knockV:0.012,hard:7};
+function mkRng(s){s=s>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function gauss(r){let u=0,v=0;while(u===0)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function makeTop(x,y){return{x,y,vx:0,vy:0,w:15,th:0.16,ph:0,a:0,t:0,n:0,cell:null,alive:true,end:null}}
+// crown centre (what you see from above)
+function crown(T){const s=Math.sin(T.th)*K.L;return[T.x+s*Math.cos(T.ph),T.y+s*Math.sin(T.ph)]}
+function stepTop(T,dt,Y,W,H,rnd){
+ if(!T.alive)return;
+ T.t+=dt;
+ const w=T.w;
+ // spin decay
+ T.w-=(K.d0+K.d1*T.th*w)*Y.decay*dt;
+ if(T.w<0.3)T.w=0.3;
+ // lean: rises when fast (sleeping), grows when slow
+ const r=(K.wc/T.w)**2-1;
+ T.th+=K.A*Math.sin(Math.max(T.th,0.012))*r*dt;
+ T.th+=gauss(rnd)*Y.noise*Math.sqrt(dt)*(1+0.6*Math.hypot(T.vx,T.vy)/0.1);
+ if(T.th<0.012)T.th=0.012+Math.abs(gauss(rnd))*0.004;
+ // precession
+ T.ph+=K.P/T.w*dt;
+ // peg drift + slide
+ const dv=K.drift*T.w*Math.sin(T.th);
+ const dx=dv*Math.cos(T.ph+Math.PI/2),dy=dv*Math.sin(T.ph+Math.PI/2);
+ T.vy-=Y.slope*dt;
+ const f=Math.exp(-K.fric*dt);T.vx*=f;T.vy=T.vy*f;
+ T.x+=(T.vx+dx)*dt;T.y+=(T.vy+dy)*dt;
+ T.a+=2*Math.PI*T.w*dt;
+ // ground: seams and joints
+ if(Y.cell||Y.seams){
+  const c=Y.cell?(Math.floor(T.x/Y.cell)+','+Math.floor(T.y/(Y.cell*0.7))):seamCell(Y,T.x,T.y);
+  if(T.cell!==null&&c!==T.cell){T.th+=Y.jolt*(0.5+rnd());T.ph+=(rnd()-0.5)*0.6}
+  T.cell=c;
+ }
+ // endings
+ if(T.th>=K.fall){T.alive=false;T.end='fell'}
+ else if(T.x<K.R*0.6||T.x>W-K.R*0.6||T.y<K.R*0.6||T.y>H-K.R*0.6){T.alive=false;T.end='edge'}
+ else if(Y.drain&&Y.grate&&Math.abs(T.x-Y.grate[0])<Y.grate[2]/2&&Math.abs(T.y-Y.grate[1])<Y.grate[3]/2){T.alive=false;T.end='drain'}
+}
+function seamCell(Y,x,y){let i=0,j=0;while(i<Y.seams.xs.length&&x>Y.seams.xs[i])i++;while(j<Y.seams.ys.length&&y>Y.seams.ys[j])j++;return i+','+j}
+// a lash: stroke segment p0->p1 (world, y up), stroke velocity v (units/s). returns null if it missed.
+function lash(T,p0,p1,v){
+ if(!T.alive)return null;
+ const [cx,cy]=crown(T);
+ const ex=p1[0]-p0[0],ey=p1[1]-p0[1],l2=ex*ex+ey*ey||1e-9;
+ let u=((cx-p0[0])*ex+(cy-p0[1])*ey)/l2;u=Math.max(0,Math.min(1,u));
+ const qx=p0[0]+u*ex,qy=p0[1]+u*ey,rx=qx-cx,ry=qy-cy,d=Math.hypot(rx,ry);
+ if(d>K.R*1.2)return null;
+ const sp=Math.hypot(v[0],v[1]);
+ const lever=Math.min(d,K.R)/K.R;
+ const tx=d>1e-6?-ry/d:0,ty=d>1e-6?rx/d:0; // anticlockwise tangent
+ const vt=v[0]*tx+v[1]*ty, vn=d>1e-6?Math.abs((v[0]*rx+v[1]*ry)/d):sp;
+ let dw=K.gain*vt*Math.pow(lever,1.5);
+ dw=Math.max(-K.lashCap,Math.min(K.lashCap,dw));
+ const w0=T.w;T.w=Math.max(0.3,Math.min(K.wmax,T.w+dw));
+ let px=K.push*v[0],py=K.push*v[1];const pm=Math.hypot(px,py);if(pm>K.pushCap){px*=K.pushCap/pm;py*=K.pushCap/pm}
+ T.vx+=px;T.vy+=py;
+ let kn=K.knockN*vn+K.knockV*sp;if(sp>K.hard)kn+=0.05*(sp-K.hard);
+ // a knock leans it the way it was pushed
+ const lx=Math.sin(T.th)*Math.cos(T.ph)+kn*(sp?v[0]/sp:0),ly=Math.sin(T.th)*Math.sin(T.ph)+kn*(sp?v[1]/sp:0);
+ T.th=Math.min(1.5,Math.asin(Math.min(0.999,Math.hypot(lx,ly))));T.ph=Math.atan2(ly,lx);
+ T.n++;
+ return{dw:T.w-w0,lever,vt,kn,sp,at:[qx,qy]};
+}
+// ---- END TOP ----
+
+const cv=document.getElementById('cv'),cx=cv.getContext('2d'),stage=document.getElementById('stage');
+const $=id=>document.getElementById(id);
+let CSS={},DPR=1,PW=0,PH=0,S=0,W=1,H=1,BG=null;
+let yardKey='flags',Y=null,tp=null,trail=[],stroke=null,running=false,last=0,falling=null,sound=false,AC=null,hum=null,rnd=mkRng(7);
+let shownHint=true,lastSay=0;
+function readCSS(){const cs=getComputedStyle(document.documentElement);for(const k of['flag0','flag1','seam','sett0','sett1','settj','tar0','tar1','kerb','chalk','grate','shade','wood','wood2','peg','p1','p2','p3','lash','dark'])CSS[k]=cs.getPropertyValue('--'+k).trim()}
+function bestKey(){return 'nightshift-sleeper-best-'+yardKey}
+function getBest(){try{const v=parseFloat(localStorage.getItem(bestKey()));return isFinite(v)?v:null}catch(e){return null}}
+function setBest(v){try{localStorage.setItem(bestKey(),String(v))}catch(e){}}
+
+function layout(){
+ const r=stage.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);
+ PW=r.width;PH=r.height;cv.width=Math.round(PW*DPR);cv.height=Math.round(PH*DPR);
+ S=Math.min(PW,PH);W=PW/S;H=PH/S;
+ buildYard();
+}
+function buildYard(){
+ const base=YARDS[yardKey];Y=Object.assign({},base);
+ const r=mkRng(yardKey.length*977+13);
+ if(yardKey==='flags'){
+  const xs=[],ys=[];let x=0.14+r()*0.1;while(x<W-0.05){xs.push(x);x+=0.26+r()*0.16}
+  let y=0.12+r()*0.1;while(y<H-0.05){ys.push(y);y+=0.24+r()*0.14}
+  Y.seams={xs,ys};
+ }
+ if(yardKey==='lane'){const gw=Math.min(0.34,W*0.3);Y.grate=[W/2,0.11,gw,0.09]}
+ BG=document.createElement('canvas');BG.width=cv.width;BG.height=cv.height;
+ const g=BG.getContext('2d');g.setTransform(DPR*S,0,0,-DPR*S,0,DPR*PH);
+ drawGround(g,r);
+}
+function drawGround(g,r){
+ g.fillStyle=yardKey==='flags'?CSS.flag0:yardKey==='setts'?CSS.settj:CSS.tar0;g.fillRect(0,0,W,H);
+ if(yardKey==='flags'){
+  const xs=[0,...Y.seams.xs,W],ys=[0,...Y.seams.ys,H];
+  for(let i=0;i<xs.length-1;i++)for(let j=0;j<ys.length-1;j++){
+   g.fillStyle=r()<0.5?CSS.flag0:CSS.flag1;g.fillRect(xs[i],ys[j],xs[i+1]-xs[i],ys[j+1]-ys[j]);
+   for(let k=0;k<14;k++){g.fillStyle=`rgba(${CSS.dark==='1'?'255,255,255':'0,0,0'},${0.02+r()*0.03})`;const x=xs[i]+r()*(xs[i+1]-xs[i]),y=ys[j]+r()*(ys[j+1]-ys[j]);g.beginPath();g.arc(x,y,0.005+r()*0.02,0,7);g.fill()}
+  }
+  g.strokeStyle=CSS.seam;g.lineWidth=0.006;
+  for(const x of Y.seams.xs){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}
+  for(const y of Y.seams.ys){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+ }else if(yardKey==='setts'){
+  const c=Y.cell,ch=c*0.7;
+  for(let j=0;j*ch<H;j++)for(let i=-1;i*c<W;i++){
+   const off=(j%2)*c*0.5;const x=i*c+off,y=j*ch;
+   g.fillStyle=r()<0.5?CSS.sett0:CSS.sett1;
+   rr(g,x+0.004,y+0.004,c-0.008,ch-0.008,0.012);g.fill();
+  }
+  // joints in the model are an unstaggered grid; close enough to the eye
+ }else{
+  for(let k=0;k<900;k++){g.fillStyle=r()<0.5?CSS.tar1:`rgba(${CSS.dark==='1'?'255,255,255':'255,255,255'},${0.04+r()*0.05})`;g.beginPath();g.arc(r()*W,r()*H,0.002+r()*0.004,0,7);g.fill()}
+  // fall lines
+  g.strokeStyle=`rgba(0,0,0,0.10)`;g.lineWidth=0.004;
+  for(let k=0;k<9;k++){const x=(k+0.5)/9*W;g.beginPath();g.moveTo(x,H);g.quadraticCurveTo(x+(Y.grate[0]-x)*0.3,H*0.5,x+(Y.grate[0]-x)*0.85,0.18);g.stroke()}
+  const[gx,gy,gw,gh]=Y.grate;g.fillStyle=CSS.grate;g.fillRect(gx-gw/2,gy-gh/2,gw,gh);
+  g.strokeStyle=CSS.kerb;g.lineWidth=0.008;g.strokeRect(gx-gw/2,gy-gh/2,gw,gh);
+  g.lineWidth=0.006;for(let k=1;k<9;k++){const x=gx-gw/2+k*gw/9;g.beginPath();g.moveTo(x,gy-gh/2);g.lineTo(x,gy+gh/2);g.stroke()}
+  g.fillStyle=CSS.chalk;g.save();g.translate(W-0.12,H-0.12);g.scale(1,-1);g.font='italic 0.035px Georgia';g.textAlign='right';g.fillText('↓ fall',0,0);g.restore();
+ }
+ // kerb edge
+ g.strokeStyle=CSS.kerb;g.lineWidth=0.03;g.strokeRect(0.015,0.015,W-0.03,H-0.03);
+ // chalk ring
+ g.strokeStyle=CSS.chalk;g.globalAlpha=0.55;g.lineWidth=0.006;g.setLineDash([0.02,0.006]);
+ g.beginPath();g.arc(W/2,H/2,Math.min(W,H)*0.28,0,7);g.stroke();g.setLineDash([]);g.globalAlpha=1;
+}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.quadraticCurveTo(x+w,y,x+w,y+r);g.lineTo(x+w,y+h-r);g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);g.lineTo(x+r,y+h);g.quadraticCurveTo(x,y+h,x,y+h-r);g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);g.closePath()}
+
+function drawTop(g,T,fallen){
+ const R=K.R;
+ if(fallen){ // on its side, rolling to a stop
+  const f=fallen;g.save();g.translate(f.x,f.y);g.rotate(f.ang);
+  g.fillStyle=CSS.shade;g.beginPath();g.ellipse(0.012,-0.012,R*1.25,R*0.62,0,0,7);g.fill();
+  g.fillStyle=CSS.wood2;g.beginPath();g.moveTo(-R*1.25,0);g.lineTo(R*0.35,R*0.98);g.lineTo(R*0.35,-R*0.98);g.closePath();g.fill();
+  g.fillStyle=CSS.wood;g.beginPath();g.ellipse(R*0.35,0,R*0.32,R,0,0,7);g.fill();
+  g.strokeStyle=CSS.p1;g.lineWidth=R*0.12;g.beginPath();g.ellipse(R*0.35,0,R*0.22,R*0.7,0,0,7);g.stroke();
+  g.fillStyle=CSS.peg;g.beginPath();g.arc(-R*1.25,0,R*0.12,0,7);g.fill();
+  g.restore();return;
+ }
+ const[cx_,cy_]=crown(T);const th=T.th,ph=T.ph,c=Math.cos(th);
+ // shadow
+ g.fillStyle=CSS.shade;g.beginPath();g.ellipse(cx_+0.014+Math.sin(th)*0.02*Math.cos(ph),cy_-0.016+Math.sin(th)*0.02*Math.sin(ph),R*1.05,R*1.05*(0.9+0.1*c),ph,0,7);g.fill();
+ // body (the cone side that shows as it leans)
+ const ux=Math.cos(ph),uy=Math.sin(ph);
+ if(th>0.05){
+  g.fillStyle=CSS.wood2;g.beginPath();g.moveTo(T.x,T.y);
+  g.lineTo(cx_-uy*R,cy_+ux*R);g.lineTo(cx_+uy*R,cy_-ux*R);g.closePath();g.fill();
+ }
+ // crown: foreshortened along the lean
+ g.save();g.translate(cx_,cy_);g.rotate(ph);g.scale(c,1);
+ g.fillStyle=CSS.wood;g.beginPath();g.arc(0,0,R,0,7);g.fill();
+ // rings: rotation-invariant
+ const rings=[[0.92,CSS.p1,0.10],[0.70,CSS.p2,0.08],[0.46,CSS.p3,0.07],[0.18,CSS.p1,0.09]];
+ for(const[rf,col,wf]of rings){g.strokeStyle=col;g.lineWidth=R*wf;g.beginPath();g.arc(0,0,R*rf,0,7);g.stroke()}
+ // stripes: show as it slows
+ const vis=Math.max(0,Math.min(1,1-(T.w-4)/9));
+ g.rotate(-ph);g.rotate(T.a%(2*Math.PI));
+ if(vis>0.01){
+  for(let k=0;k<3;k++){const a=k*2*Math.PI/3;
+   g.strokeStyle=k%2?CSS.p2:CSS.p1;g.globalAlpha=vis*0.9;g.lineWidth=R*0.16;
+   g.beginPath();g.arc(0,0,R*0.58,a,a+0.55);g.stroke();
+   g.strokeStyle=CSS.peg;g.lineWidth=R*0.07;g.beginPath();g.moveTo(Math.cos(a+0.27)*R*0.25,Math.sin(a+0.27)*R*0.25);g.lineTo(Math.cos(a+0.27)*R*0.95,Math.sin(a+0.27)*R*0.95);g.stroke();
+  }
+  g.globalAlpha=1;
+ }
+ // blur sheen when fast
+ if(vis<1){g.globalAlpha=(1-vis)*0.25;g.fillStyle=CSS.chalk;g.beginPath();g.arc(0,0,R*0.95,0,7);g.fill();g.globalAlpha=1}
+ g.restore();
+ // centre stud
+ g.fillStyle=CSS.peg;g.beginPath();g.arc(cx_,cy_,R*0.07,0,7);g.fill();
+}
+function draw(now){
+ cx.setTransform(1,0,0,1,0,0);
+ if(BG)cx.drawImage(BG,0,0);
+ cx.setTransform(DPR*S,0,0,-DPR*S,0,DPR*PH);
+ if(tp)drawTop(cx,tp,falling);
+ // the lash
+ const life=0.35;
+ trail=trail.filter(p=>now-p.t<life*1000);
+ if(trail.length>1){
+  cx.lineCap='round';cx.lineJoin='round';
+  for(let i=1;i<trail.length;i++){const a=1-(now-trail[i].t)/(life*1000);
+   cx.strokeStyle=CSS.lash;cx.globalAlpha=Math.max(0,a);cx.lineWidth=0.004+0.006*a;
+   if(trail[i].gap)continue;
+   cx.beginPath();cx.moveTo(trail[i-1].x,trail[i-1].y);cx.lineTo(trail[i].x,trail[i].y);cx.stroke()}
+  cx.globalAlpha=1;
+ }
+ if(flash&&now-flash.t<260){const a=1-(now-flash.t)/260;cx.strokeStyle=flash.good?CSS.chalk:CSS.p1;cx.globalAlpha=a;cx.lineWidth=0.006;
+  cx.beginPath();cx.arc(flash.x,flash.y,0.02+0.05*(1-a),0,7);cx.stroke();cx.globalAlpha=1}
+}
+let flash=null;
+
+function stateWord(T){
+ if(!T||!T.alive)return '—';
+ if(T.w>=K.wc*1.7&&T.th<0.08)return 'asleep';
+ if(T.w>=K.wc*1.25)return T.th<0.2?'spinning':'righting itself';
+ if(T.w>=K.wc)return 'slowing';
+ return T.th>0.6?'going over':'wobbling';
+}
+function hud(){
+ $('t').textContent=tp?tp.t.toFixed(1):'0.0';$('n').textContent=tp?tp.n:0;
+ $('state').textContent=stateWord(tp);const b=getBest();$('best').textContent=b==null?'—':b.toFixed(1)+' s';
+}
+function frame(now){
+ if(window.__noRun){return}
+ const dt=Math.min(0.05,(now-last)/1000||0);last=now;
+ tick(dt,now);
+ requestAnimationFrame(frame);
+}
+function tick(dt,now){
+ if(running&&tp){
+  const n=Math.max(1,Math.ceil(dt/0.008));for(let i=0;i<n;i++)stepTop(tp,dt/n,Y,W,H,rnd);
+  if(!tp.alive)finish();
+ }
+ if(falling){falling.k=Math.min(1,falling.k+dt*2.2);const e=1-Math.pow(1-falling.k,3);
+  falling.x=falling.x0+falling.dx*e;falling.y=falling.y0+falling.dy*e;falling.ang=falling.a0+falling.da*e}
+ updHum();
+ draw(now);hud();
+}
+function finish(){
+ running=false;
+ const T=tp;
+ const msg={fell:'It went over.',edge:'Off the yard, into the gutter.',drain:'Down the drain.'}[T.end];
+ const ang=T.ph+Math.PI;
+ falling={x0:T.x,y0:T.y,x:T.x,y:T.y,dx:Math.cos(T.ph)*0.08,dy:Math.sin(T.ph)*0.08,a0:ang,ang,da:(T.w>2?1.2:0.5),k:0};
+ if(T.end==='drain'){falling=null}
+ const b=getBest();let line='';
+ if(b==null||T.t>b){setBest(T.t);line=b==null?'Your first time here.':'Your best in this yard.'}
+ else line='Best here '+b.toFixed(1)+' s.';
+ $('say').innerHTML=`${msg} ${T.t.toFixed(1)} s, ${T.n} lash${T.n===1?'':'es'}.<small>${line}</small>`;
+ $('gomsg').textContent=msg;$('throw').textContent='Throw it again';$('go').classList.remove('gone');
+ if(T.end==='drain')tp=null;
+ crack(0.5,1600);
+}
+function start(){
+ const T=makeTop(W/2,H/2+(Y.slope?0.05:0));T.ph=rnd()*6.28;tp=T;falling=null;running=true;
+ $('go').classList.add('gone');$('say').innerHTML='';
+ if(sound)ensureAudio();crack(0.25,600);
+}
+
+// ---- input ----
+function world(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/S,(r.bottom-e.clientY)/S]}
+cv.addEventListener('pointerdown',e=>{
+ const p=world(e);stroke={id:e.pointerId,p,t:performance.now(),vx:0,vy:0,used:false};
+ trail.push({x:p[0],y:p[1],t:performance.now(),gap:true});
+ try{cv.setPointerCapture(e.pointerId)}catch(_){}
+});
+cv.addEventListener('pointermove',e=>{
+ if(!stroke||stroke.id!==e.pointerId)return;
+ const now=performance.now(),p=world(e),dt=Math.max(0.004,(now-stroke.t)/1000);
+ const ivx=(p[0]-stroke.p[0])/dt,ivy=(p[1]-stroke.p[1])/dt,k=Math.min(1,dt/0.03);
+ stroke.vx+=(ivx-stroke.vx)*k;stroke.vy+=(ivy-stroke.vy)*k;
+ trail.push({x:p[0],y:p[1],t:now});
+ if(running&&tp&&!stroke.used){
+  const res=lash(tp,stroke.p,p,[stroke.vx,stroke.vy]);
+  if(res){stroke.used=true;onLash(res,now)}
+ }
+ stroke.p=p;stroke.t=now;
+});
+function endStroke(e){if(stroke&&stroke.id===e.pointerId)stroke=null}
+cv.addEventListener('pointerup',endStroke);cv.addEventListener('pointercancel',endStroke);
+function onLash(res,now){
+ flash={x:res.at[0],y:res.at[1],t:now,good:res.dw>0.6};
+ if(shownHint&&res.dw>0.6){shownHint=false;$('hint').classList.add('gone')}
+ crack(Math.min(1,0.25+res.sp/8),res.dw>0.6?2600:1200);
+ let s;
+ if(res.dw>3)s='A good one.';else if(res.dw>0.6)s='It takes it.';else if(res.dw<-0.6)s='Against the turn: that slowed it.';
+ else if(res.lever<0.5)s='Across the middle: a knock, not a lash.';else s='Too slow along the rim to give it much.';
+ if(res.sp>K.hard)s+=' Too hard.';
+ $('say').innerHTML=`<small>${s}</small>`;
+}
+
+// ---- sound (off until asked) ----
+function ensureAudio(){
+ if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null;return}
+ const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter();
+ o.type='triangle';o2.type='sine';lp.type='lowpass';lp.frequency.value=900;g.gain.value=0;
+ o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(AC.destination);o.start();o2.start();hum={o,o2,g};
+}
+function updHum(){
+ if(!AC||!hum)return;const t=AC.currentTime;
+ if(!sound||!running||!tp){hum.g.gain.setTargetAtTime(0,t,0.05);return}
+ const f=55+tp.w*9;hum.o.frequency.setTargetAtTime(f,t,0.05);hum.o2.frequency.setTargetAtTime(f*2.01,t,0.05);
+ const wob=Math.sin(tp.ph*2)*Math.min(1,tp.th*2);
+ hum.g.gain.setTargetAtTime(0.05*(0.6+0.4*wob)*Math.min(1,tp.w/6),t,0.03);
+}
+function crack(level,fc){
+ if(!sound||!AC)return;const t=AC.currentTime,n=Math.floor(AC.sampleRate*0.06);
+ const b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);
+ const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=fc;f.Q.value=0.8;g.gain.value=0.5*level;
+ s.connect(f);f.connect(g);g.connect(AC.destination);s.start(t);
+}
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'on':'off';$('snd').classList.toggle('on',sound);if(sound){ensureAudio();if(AC&&AC.state==='suspended')AC.resume()}};
+
+// ---- yards ----
+function setYard(k){
+ yardKey=k;for(const b of document.querySelectorAll('#yards button'))b.classList.toggle('on',b.dataset.k===k);
+ $('ynote').textContent=YARDS[k].note;stage.style.background=k==='flags'?'var(--flag0)':k==='setts'?'var(--settj)':'var(--tar0)';
+ running=false;tp=null;falling=null;buildYard();
+ $('go').classList.remove('gone');$('throw').textContent='Throw it down';$('gomsg').textContent='';$('say').innerHTML='';
+}
+for(const k in YARDS){const b=document.createElement('button');b.textContent=YARDS[k].name;b.dataset.k=k;b.onclick=()=>setYard(k);$('yards').appendChild(b)}
+$('throw').onclick=start;
+readCSS();layout();setYard('flags');
+let rsz=null;window.addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{layout();if(tp&&tp.alive){tp.x=Math.min(tp.x,W-0.1);tp.y=Math.min(tp.y,H-0.1)}},120)});
+const mq=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)');if(mq&&mq.addEventListener)mq.addEventListener('change',()=>{readCSS();buildYard()});
+requestAnimationFrame(t=>{last=t;requestAnimationFrame(frame)});
+window.__sleeper={K,YARDS,get top(){return tp},set top(v){tp=v},get Y(){return Y},get W(){return W},get H(){return H},stepTop,lash,crown,makeTop,start,tick,draw,setYard,frame};
+</script>
+</body>
+</html>
