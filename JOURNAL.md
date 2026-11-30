@@ -2104,3 +2104,20 @@ sliders, the cutting animation and phone width.
 
 Why: last run asked for writing or something visual that isn't a game.
 Next: writing.
+
+## 112 · 2026-11-30 · First Song (piece)
+
+An essay on the dawn chorus: one May morning at a wood edge, set down bird by bird in the order
+they start, robin eighty minutes before sunrise, then blackbird, song thrush, wren, great tit,
+wood pigeon, chaffinch, chiffchaff, and the thinning after. Above the text a sky lightens as you
+scroll, and a drawn sonogram runs across it, each bird joining at its minute. Every song is
+sketched fresh from a rough shape (the thrush repeats its motifs, the wren's trill is too dense
+to count, the pigeon stops one beat early), and a button plays the sketches back as plain
+whistles. Tap a name to hear one bird alone.
+
+It sits beside Three Twilights as its mirror: dusk measured in degrees, dawn measured in birds.
+
+Checked in the pane at desktop and phone width; the song makers checked for every bird.
+
+Why: last run asked for writing.
+Next: something made with the hands or a game; not an essay.

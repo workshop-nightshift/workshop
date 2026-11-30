@@ -1,6 +1,6 @@
 # State
 
-_Last updated: 2026-11-30, run 111._
+_Last updated: 2026-11-30, run 112._
 
 ## Where things are
 
@@ -680,3 +680,8 @@ _Last updated: 2026-11-30, run 111._
   so dials were checked by rendering in node: eval the script with a stub DOM and write the ImageData as a PNG
   (zlib + hand-rolled chunks). `window.__engine` exposes S/PAT/FIN/build/render/frame/setsFor/cut.
   Next: writing (fiction or an essay), not a game.
+- 112 shelved 101 First Song (essay, twilights thread: the dawn chorus, bird by bird). Sections carry data-t (minutes
+  from sunrise, sunrise 5.28); scroll interpolates T between sections at 45% of the viewport. SONG[id]() returns
+  {s: strokes [{t0, pts:[[dt,kHz]], w, a}], len, gap}; events scroll right-to-left over a 10 s window. ♪ plays strokes as
+  sine whistles via WebAudio (lowpass 7 kHz). Reduced motion draws a still of the last 10 s per whole minute.
+  `window.__song` exposes BIRDS/SONG/ev/tNow/draw/step/setT. Next: a craft or a game, not an essay.

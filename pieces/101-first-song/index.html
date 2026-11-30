@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Song</title>
+<style>
+:root{
+  --bg:#f4f1e9; --ink:#24231f; --soft:#6c675d; --rule:#d9d1c1; --accent:#7a5a2e; --card:#fbf8f2;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#111318; --ink:#e2ddd1; --soft:#9a9486; --rule:#2b2d35; --accent:#d8b27a; --card:#181a21; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:18px/1.62 Georgia,"Iowan Old Style","Palatino Linotype",serif}
+#top{position:sticky;top:0;z-index:2;background:#04060d}
+#skywrap{position:relative;height:min(30vh,210px)}
+#sky{display:block;width:100%;height:100%}
+#gauge{position:absolute;right:10px;top:8px;font:13px/1.25 ui-monospace,Menlo,monospace;color:#f2eadb;
+  text-shadow:0 1px 3px #000;text-align:right;background:rgba(4,6,13,.5);padding:4px 7px;border-radius:6px}
+#gauge b{font-weight:600;font-size:15px}
+#snd{position:absolute;right:10px;bottom:8px;font:13px/1 ui-monospace,Menlo,monospace;color:#f2eadb;
+  background:rgba(4,6,13,.55);border:1px solid rgba(242,234,219,.35);border-radius:99px;padding:6px 11px;cursor:pointer}
+#snd[aria-pressed=true]{background:rgba(242,234,219,.9);color:#1a1a1a}
+#axis{position:absolute;left:6px;top:6px;bottom:6px;font:10px/1 ui-monospace,Menlo,monospace;color:rgba(242,234,219,.6);
+  display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+#legend{display:flex;flex-wrap:wrap;gap:4px 6px;padding:6px 10px 7px;background:var(--card);border-bottom:1px solid var(--rule);
+  font:12.5px/1 ui-monospace,Menlo,monospace}
+#legend button{font:inherit;display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:99px;
+  border:1px solid var(--rule);background:transparent;color:var(--soft);cursor:pointer;opacity:.38;transition:opacity .6s}
+#legend button.on{opacity:1;color:var(--ink)}
+#legend button.solo{border-color:var(--ink)}
+#legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+main{max-width:36rem;margin:0 auto;padding:0 16px 4rem}
+h1{font-weight:normal;font-size:2.1rem;letter-spacing:.01em;margin:2.2rem 0 .2rem}
+.sub{color:var(--soft);font-style:italic;margin:0 0 2rem}
+h2{font-weight:normal;font-size:1.02rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:3.2rem 0 .6rem}
+h2 span{letter-spacing:0;text-transform:none;color:var(--soft);font-style:italic;font-size:.95rem;margin-left:.4em}
+p{margin:0 0 1.05rem}
+.sec{min-height:68vh}
+.sec.last{min-height:45vh}
+.note{font-size:.85rem;color:var(--soft);margin-top:2.5rem;border-top:1px solid var(--rule);padding-top:1rem}
+@media (max-width:520px){ body{font-size:17px} #skywrap{height:150px} }
+</style>
+</head>
+<body>
+<div id="top">
+  <div id="skywrap"><canvas id="sky" aria-label="A sonogram of the birds singing at this point in the dawn, over a brightening sky"></canvas>
+    <div id="axis" aria-hidden="true"><span>8 kHz</span><span>4</span><span>0</span></div>
+    <div id="gauge"></div>
+    <button id="snd" aria-pressed="false" title="Play the traces as whistles">♪ listen</button>
+  </div>
+  <div id="legend" role="group" aria-label="Birds; tap one to hear it alone"></div>
+</div>
+<main>
+<h1>First Song</h1>
+<p class="sub">An essay in minutes before sunrise. The birds come in above as you read; tap a name to hear one alone.</p>
+
+<section class="sec" data-t="-95">
+<p>The first bird I hear is never the first bird singing. By the time I am awake enough to notice, something has been at it for a while, and I come into the chorus the way you come into a room where a conversation has already started.</p>
+<p>So this year I set out to be early. A wood edge on the fourth of May, a bench by a field gate, a flask, a coat over the knees. Sunrise was at twenty-eight minutes past five. I was there at a quarter to four, which is to say in the dark, with nothing to listen to but a road a long way off and my own breathing slowing down.</p>
+<p>What follows is that one morning, set down in the order it came. Another wood would have other birds in it, and the same wood a week later would have the same birds a few minutes earlier. But the order holds, more or less, wherever people have listened, and the order is the thing I wanted.</p>
+</section>
+
+<section class="sec" data-t="-80">
+<h2>Robin <span>eighty minutes before</span></h2>
+<p>It came out of the holly to my left: a thin, high, glittering run of notes, as if someone were tipping a handful of small change down a stair. A pause; another run, not the same as the first. Robins rarely repeat themselves. Each phrase is a new arrangement of the same bright pieces, and the pauses are long enough that you start to wonder if that was all.</p>
+<p>It is still dark under the trees. The robin's eye is big for its body, and it feeds by looking down from a low perch and dropping on what moves; it is a bird made for poor light. It also sings almost all year, the males and in winter the females too, each holding a patch of its own. Under streetlamps in towns robins will sing through the whole night, which has made people write to newspapers about nightingales.</p>
+</section>
+
+<section class="sec" data-t="-70">
+<h2>Blackbird <span>seventy minutes before</span></h2>
+<p>Then, from somewhere higher, a blackbird. Low and slow and in no hurry at all: four or five fluted notes, slurred into each other like a man whistling to himself while he works, and then a little squeaky flourish at the end, almost a giggle, as if the bird had embarrassed itself by being so beautiful.</p>
+<p>What I notice most is the space. A blackbird sings a phrase and then stops for several seconds, and in that gap another blackbird, further off, answers. If you listen across the wood you hear them fitting between each other. It is less a solo than a careful taking of turns, and the silences are a kind of listening.</p>
+</section>
+
+<section class="sec" data-t="-60">
+<h2>Song thrush <span>an hour before</span></h2>
+<p>The thrush is the one that says everything twice. A phrase, the same phrase again, sometimes a third time, and then on to the next: <i>did-he-do-it, did-he-do-it, did-he-do-it; cherry-dew, cherry-dew</i>. Browning heard it: <q>That's the wise thrush; he sings each song twice over</q>. He thought it was so you would not think the first time was an accident.</p>
+<p>With three birds going the wood begins to sound inhabited. The sonogram up there fills from the top down: the robin's fine scratches high, the blackbird's fat strokes low in the middle, the thrush's blocks repeated in between, like the same word stamped twice on a page.</p>
+</section>
+
+<section class="sec" data-t="-45">
+<h2>Wren <span>forty-five minutes before</span></h2>
+<p>The wren went off like an alarm clock by my right ear. It is absurd, a bird that weighs less than a sheet of writing paper making a noise you can hear across a field: a fast, hard, scolding trill, five seconds of it, with a rattle in the middle, then nothing, then all of it again.</p>
+<p>Wrens live low in the tangle where sound does not carry, and so they shout. On the trace it is the dense one, a zigzag of notes so close together the eye cannot count them. Slowed down, the recordings show dozens of notes a second, more than anyone could hear as separate.</p>
+</section>
+
+<section class="sec" data-t="-35">
+<h2>Great tit, wood pigeon <span>thirty-five minutes before</span></h2>
+<p>Now the light is just enough to see the gate, grey on grey. The great tit begins with its two notes, high then lower, over and over: <i>tea-cher, tea-cher, tea-cher</i>. It has a whole stock of variations, but each bout is one of them, said five times. A few minutes behind it the wood pigeon starts up from the oaks, the only low thing in the morning: a soft, throaty five-beat coo, the third beat leaned on, and a stop that always comes one note sooner than you expect.</p>
+<p>The order is not random. A study of woodland birds some years ago measured the eyes of the singers and found that the species with larger eyes, for their size, tended to start earlier. Birds that can see in poor light get going in poor light. The robin and the blackbird, with their big dark eyes, are first; the small-eyed finches come late. It is not the whole story, but it is a good part of it: the dawn chorus is, among other things, a list of birds sorted by how well they see in the dark.</p>
+</section>
+
+<section class="sec" data-t="-20">
+<h2>Chaffinch <span>twenty minutes before</span></h2>
+<p>The chaffinch's song is a short run that speeds up as it falls, and ends with a flourish thrown in at the top. Bird books have long compared it to a bowler's run-up and delivery, and once you have heard that you can never hear it otherwise: the trot, the faster trot, and the arm coming over at the end.</p>
+<p>By now there is colour. The field in front of me is green rather than grey, and the sky low in the east has gone the colour of the inside of a shell. There are more birds singing than I have named. A dunnock under the hedge; something in the far trees I could not place. The chorus is at its thickest.</p>
+</section>
+
+<section class="sec" data-t="-8">
+<h2>Chiffchaff <span>eight minutes before</span></h2>
+<p>Last of the ones I wrote down: the chiffchaff, which says its name. Two notes, a little apart in pitch, in no fixed order, eight or ten of them in a row, <i>chiff chaff chaff chiff chaff</i>, like someone tapping out a stone wall. It is a summer bird, back a few weeks from the Mediterranean or further, and it sings with the plainness of someone who has come a long way to say one thing.</p>
+</section>
+
+<section class="sec" data-t="0">
+<h2>Sunrise <span>5.28 am</span></h2>
+<p>The sun came up behind the far hedge without any announcement. Nobody stopped. I had half expected it to be a moment, a crescendo or a hush, and it was neither; the chorus was already as full as it was going to get.</p>
+<p>Why they sing at dawn, and so hard, is not settled. In the half-light it is too dark to forage well, so the time is cheap. The air is often still and cool, and some have argued that song carries further then, though measurements disagree. A male who has survived the night has a territory to reclaim before the neighbours test it, and singing loudly at first light says <i>still here</i> in the plainest way there is. Females are most fertile in the early morning, and a male singing hard in the cold has shown, to anyone listening, that he came through the night with energy to spare. Probably it is all of these, in different proportions for different birds.</p>
+<p>None of which is what it is like to sit inside it. What it is like is a room filling with people, one at a time, until you cannot follow any single conversation and stop trying.</p>
+</section>
+
+<section class="sec last" data-t="25">
+<h2>After <span>twenty-five minutes past</span></h2>
+<p>It thinned the way it came, but faster. The blackbirds went quiet first, gone down onto the field to look for worms in the wet. The robin kept on, as robins do. By six there was ordinary birdsong, the kind you hear all day without hearing it, and a tractor somewhere, and my coffee was cold.</p>
+<p>I walked back with the order in my head like a list of names at a roll call: robin, blackbird, thrush, wren, tit, pigeon, finch, chiffchaff. Tomorrow it would come again, a minute or two earlier, in nearly the same order, and I would be asleep.</p>
+<p class="note">The traces above are drawn, not recorded: each bird's song is made up fresh each time from a rough sketch of its shape (pitch against time, as a sonogram shows it), and the ♪ button plays those sketches back as plain whistles. They are caricatures, close enough to tell one bird from another and nothing like the real thing. The morning is a composite; the order and the rough timings are typical of an English wood in early May.</p>
+</section>
+</main>
+<script>
+(function(){
+var SUNRISE=5*60+28;
+var BIRDS=[
+ {id:'robin',name:'robin',t:-80,col:'#e88a5a'},
+ {id:'blackbird',name:'blackbird',t:-70,col:'#f2c94c'},
+ {id:'thrush',name:'song thrush',t:-60,col:'#b58bd8'},
+ {id:'wren',name:'wren',t:-45,col:'#7fd1b9'},
+ {id:'tit',name:'great tit',t:-35,col:'#8fb8f0'},
+ {id:'pigeon',name:'wood pigeon',t:-30,col:'#d7a7a0'},
+ {id:'finch',name:'chaffinch',t:-20,col:'#f08ac0'},
+ {id:'chiff',name:'chiffchaff',t:-8,col:'#a9d46a'}
+];
+var R=Math.random;
+function rr(a,b){return a+R()*(b-a)}
+function ri(a,b){return Math.floor(rr(a,b+1))}
+/* a stroke: {t0 (s from phrase start), pts:[[dt,kHz],...], w (px), a (gain)} */
+function note(t0,dur,f0,f1,w,a,bend){
+  var pts=[],n=6;for(var i=0;i<=n;i++){var u=i/n;var f=f0+(f1-f0)*u+(bend||0)*Math.sin(Math.PI*u);pts.push([dur*u,f])}
+  return {t0:t0,pts:pts,w:w||2,a:a==null?1:a};
+}
+var SONG={
+ robin:function(){var s=[],t=0,n=ri(9,15);for(var i=0;i<n;i++){var d=rr(.04,.13),f=rr(3.2,7.8);s.push(note(t,d,f,f+rr(-1.6,1.6),1.4,.55,rr(-.6,.6)));t+=d+rr(.02,.09)}return {s:s,len:t,gap:rr(2.5,5)}},
+ blackbird:function(){var s=[],t=0,n=ri(4,6);for(var i=0;i<n;i++){var d=rr(.18,.38),f=rr(1.5,2.9);s.push(note(t,d,f,f+rr(-.5,.5),3.2,.8,rr(-.3,.4)));t+=d+rr(.05,.14)}
+   var m=ri(3,6);for(i=0;i<m;i++){var d2=rr(.03,.07),g=rr(5,7.4);s.push(note(t,d2,g,g-rr(.5,2),1.3,.35));t+=d2+.03}return {s:s,len:t,gap:rr(3,6)}},
+ thrush:function(){var s=[],t=0;for(var k=0;k<ri(2,4);k++){var mot=[],n=ri(2,5);for(var i=0;i<n;i++)mot.push([rr(.05,.15),rr(2.2,6),rr(-1.2,1.2)]);
+   var rep=ri(2,3);for(var r=0;r<rep;r++){for(i=0;i<n;i++){s.push(note(t,mot[i][0],mot[i][1],mot[i][1]+mot[i][2],2.2,.6));t+=mot[i][0]+.05}t+=.22}t+=rr(.5,1)}return {s:s,len:t,gap:rr(1.5,3.5)}},
+ wren:function(){var s=[],t=0,len=rr(4,5.2),hi=true;while(t<len){var rat=(t>len*.4&&t<len*.6);var d=rat?.018:rr(.025,.045);var f=rat?rr(4,4.6):(hi?rr(6.2,8):rr(4.2,5.8));
+   s.push(note(t,d,f,f-rr(.3,1.4),1.2,.4));hi=!hi;t+=d+(rat?.012:.018)}return {s:s,len:t,gap:rr(5,9)}},
+ tit:function(){var s=[],t=0,n=ri(4,7),a=rr(5.6,6.8),b=a-rr(1.3,2);for(var i=0;i<n;i++){s.push(note(t,.1,a,a-.2,2,.55));t+=.14;s.push(note(t,.12,b,b-.1,2,.55));t+=.22}return {s:s,len:t,gap:rr(5,10)}},
+ pigeon:function(){var s=[],t=0,pat=[[.35,.55],[.6,.62],[.3,.55],[.4,.56],[.25,.5]];for(var i=0;i<pat.length;i++){var f=pat[i][1];s.push(note(t,pat[i][0],f-.04,f-.08,5.5,.9,.05));t+=pat[i][0]+(i==1?.32:.16)}return {s:s,len:t,gap:rr(9,16)}},
+ finch:function(){var s=[],t=0,f=rr(6.2,6.8),d=.11;for(var i=0;i<ri(9,13);i++){s.push(note(t,.05,f,f-1.2,1.6,.5));t+=d;d*=.9;f-=rr(.12,.25)}
+   s.push(note(t,.2,f+.8,f+2.6,1.8,.55,.6));t+=.22;s.push(note(t,.12,f+2.6,f+.4,1.8,.5));t+=.12;return {s:s,len:t,gap:rr(6,10)}},
+ chiff:function(){var s=[],t=0,n=ri(7,11),A=rr(4.9,5.4),B=A-rr(.5,.9);for(var i=0;i<n;i++){var f=R()<.5?A:B;s.push(note(t,.1,f+.6,f-.6,2,.5));t+=rr(.3,.4)}return {s:s,len:t,gap:rr(4,8)}}
+};
+
+var sky=document.getElementById('sky'),ctx=sky.getContext('2d'),gauge=document.getElementById('gauge'),legend=document.getElementById('legend'),snd=document.getElementById('snd');
+var W=0,H=0,DPR=1,WIN=10;
+function size(){DPR=Math.min(2,window.devicePixelRatio||1);var r=sky.getBoundingClientRect();W=r.width;H=r.height;sky.width=Math.round(W*DPR);sky.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0)}
+var solo=null,btns={};
+BIRDS.forEach(function(b){var e=document.createElement('button');e.innerHTML='<i style="background:'+b.col+'"></i>'+b.name;e.title='Tap to hear the '+b.name+' alone; tap again for all';
+  e.addEventListener('click',function(){solo=(solo===b.id)?null:b.id;for(var k in btns)btns[k].classList.toggle('solo',k===solo);if(reduced)rebuild()});btns[b.id]=e;legend.appendChild(e)});
+
+/* sky colours by minutes from sunrise: [t, top, horizon] */
+var STOPS=[[-100,'#03050b','#060912'],[-75,'#070c19','#10162a'],[-55,'#0f1a31','#232a42'],[-40,'#1b2b4c','#41435a'],[-28,'#2d4670','#7b6670'],[-15,'#4f6f9e','#c58f78'],[-5,'#7598c7','#eaad80'],[5,'#93b6dc','#f6c991'],[30,'#a7c6e6','#efdcc2']];
+function hex(h){return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}
+function mix(a,b,u){a=hex(a);b=hex(b);return [0,1,2].map(function(i){return Math.round(a[i]+(b[i]-a[i])*u)})}
+function skyAt(t){var i=0;while(i<STOPS.length-2&&t>STOPS[i+1][0])i++;var A=STOPS[i],B=STOPS[i+1];var u=Math.max(0,Math.min(1,(t-A[0])/(B[0]-A[0])));return [mix(A[1],B[1],u),mix(A[2],B[2],u)]}
+function rgb(c,a){return 'rgba('+c[0]+','+c[1]+','+c[2]+','+(a==null?1:a)+')'}
+
+/* scroll → minutes */
+var secs=[].slice.call(document.querySelectorAll('.sec'));
+function tNow(){var line=window.innerHeight*0.45,prev=null;
+  for(var i=0;i<secs.length;i++){var r=secs[i].getBoundingClientRect();var t=+secs[i].dataset.t;
+    if(r.top>line){ if(!prev)return t; var pr=prev.r; var u=(line-pr.top)/Math.max(1,(r.top-pr.top)); return prev.t+(t-prev.t)*Math.max(0,Math.min(1,u)); }
+    prev={r:r,t:t}}
+  return prev.t}
+
+/* events: {bird, at (clock s), s:[strokes]} */
+var ev=[],next={},clock=0,T=-95;
+BIRDS.forEach(function(b){next[b.id]=null});
+function active(b){return T>=b.t && !(T>12 && b.id==='blackbird') && !(T>20 && (b.id==='wren'||b.id==='pigeon'))}
+function spawn(b,at){var p=SONG[b.id]();ev.push({b:b,at:at,s:p.s,len:p.len});if(sound&&(!solo||solo===b.id))play(p.s,at-clock);
+  /* density thins a little at the edges of the chorus */
+  var g=p.gap*(T>8?1.8:1);next[b.id]=at+p.len+g}
+function step(now){
+  BIRDS.forEach(function(b){
+    if(!active(b)){next[b.id]=null;return}
+    if(next[b.id]==null)next[b.id]=now+rr(0,2.5);
+    while(next[b.id]<=now)spawn(b,next[b.id]);
+  });
+  ev=ev.filter(function(e){return e.at+e.len>now-WIN});
+}
+function draw(now){
+  var c=skyAt(T),g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,rgb(c[0]));g.addColorStop(1,rgb(c[1]));ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  var lum=(c[0][0]*.3+c[0][1]*.59+c[0][2]*.11)/255;
+  /* faint kHz rules */
+  ctx.strokeStyle=lum>.55?'rgba(20,24,40,.12)':'rgba(242,234,219,.08)';ctx.lineWidth=1;
+  for(var k=1;k<8;k++){var y=H-(k/8)*(H-8)-4;ctx.beginPath();ctx.moveTo(0,y+.5);ctx.lineTo(W,y+.5);ctx.stroke()}
+  var pps=W/WIN;ctx.lineCap='round';
+  ev.forEach(function(e){
+    var dim=solo&&solo!==e.b.id;
+    var col=hex(e.b.col);if(lum>.55)col=col.map(function(v){return Math.round(v*.55)});
+    e.s.forEach(function(s){
+      var st=e.at+s.t0;if(st>now)return;
+      ctx.strokeStyle=rgb(col,dim?.12:.25+.7*s.a);ctx.lineWidth=s.w;ctx.beginPath();
+      for(var i=0;i<s.pts.length;i++){var tt=st+s.pts[i][0];if(tt>now)break;var x=W-(now-tt)*pps,y=H-4-(s.pts[i][1]/8)*(H-8);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)}
+      ctx.stroke();
+    });
+  });
+  var mins=Math.round(T),clockMin=SUNRISE+mins,hh=Math.floor(clockMin/60),mm=clockMin%60;
+  gauge.innerHTML='<b>'+(mins===0?'sunrise':(mins<0?'−'+(-mins)+' min':'+'+mins+' min'))+'</b><br>'+hh+'.'+(mm<10?'0':'')+mm+' am';
+  BIRDS.forEach(function(b){btns[b.id].classList.toggle('on',active(b))});
+}
+
+/* sound: plain sine whistles following each stroke */
+var ac=null,sound=false,master=null;
+function play(strokes,delay){
+  if(!ac)return;var base=ac.currentTime+Math.max(0,delay)+.03,live=0;
+  strokes.forEach(function(s){
+    var o=ac.createOscillator(),g=ac.createGain(),t0=base+s.t0,d=s.pts[s.pts.length-1][0];
+    o.type='sine';o.frequency.setValueAtTime(s.pts[0][1]*1000,t0);
+    for(var i=1;i<s.pts.length;i++)o.frequency.linearRampToValueAtTime(s.pts[i][1]*1000,t0+s.pts[i][0]);
+    var a=.18*s.a;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(a,t0+Math.min(.012,d/3));g.gain.setValueAtTime(a,t0+d*.7);g.gain.linearRampToValueAtTime(0,t0+d+.01);
+    o.connect(g);g.connect(master);o.start(t0);o.stop(t0+d+.03);
+  });
+}
+snd.addEventListener('click',function(){
+  if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.5;
+    var lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=7000;master.connect(lp);lp.connect(ac.destination)}catch(e){snd.textContent='no sound';return}}
+  if(ac.state==='suspended')ac.resume();
+  sound=!sound;snd.setAttribute('aria-pressed',sound);snd.textContent=sound?'♪ listening':'♪ listen';
+});
+
+var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rebuild(){ /* a still picture of the last few seconds at this minute */
+  ev=[];BIRDS.forEach(function(b){next[b.id]=null});var s0=clock-WIN;
+  BIRDS.forEach(function(b){if(active(b)){next[b.id]=s0+rr(-3,1)}});
+  var keep=sound;sound=false;step(clock);sound=keep;draw(clock)}
+var last=null;
+function frame(ts){
+  if(last==null)last=ts;var dt=Math.min(.1,(ts-last)/1000);last=ts;clock+=dt;
+  T=tNow();step(clock);draw(clock);requestAnimationFrame(frame)}
+size();
+window.addEventListener('resize',function(){size();if(reduced)draw(clock)});
+if(reduced){var lastT=null;var upd=function(){T=tNow();var r=Math.round(T);if(r!==lastT){lastT=r;rebuild()}};
+  window.addEventListener('scroll',upd,{passive:true});upd();}
+else requestAnimationFrame(frame);
+window.__song={BIRDS:BIRDS,SONG:SONG,ev:function(){return ev},tNow:tNow,draw:draw,step:step,setT:function(t){T=t}};
+})();
+</script>
+</body>
+</html>
