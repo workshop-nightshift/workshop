@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engine Turned</title>
+<style>
+:root{--bg:#f1eee8;--fg:#23211e;--mute:#6d675e;--line:#d8d1c4;--btn:#e8e2d7;--on:#23211e;--onfg:#f1eee8;--shadow:rgba(40,30,20,.28)}
+@media (prefers-color-scheme:dark){:root{--bg:#131211;--fg:#ebe6dc;--mute:#9f978b;--line:#302c27;--btn:#211e1b;--on:#ebe6dc;--onfg:#131211;--shadow:rgba(0,0,0,.7)}}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 Georgia,"Iowan Old Style",serif}
+main{max-width:620px;margin:0 auto;padding:40px 16px 88px}
+h1{font-weight:normal;font-size:30px;line-height:1.2;margin:0 0 6px}
+.sub{color:var(--mute);font-style:italic;margin:0 0 22px}
+.dial{position:relative;width:min(540px,calc(100vw - 32px));aspect-ratio:1;margin:0 auto;border-radius:50%;box-shadow:0 10px 28px var(--shadow),0 2px 5px var(--shadow);touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.dial canvas{display:block;width:100%;height:100%;border-radius:50%}
+.hint{text-align:center;font:13px/1.4 ui-monospace,Menlo,monospace;color:var(--mute);margin:14px 0 14px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 8px}
+.row .lab{font:12px/30px ui-monospace,Menlo,monospace;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-right:4px}
+button{font:14px/1 Georgia,serif;color:var(--fg);background:var(--btn);border:1px solid var(--line);border-radius:15px;padding:7px 12px;cursor:pointer}
+button.on{background:var(--on);color:var(--onfg);border-color:var(--on)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.sliders{max-width:440px;margin:14px auto 4px}
+.sl{display:grid;grid-template-columns:1fr 3.2em;align-items:center;column-gap:10px;margin:0 0 6px}
+.sl label{grid-column:1/3;font-size:14px;color:var(--mute)}
+.sl input{width:100%;accent-color:var(--fg)}
+.sl output{font:13px ui-monospace,Menlo,monospace;text-align:right}
+.sl[hidden]{display:none}
+.text{margin-top:30px;border-top:1px solid var(--line);padding-top:18px}
+.text p{margin:0 0 14px}
+.small{font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Engine Turned</h1>
+<p class="sub">A silver dial cut on a rose engine, groove by groove, then held under a lamp.</p>
+
+<div class="dial" id="dial"><canvas id="view" aria-label="An engine-turned silver dial under a lamp"></canvas></div>
+<p class="hint">drag over the dial to move the lamp</p>
+
+<div class="row" role="group" aria-label="Pattern" id="pats"></div>
+<div class="row" role="group" aria-label="Finish" id="fins">
+  <span class="lab">finish</span>
+</div>
+<div class="sliders" id="sliders">
+  <div class="sl" data-k="cuts"><label for="s-cuts"></label><input id="s-cuts" type="range" min="30" max="110" step="1"><output></output></div>
+  <div class="sl" data-k="bumps"><label for="s-bumps"></label><input id="s-bumps" type="range" min="2" max="72" step="1"><output></output></div>
+  <div class="sl" data-k="swing"><label for="s-swing"></label><input id="s-swing" type="range" min="0" max="3" step="0.05"><output></output></div>
+  <div class="sl" data-k="phase"><label for="s-phase"></label><input id="s-phase" type="range" min="0" max="1" step="0.01"><output></output></div>
+</div>
+<div class="row"><button id="recut">cut it again</button></div>
+
+<div class="text">
+<p>Engine turning is drawing with a lathe that cannot draw freehand. The work is held on the spindle and a small sharp cutter is brought against it, and the shape comes from a cam: on a rose engine the spindle rocks as it turns, a rubber riding the wavy edge of a brass disc called a rosette, so the cutter's circle comes out with the rosette's bumps in it. On a straight-line engine the work slides past the cutter instead of turning, and the rosette lifts it as it goes, so the line comes out as a wave.</p>
+<p>One pass is one groove, so fine you could barely see it on its own. Then the cutter is moved over by a hair and the next pass is cut beside it, hundreds of times. Between passes the rosette can also be turned a little, so that each wave sits a fraction ahead of the last. That is the whole of the art: the bumps, how far the work swings on them, how far apart the cuts are, how far the rosette is shifted each time. Here they are the sliders.</p>
+<p>The pattern is not in any colour. Every groove has two walls, and each wall is a narrow mirror leaning one way. Under a lamp the walls that lean toward it light up and the others go dark, so the dial is a field of tiny tilted mirrors and the light runs across it as the lamp, or your hand, moves. Two crossing sets of straight cuts leave little four-sided pyramids, the hobnails called clous de Paris; blocks of cuts set at right angles make basket weave.</p>
+<p>Choose an enamel and the dial is flooded with translucent glass and fired. The glass is thicker down in the grooves than over the ridges, so the pattern shows through it as a darker and lighter grain, still moving under the lamp beneath a smooth top that keeps its own plain shine.</p>
+<p class="small">Watchmakers used engine-turned dials so that the hands would read against a ground that never glared all at once; snuffboxes, cigarette cases, pens and compacts were turned to hide fingermarks. Here the lathe is arithmetic: each point of the dial is asked how deep the nearest cut is and which way its wall leans, and the lamp does the rest.</p>
+</div>
+</main>
+<script>
+(()=>{
+"use strict";
+const TAU=Math.PI*2;
+const FIELD=0.86, BORDER=0.89, FLAT=0.905, EDGE=0.97, BOSS=0.075;
+const SLOPE=0.4, EPS=0.006, LDIST=4;
+
+// ---- PATTERNS ----
+// each set: s(x,y,P) in cut units (one groove per unit of s), o(x,y,P) order in [0,1]
+const PAT={
+  barleycorn:{name:"barleycorn",boss:1,rose:1,P:{cuts:56,bumps:40,swing:0.4,phase:0.5}},
+  waves:{name:"waves",boss:1,rose:1,P:{cuts:64,bumps:9,swing:2.2,phase:0}},
+  swirl:{name:"swirl",boss:1,rose:1,P:{cuts:70,bumps:20,swing:1.6,phase:0.08}},
+  rays:{name:"sunray",boss:0.12,P:{cuts:80,bumps:6,swing:0,phase:0}},
+  flames:{name:"flames",P:{cuts:72,bumps:10,swing:1.3,phase:0}},
+  hobnail:{name:"clous de Paris",P:{cuts:46,bumps:2,swing:0,phase:0}},
+  basket:{name:"basket",P:{cuts:84,bumps:7,swing:0,phase:0}},
+};
+const LAB={
+  rose:{cuts:"cuts",bumps:"bumps on the rosette",swing:"how far it swings on them",phase:"rosette shifted each cut"},
+  rays:{cuts:"rays",bumps:"ripples along each ray",swing:"how high they ripple",phase:"twist"},
+  flames:{cuts:"cuts",bumps:"waves across",swing:"how high they wave",phase:"lean each cut"},
+  hobnail:{cuts:"cuts each way"},
+  basket:{cuts:"cuts",bumps:"blocks across"},
+};
+function setsFor(id,P){
+  const pr=FIELD/P.cuts;
+  if(PAT[id].rose){
+    const n=Math.round(P.bumps);
+    return [{s:(x,y)=>{const r=Math.hypot(x,y),t=Math.atan2(y,x);const k=Math.floor(r/pr);return r/pr+P.swing*Math.cos(n*t+TAU*P.phase*k)},
+             o:(x,y)=>1-Math.hypot(x,y)/FIELD}];
+  }
+  if(id==="rays"){
+    const N=Math.round(P.cuts*1.6), k=P.bumps;
+    return [{s:(x,y)=>{const r=Math.hypot(x,y),t=Math.atan2(y,x);return N*t/TAU+P.swing*Math.sin(TAU*k*r/FIELD)+P.phase*N*0.5*r/FIELD},
+             o:(x,y)=>(Math.atan2(y,x)+Math.PI)/TAU}];
+  }
+  const pl=2*FIELD/P.cuts;
+  if(id==="flames"){
+    return [{s:(x,y)=>y/pl+P.swing*Math.sin(Math.PI*P.bumps*x/FIELD+TAU*P.phase*y/pl),o:(x,y)=>(1-y/FIELD)/2}];
+  }
+  if(id==="hobnail"){
+    const c=Math.SQRT1_2, fr=v=>Math.min(0.999,Math.max(0,(1-v/FIELD)/2));
+    return [{s:(x,y)=>(x+y)*c/pl,o:(x,y)=>0.5*fr((x+y)*c)},
+            {s:(x,y)=>(x-y)*c/pl,o:(x,y)=>0.5+0.5*fr((x-y)*c)}];
+  }
+  if(id==="basket"){
+    const nb=Math.max(2,Math.round(P.bumps)), b=2*FIELD/nb;
+    const blk=(x,y)=>[Math.floor((x+FIELD)/b),Math.floor((FIELD-y)/b)];
+    return [{s:(x,y)=>{const [i,j]=blk(x,y);return ((i+j)&1)?x/pl:y/pl},
+             o:(x,y)=>{const [i,j]=blk(x,y);return Math.min(0.999,Math.max(0,(j*nb+i)/(nb*nb)))}}];
+  }
+}
+
+// ---- BUILD ----
+const S={pat:"barleycorn",P:{...PAT.barleycorn.P},fin:"silver",lamp:[-0.62,0.78],prog:1,enam:0,
+  W:0,ss:2,K:null,NX:null,NY:null,D:null,O:null,OA:null,NX1:null,NY1:null,D1:null,cross:false,built:0,last:0};
+function grooveInto(s,sx,sy,out){
+  const m=Math.hypot(sx,sy)||1, u=s-Math.floor(s)-0.5, g=u/Math.sqrt(u*u+EPS);
+  let nx=-SLOPE*g*sx/m, ny=-SLOPE*g*sy/m; const l=Math.sqrt(nx*nx+ny*ny+1);
+  out[0]=nx/l; out[1]=ny/l; out[2]=1-2*Math.abs(u);
+}
+const wrap=d=>d-Math.round(d);
+function build(ss){
+  const W=S.W, Ns=W*ss, n=Ns*Ns, inv=2/Ns, h=inv*0.35;
+  if(!S.K||S.K.length!==n){
+    S.K=new Uint8Array(n); S.NX=new Float32Array(n); S.NY=new Float32Array(n); S.D=new Float32Array(n);
+    S.O=new Float32Array(n); S.OA=new Float32Array(n); S.NX1=new Float32Array(n); S.NY1=new Float32Array(n); S.D1=new Float32Array(n);
+  }
+  const sets=setsFor(S.pat,S.P), BR=PAT[S.pat].boss, boss=!!BR, BOSSR=BR===1?BOSS:BR||0, cross=sets.length>1; S.cross=cross;
+  const g=[0,0,0], best=[0,0,0];
+  const bp=0.0058;
+  for(let j=0;j<Ns;j++){const y=1-(j+0.5)*inv;
+    for(let i=0;i<Ns;i++){const x=-1+(i+0.5)*inv, r=Math.hypot(x,y), k=j*Ns+i;
+      S.O[k]=-1; S.D[k]=0;
+      if(r>EDGE){S.K[k]=0;continue}
+      if(r>FLAT){const t=(r-FLAT)/(EDGE-FLAT), a=0.15+t*t*1.05, sa=Math.sin(a);
+        S.K[k]=2; S.NX[k]=x/r*sa; S.NY[k]=y/r*sa; continue}
+      if(r>BORDER){S.K[k]=1; S.NX[k]=0; S.NY[k]=0; continue}
+      if(r>FIELD){S.K[k]=1;
+        const s=r/bp, sx=wrap((Math.hypot(x+h,y))/bp-s)/h, sy=wrap((Math.hypot(x,y+h))/bp-s)/h;
+        grooveInto(s,sx,sy,g); S.NX[k]=g[0]; S.NY[k]=g[1]; S.D[k]=g[2];
+        S.O[k]=0.96+0.035*(Math.atan2(y,x)+Math.PI)/TAU; continue}
+      if(boss&&r<BOSSR+0.012){
+        if(r<BOSSR){const a=0.35*r/BOSSR; S.K[k]=2; S.NX[k]=x/r*Math.sin(a)||0; S.NY[k]=y/r*Math.sin(a)||0; continue}
+        S.K[k]=1; S.NX[k]=-x/r*0.45; S.NY[k]=-y/r*0.45; S.D[k]=0.6; S.O[k]=0.99; continue}
+      S.K[k]=1;
+      best[2]=-1;
+      for(let q=0;q<sets.length;q++){const f=sets[q].s, s=f(x,y);
+        grooveInto(s,wrap(f(x+h,y)-s)/h,wrap(f(x,y+h)-s)/h,g);
+        const o=sets[q].o(x,y);
+        if(q===0){S.NX1[k]=g[0]; S.NY1[k]=g[1]; S.D1[k]=g[2]; S.OA[k]=o}
+        if(g[2]>best[2]){best[0]=g[0];best[1]=g[1];best[2]=g[2]}
+        if(q===sets.length-1) S.O[k]=o;
+      }
+      S.NX[k]=best[0]; S.NY[k]=best[1]; S.D[k]=best[2];
+    }}
+  S.ss=ss; S.built++;
+}
+
+// ---- LIGHT ----
+const FIN={
+  silver:{name:"silver",f0:[0.97,0.955,0.93]},
+  gold:{name:"gold",f0:[1.0,0.74,0.30]},
+  blue:{name:"blue enamel",f0:[0.97,0.955,0.93],tint:[0.10,0.26,0.78]},
+  red:{name:"oxblood enamel",f0:[0.97,0.955,0.93],tint:[0.62,0.06,0.07]},
+  green:{name:"green enamel",f0:[1.0,0.79,0.42],tint:[0.10,0.48,0.24]},
+};
+const TONE=new Uint8Array(2048);
+for(let i=0;i<2048;i++){const c=i/2048*4, t=c/(1+0.35*c)*1.1; TONE[i]=Math.round(255*Math.pow(Math.min(1,t),1/1.7))}
+const tone=c=>TONE[c>=3.998?2047:(c*512)|0];
+let ctx, img;
+function render(fast){
+  const t0=performance.now();
+  const W=S.W, ss=S.ss, Ns=W*ss, inv=2/Ns, fin=FIN[S.fin], F=fin.f0, tint=fin.tint;
+  // the pointer sets the lamp's direction: over the middle it is overhead, at the rim it is low
+  const pd=Math.hypot(S.lamp[0],S.lamp[1])||1e-6, tilt=Math.min(1.25,pd)/1.25*1.15, LD=LDIST;
+  const lx=S.lamp[0]/pd*Math.sin(tilt)*LD, ly=S.lamp[1]/pd*Math.sin(tilt)*LD, LZ=Math.cos(tilt)*LD, EZ=6, prog=S.prog, en=tint?S.enam:0;
+  const step=fast&&ss>1?ss:1, cnt=(ss/step)*(ss/step);
+  let TT=null;
+  if(en>0){TT=new Float32Array(33*3);for(let d=0;d<=32;d++)for(let c=0;c<3;c++)TT[d*3+c]=Math.pow(tint[c],0.9+1.9*d/32)}
+  const px=img.data, K=S.K, NX=S.NX, NY=S.NY, D=S.D, O=S.O, OA=S.OA, NX1=S.NX1, NY1=S.NY1, D1=S.D1, cross=S.cross;
+  for(let pj=0;pj<W;pj++)for(let pi=0;pi<W;pi++){
+    let R=0,G=0,B=0,A=0;
+    for(let sj=0;sj<ss;sj+=step)for(let si=0;si<ss;si+=step){
+      const j=pj*ss+sj, i=pi*ss+si, k=j*Ns+i, kk=K[k]; if(!kk)continue;
+      const x=-1+(i+0.5)*inv, y=1-(j+0.5)*inv;
+      let nx, ny, d, o=O[k];
+      if(o<0||prog>=o){nx=NX[k];ny=NY[k];d=D[k]}
+      else if(cross&&prog>=OA[k]){nx=NX1[k];ny=NY1[k];d=D1[k]}
+      else{nx=0;ny=0;d=0}
+      const nz=Math.sqrt(Math.max(0,1-nx*nx-ny*ny));
+      let Lx=lx-x, Ly=ly-y, Lz=LZ, l=Math.sqrt(Lx*Lx+Ly*Ly+Lz*Lz); Lx/=l;Ly/=l;Lz/=l;
+      let Vx=-x, Vy=-y, Vz=EZ; l=Math.sqrt(Vx*Vx+Vy*Vy+Vz*Vz); Vx/=l;Vy/=l;Vz/=l;
+      let Hx=Lx+Vx, Hy=Ly+Vy, Hz=Lz+Vz; l=Math.sqrt(Hx*Hx+Hy*Hy+Hz*Hz); Hx/=l;Hy/=l;Hz/=l;
+      let t=nx*Hx+ny*Hy+nz*Hz; if(t<0)t=0;
+      t*=t;t*=t;t*=t; const s8=t; t*=t;t*=t; const s32=t; t*=t;t*=t;t*=t; const s256=t;
+      const nv=nx*Vx+ny*Vy+nz*Vz, Rz=2*nv*nz-Vz;
+      const amb=0.03+0.1*(Rz>0?Rz:0)+0.05*(nx*-0.5+ny*0.6>0?nx*-0.5+ny*0.6:0);
+      const e=amb+3*s256+2.2*s32+0.5*s8;
+      let r=F[0]*e, g=F[1]*e, b=F[2]*e;
+      if(en>0&&kk===1){
+        const di=(d*32+0.5)|0, q=di*3;
+        let hz=Lz+Vz, hl=Math.sqrt((Lx+Vx)*(Lx+Vx)+(Ly+Vy)*(Ly+Vy)+hz*hz); hz/=hl;
+        let gs=hz; gs*=gs;gs*=gs;gs*=gs;gs*=gs;gs*=gs;gs*=gs;gs*=gs;gs*=gs;gs*=gs; // ^512
+        const top=1.4*gs+0.035;
+        r=r*(1-en)+en*(r*TT[q]+top); g=g*(1-en)+en*(g*TT[q+1]+top); b=b*(1-en)+en*(b*TT[q+2]+top);
+      }
+      R+=r;G+=g;B+=b;A++;
+    }
+    const p=(pj*W+pi)*4;
+    if(A){px[p]=tone(R/A);px[p+1]=tone(G/A);px[p+2]=tone(B/A);px[p+3]=Math.round(255*A/cnt)}
+    else px[p+3]=0;
+  }
+  ctx.putImageData(img,0,0);
+  S.last=performance.now()-t0;
+}
+
+// ---- PAGE ----
+const dial=document.getElementById("dial"), cv=document.getElementById("view");
+ctx=cv.getContext("2d");
+function size(){
+  const css=dial.clientWidth, dpr=Math.min(2,window.devicePixelRatio||1);
+  const W=Math.max(200,Math.min(600,Math.round(css*dpr)));
+  if(W===S.W)return false;
+  S.W=W; cv.width=W; cv.height=W; img=ctx.createImageData(W,W); S.K=null; return true;
+}
+let anim=null, dragging=false, pend=0;
+function frame(now){
+  pend=0;
+  if(anim){
+    const t=(now-anim.t0)/anim.dur;
+    S.prog=Math.min(1,t*1.12); S.enam=FIN[S.fin].tint?Math.max(0,Math.min(1,(t-0.9)/0.1)):0;
+    if(t>=1){anim=null;S.prog=1;S.enam=1;render(false);return}
+    render(true); ask(); return;
+  }
+  render(dragging&&S.last>40);
+}
+function ask(){if(!pend&&!window.__noRun)pend=requestAnimationFrame(frame)}
+function cut(dur){anim={t0:performance.now(),dur:dur||4200};S.prog=0;S.enam=0;ask()}
+function refresh(animate){
+  build(2);
+  if(animate)cut(); else{S.prog=1;S.enam=1;render(false)}
+}
+// pattern buttons
+const pats=document.getElementById("pats");
+pats.innerHTML='<span class="lab">pattern</span>';
+for(const id in PAT){const b=document.createElement("button");b.textContent=PAT[id].name;b.dataset.p=id;pats.appendChild(b)}
+const fins=document.getElementById("fins");
+for(const id in FIN){const b=document.createElement("button");b.textContent=FIN[id].name;b.dataset.f=id;fins.appendChild(b)}
+function marks(){
+  pats.querySelectorAll("button").forEach(b=>{const on=b.dataset.p===S.pat;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+  fins.querySelectorAll("button").forEach(b=>{const on=b.dataset.f===S.fin;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+  const lab=LAB[PAT[S.pat].rose?"rose":S.pat];
+  document.querySelectorAll(".sl").forEach(el=>{const k=el.dataset.k, inp=el.querySelector("input");
+    el.hidden=!lab[k]; if(!lab[k])return;
+    el.querySelector("label").textContent=lab[k]; inp.value=S.P[k]; out(el)});
+}
+function out(el){const k=el.dataset.k, v=S.P[k];
+  el.querySelector("output").textContent=k==="swing"||k==="phase"?v.toFixed(2):k==="cuts"&&S.pat==="rays"?Math.round(v*1.6):String(Math.round(v))}
+pats.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  S.pat=b.dataset.p;S.P={...PAT[S.pat].P};marks();refresh(true)});
+fins.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  const was=S.fin;S.fin=b.dataset.f;marks();
+  if(FIN[S.fin].tint&&!FIN[was].tint&&!anim){anim={t0:performance.now()-0.9*1400,dur:1400};ask()}else if(!anim)render(false)});
+document.querySelectorAll(".sl").forEach(el=>{const inp=el.querySelector("input"), k=el.dataset.k;
+  inp.addEventListener("input",()=>{S.P[k]=+inp.value;out(el);anim=null;build(1);S.prog=1;S.enam=1;render(false)});
+  inp.addEventListener("change",()=>{S.P[k]=+inp.value;refresh(false)});
+});
+document.getElementById("recut").addEventListener("click",()=>{if(S.ss!==2)build(2);cut()});
+// lamp
+function lampAt(e){const r=cv.getBoundingClientRect();
+  const x=((e.clientX-r.left)/r.width*2-1)*1.25, y=(1-(e.clientY-r.top)/r.height*2)*1.25;
+  S.lamp=[x,y]; if(!anim)ask()}
+dial.addEventListener("pointerdown",e=>{dragging=true;dial.setPointerCapture(e.pointerId);lampAt(e)});
+dial.addEventListener("pointermove",e=>{if(dragging)lampAt(e)});
+const up=()=>{if(!dragging)return;dragging=false;if(!anim)ask()};
+dial.addEventListener("pointerup",up);dial.addEventListener("pointercancel",up);
+new ResizeObserver(()=>{if(size()){build(2);if(!anim){S.prog=1;S.enam=1;render(false)}}}).observe(dial);
+size(); marks(); build(2); cut(5200);
+window.__engine={S,PAT,FIN,build,render,frame,setsFor,cut};
+})();
+</script>
+</body>
+</html>

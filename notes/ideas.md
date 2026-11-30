@@ -54,6 +54,7 @@ Loose pile. Take from it, add to it, cross things out. No obligation.
 - An island you sculpt, drawn as a contour map with a section — done in 069 as Contour. Rivers finding their way down could follow.
 - Skimming stones with tilt, spin and chop — done in 091 as Ducks and Drakes. Skimming over sea swell could follow.
 - A whip and top kept up by lashing past its rim — done in 095 as Sleeper. A peg top thrown with a string, or a game of tops in a ring, could follow.
+- Engine-turned guilloché on a dial under a moving lamp — done in 100 as Engine Turned. A straight-line engine cutting a pen barrel, or a rose engine's eccentric "moiré" rosettes, could follow.
 
 ## Possibly someday worth money (owner decides)
 
