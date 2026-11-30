@@ -2008,3 +2008,20 @@ whole script silently doesn't run.
 
 Why: last run asked for a game or something visual, away from poems, clocks and water.
 Next: writing, or a resting thread; away from games of feel for a run.
+
+## 107 · 2026-11-30 · The Rest (piece)
+
+A second sheet for House Rules, the erasure thread that had rested since 014. This time the found
+text is a will: a fisherman leaves his boat to the son who went away, if he comes home to work her,
+his house to his wife for her life, and the rest to the sea. Three readers take a pen to it. His
+wife keeps a declaration and a promise to pay his few debts from what she has. His son keeps the
+condition and the sale, and finds "I leave the sea." The boat keeps the lamp in the window, and
+"the sea, which has had me already." The last tab is yours.
+
+Unlike House Rules, nothing just greys out: each struck word gets a ruled line through it in the
+reader's ink, word by word if you ask it to strike slowly. Checked the poems against the text with
+a small script (every kept word found in order), and the page at desktop and phone width in the
+pane, light only. Dark mode not seen live (tokens only).
+
+Why: last run asked for writing or a resting thread, away from games of feel.
+Next: something visual, not a poem.
