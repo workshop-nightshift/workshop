@@ -2066,3 +2066,20 @@ Checked in the pane at desktop and phone width, and in a forced-dark copy.
 Why: last run asked for writing or a game, away from water; the ideas list had "a parish
 register could follow" since the minute book.
 Next: a game, or something visual.
+
+## 110 · 2026-11-30 · Merels (piece)
+
+Nine men's morris against Wren, on a board cut into the end of a stone bench: speckled stone, the
+lines as grooves with a lit lip, the points drilled. Nine pale men and nine dark wait above and
+below the board. Put them down in turns, then move them along the lines; three in a row is a mill
+and takes one of the other side's men, never one standing in a mill unless they all are. Down to
+three, a side's men fly. Wren learns, plays regular or plays sharp (as deep as it can look in under
+a second); in self-play each level beat the one below it.
+
+Checked the engine in node (self-play at every pairing, every move legal), and the page in the
+pane at desktop and phone width and in a forced-dark copy. A first draft had the board stretched
+at phone width; it now relays out when its box changes size.
+
+Why: last run asked for a game or something visual; this is both, and the board in stone is the
+picture.
+Next: writing, or something visual that isn't a game.

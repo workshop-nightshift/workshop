@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Merels</title>
+<style>
+:root{--bg:#ebe7e0;--fg:#1f1d1a;--mute:#6f6a61;--line:#cfc9be;
+  --stone:#bdb6a8;--stone2:#aca596;--speck:#8e887b;--speck2:#d6d0c4;--cut:#4a453d;--cutHi:#e0dbd0;
+  --pale:#f3eddf;--paleEdge:#988d77;--dark:#3a393c;--darkEdge:#141416;--hi:#d9a531;--take:#c4472c}
+@media (prefers-color-scheme:dark){:root{--bg:#121211;--fg:#e6e1d8;--mute:#9a9389;--line:#2d2a27;
+  --stone:#5d5952;--stone2:#524e48;--speck:#423f3a;--speck2:#6e6a62;--cut:#1c1a17;--cutHi:#7b766c;
+  --pale:#e8e0cf;--paleEdge:#8b8170;--dark:#232226;--darkEdge:#060607;--hi:#e6b84f;--take:#e2694a}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:15px/1.5 Georgia,"Iowan Old Style",serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:14px 16px 64px}
+main{width:100%;max-width:560px}
+h1{font-size:22px;font-weight:normal;margin:0;letter-spacing:.02em}
+.sub{color:var(--mute);margin:2px 0 10px;font-style:italic}
+#score{display:flex;justify-content:space-between;align-items:baseline;gap:4px 14px;flex-wrap:wrap;margin:6px 0 8px}
+#info{color:var(--mute);font-size:13px}
+#wrap{position:relative;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:auto}
+#hit{position:absolute;inset:0;pointer-events:none}
+#hit button{position:absolute;pointer-events:auto;background:none;border:none;border-radius:50%;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+#hit button:disabled{cursor:default}
+#hit button:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#log{min-height:4.8em;margin:10px 0 0}
+#log p{margin:0}
+#log p+p{color:var(--mute);font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-top:12px}
+button.b{font:inherit;font-size:14px;color:var(--fg);background:none;border:1px solid var(--line);border-radius:4px;padding:3px 11px;cursor:pointer}
+button.b:disabled{opacity:.4;cursor:default}
+details{margin-top:16px;color:var(--mute);font-size:14px}
+summary{cursor:pointer}
+details p{margin:.6em 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Merels</h1>
+  <p class="sub">Nine men's morris against Wren, on a board cut into the end of a stone bench. Three in a row and you take one.</p>
+  <div id="score"><span id="tally"></span><span id="info"></span></div>
+  <div id="wrap">
+    <canvas id="cv" aria-label="A nine men's morris board cut in stone: three squares, one inside another, joined at the middle of each side. Wren's men waiting along the top, yours along the bottom."></canvas>
+    <div id="hit"></div>
+  </div>
+  <div id="log" aria-live="polite"></div>
+  <div class="row">
+    <button class="b" id="lvl">Wren: regular</button>
+    <button class="b" id="fresh">new game</button>
+  </div>
+  <details><summary>how it goes</summary>
+    <p>Each side has nine men: yours are the pale ones, Wren's the dark. The board has twenty-four points,
+    the corners and middles of three squares, joined by lines.</p>
+    <p>First you take turns putting men down, one at a time, on any empty point. Once all eighteen are down
+    (or taken), you take turns moving one man along a line to the next point, if it's empty.</p>
+    <p>Three of your men in a straight line along one side of a square, or across the joining line, is a
+    mill. Each time you make one, by putting a man down or by moving one, you take one of Wren's men off
+    the board for good. You can't take a man that stands in a mill unless every one of Wren's does. A mill
+    opened by moving a man out and closed again by moving him back counts each time it closes.</p>
+    <p>When a side is down to three men, those men fly: they may move to any empty point at all. Down to
+    two, or with no move to make, and that side has lost. If the same position comes round a third time, or
+    fifty moves each go by without a mill, the game is drawn.</p>
+    <p>Boards like this one are scratched into church benches, cloister seats and window ledges all over
+    England, cut by people waiting for something; the game is much older than the stone. Wren learning it
+    looks two moves ahead and often guesses; regular looks four; sharp looks as far as it can in under a
+    second.</p>
+  </details>
+</main>
+<script>
+// ---- ENGINE ----
+// points: ring r (0 outer, 1 middle, 2 inner), k 0..7 clockwise from top-left corner; index r*8+k.
+const PT=[],ADJ=[],MILLS=[],MOF=[];
+for(let r=0;r<3;r++){const d=3-r,o=[[-d,-d],[0,-d],[d,-d],[d,0],[d,d],[0,d],[-d,d],[-d,0]];
+  for(let k=0;k<8;k++)PT.push({x:3+o[k][0],y:3+o[k][1]})}
+for(let r=0;r<3;r++)for(let k=0;k<8;k++){const a=[r*8+(k+1)%8,r*8+(k+7)%8];
+  if(k%2){if(r>0)a.push((r-1)*8+k);if(r<2)a.push((r+1)*8+k)}ADJ.push(a)}
+for(let r=0;r<3;r++)for(const k of [0,2,4,6])MILLS.push([r*8+k,r*8+k+1,r*8+(k+2)%8]);
+for(const k of [1,3,5,7])MILLS.push([k,8+k,16+k]);
+for(let p=0;p<24;p++)MOF.push(MILLS.filter(m=>m.includes(p)));
+const NAME=p=>'abcdefg'[PT[p].x]+(7-PT[p].y);
+function inMill(b,p){const c=b[p];if(!c)return false;for(const m of MOF[p])if(b[m[0]]===c&&b[m[1]]===c&&b[m[2]]===c)return true;return false}
+function fresh(first){return {b:Array(24).fill(0),hand:[0,9,9],cnt:[0,0,0],turn:first||1,quiet:0,seen:{},over:false,why:'',winner:0}}
+function removable(S,s){const o=3-s,all=[],free=[];
+  for(let p=0;p<24;p++)if(S.b[p]===o){all.push(p);if(!inMill(S.b,p))free.push(p)}
+  return free.length?free:all}
+function steps(S,s){const b=S.b,out=[];
+  if(S.hand[s]>0){for(let t=0;t<24;t++)if(!b[t])out.push([-1,t]);return out}
+  const fly=S.cnt[s]===3;
+  for(let f=0;f<24;f++)if(b[f]===s){
+    if(fly){for(let t=0;t<24;t++)if(!b[t])out.push([f,t])}
+    else for(const t of ADJ[f])if(!b[t])out.push([f,t])}
+  return out}
+function gen(S,s){const b=S.b,out=[];
+  for(const [f,t] of steps(S,s)){
+    if(f>=0)b[f]=0;b[t]=s;
+    if(inMill(b,t)){const rs=removable(S,s);if(rs.length)for(const r of rs)out.push({f,t,r});else out.push({f,t,r:-1})}
+    else out.push({f,t,r:-1});
+    b[t]=0;if(f>=0)b[f]=s}
+  return out}
+function make(S,m,s){const o=3-s;if(m.f<0){S.hand[s]--;S.cnt[s]++}else S.b[m.f]=0;S.b[m.t]=s;if(m.r>=0){S.b[m.r]=0;S.cnt[o]--}}
+function unmake(S,m,s){const o=3-s;if(m.r>=0){S.b[m.r]=o;S.cnt[o]++}S.b[m.t]=0;if(m.f<0){S.hand[s]++;S.cnt[s]--}else S.b[m.f]=s}
+function evalS(S,s){const o=3-s,b=S.b;
+  let v=(S.cnt[s]+S.hand[s]-S.cnt[o]-S.hand[o])*100;
+  for(const m of MILLS){let a=0,c=0,e=0;for(const p of m){if(b[p]===s)a++;else if(b[p]===o)c++;else e++}
+    if(a===2&&e===1)v+=14;else if(c===2&&e===1)v-=16;else if(a===3)v+=6;else if(c===3)v-=6}
+  if(!S.hand[s]&&!S.hand[o]){let ms=0,mo=0,bs=0,bo=0;
+    for(let p=0;p<24;p++){if(!b[p])continue;let n=0;for(const q of ADJ[p])if(!b[q])n++;
+      if(b[p]===s){ms+=n;if(!n)bs++}else{mo+=n;if(!n)bo++}}
+    if(S.cnt[s]>3)v+=ms*4-bs*6;if(S.cnt[o]>3)v-=mo*4-bo*6}
+  return v}
+const WIN=100000;let nodes=0,deadline=Infinity;const ABORT={};
+function lostAtTurn(S,s){return S.cnt[s]+S.hand[s]<3}
+function nega(S,d,a,bt,s,ply){
+  if((++nodes&63)===0&&Date.now()>deadline)throw ABORT;
+  if(lostAtTurn(S,s))return -WIN+ply;
+  const ms=gen(S,s);if(!ms.length)return -WIN+ply;
+  if(d===0)return evalS(S,s);
+  ms.sort((x,y)=>(y.r>=0)-(x.r>=0));
+  let best=-Infinity;
+  for(const m of ms){make(S,m,s);const v=-nega(S,d-1,-bt,-a,3-s,ply+1);unmake(S,m,s);
+    if(v>best)best=v;if(v>a)a=v;if(a>=bt)break}
+  return best}
+function rootScores(S,s,d,ms,full){const out=[];let a=-Infinity;
+  for(const m of ms){make(S,m,s);let v;try{v=-nega(S,d-1,-Infinity,full?Infinity:-a+1,3-s,1)}finally{unmake(S,m,s)}out.push(v);if(v>a)a=v}
+  return out}
+function shuffle(a,rnd){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function choose(S0,s,level,rnd){rnd=rnd||Math.random;
+  const S={b:S0.b.slice(),hand:S0.hand.slice(),cnt:S0.cnt.slice()};
+  let ms=shuffle(gen(S,s),rnd);if(ms.length===1)return ms[0];
+  if(level===0){deadline=Infinity;const sc=rootScores(S,s,2,ms,true);let bi=0,bv=-Infinity;
+    sc.forEach((v,i)=>{const n=v+(rnd()-.5)*150;if(n>bv){bv=n;bi=i}});return ms[bi]}
+  const maxD=level===1?4:12;deadline=Date.now()+(level===1?500:750);let pick=ms[0];
+  try{for(let d=1;d<=maxD;d++){const sc=rootScores(S,s,d,ms);let bi=0;sc.forEach((v,i)=>{if(v>sc[bi])bi=i});
+    pick=ms[bi];ms=[pick].concat(ms.filter(m=>m!==pick));if(sc[bi]>WIN/2)break}}catch(e){if(e!==ABORT)throw e}
+  deadline=Infinity;return pick}
+function key(S){return S.b.join('')+S.hand[1]+S.hand[2]+S.turn}
+// apply a full move in the real game and settle the result
+function play(S,m){const s=S.turn;make(S,m,s);
+  S.quiet=(m.r>=0||S.hand[1]+S.hand[2]>0)?0:S.quiet+1;S.turn=3-s;settle(S);return S}
+function settle(S){const s=S.turn;
+  if(lostAtTurn(S,s)){S.over=true;S.winner=3-s;S.why='two';return}
+  if(!gen(S,s).length){S.over=true;S.winner=3-s;S.why='stuck';return}
+  const k=key(S);S.seen[k]=(S.seen[k]||0)+1;
+  if(S.seen[k]>=3){S.over=true;S.why='again';return}
+  if(S.quiet>=100){S.over=true;S.why='fifty'}}
+// ---- END ENGINE ----
+
+const LEVELS=['learning','regular','sharp'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d'),hit=$('hit'),logEl=$('log');
+let G,lvl=1,first=1,busy=false,sel=-1,taking=false,pend=null,last=null,flash=null,anim=null,news=['',''];
+let C={},W=0,H=0,cell=0,tray=0,dpr=1,tex=null;
+
+function store(){try{localStorage.setItem('merels-v1',JSON.stringify({G,lvl,first,last,news,pend:taking?pend:null}))}catch(e){}}
+function restore(){try{const o=JSON.parse(localStorage.getItem('merels-v1'));
+  if(o&&o.G&&o.G.b&&o.G.b.length===24&&o.G.turn){G=o.G;lvl=o.lvl|0;first=o.first||1;last=o.last||null;news=o.news||['',''];if(o.pend){pend=o.pend;taking=true}return true}}catch(e){}return false}
+
+function readColours(){const cs=getComputedStyle(document.documentElement);
+  for(const k of ['stone','stone2','speck','speck2','cut','cutHi','pale','paleEdge','dark','darkEdge','hi','take','mute','fg'])C[k]=cs.getPropertyValue('--'+k).trim()}
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+
+function layout(){const w=$('wrap').clientWidth;dpr=Math.min(devicePixelRatio||1,2);
+  W=w;cell=W/7.4;tray=cell*0.95;H=W+tray*2;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  cx.setTransform(dpr,0,0,dpr,0,0);makeTex();buildHits();draw()}
+function px(p){return {x:(PT[p].x+0.7)*cell,y:tray+(PT[p].y+0.7)*cell}}
+function trayPos(s,i){const y=s===2?tray*0.5:H-tray*0.5,gap=Math.min(cell*0.78,(W-cell)/9);
+  const x0=W/2-gap*4;return {x:x0+gap*i,y}}
+
+function makeTex(){tex=document.createElement('canvas');tex.width=Math.round(W*dpr);tex.height=Math.round(W*dpr);
+  const t=tex.getContext('2d');t.setTransform(dpr,0,0,dpr,0,0);const R=rng(1807);
+  const g=t.createLinearGradient(0,0,W,W);g.addColorStop(0,C.stone);g.addColorStop(1,C.stone2);
+  t.fillStyle=g;t.beginPath();t.roundRect(2,2,W-4,W-4,cell*0.35);t.fill();
+  t.save();t.clip();
+  for(let i=0;i<W*W/9;i++){const x=R()*W,y=R()*W,r=R()*1.3+0.3;t.globalAlpha=R()*0.45;
+    t.fillStyle=R()<0.6?C.speck:C.speck2;t.fillRect(x,y,r,r)}
+  t.globalAlpha=0.12;for(let i=0;i<7;i++){t.strokeStyle=R()<.5?C.speck:C.speck2;t.lineWidth=R()*1.2+0.4;t.beginPath();
+    let x=R()*W,y=R()*W;t.moveTo(x,y);for(let j=0;j<6;j++){x+=(R()-.5)*cell*1.6;y+=(R()-.3)*cell*1.2;t.lineTo(x,y)}t.stroke()}
+  // worn hollow where hands rest
+  t.globalAlpha=1;const w=t.createRadialGradient(W/2,W/2,cell,W/2,W/2,W*0.6);
+  w.addColorStop(0,'rgba(255,255,255,0.07)');w.addColorStop(1,'rgba(0,0,0,0.10)');t.fillStyle=w;t.fillRect(0,0,W,W);
+  t.restore();
+  // incised lines: a dark groove and a lit lower lip
+  const L=(a,b)=>{const A=px(a),B=px(b);return [A.x,A.y-tray,B.x,B.y-tray]};
+  const segs=[];for(let r=0;r<3;r++)for(let k=0;k<8;k++)segs.push(L(r*8+k,r*8+(k+1)%8));
+  for(const k of [1,3,5,7])segs.push(L(k,16+k));
+  t.lineCap='round';
+  t.strokeStyle=C.cutHi;t.lineWidth=Math.max(2,cell*0.06);t.globalAlpha=0.7;
+  for(const s of segs){t.beginPath();t.moveTo(s[0]+0.8,s[1]+1.2);t.lineTo(s[2]+0.8,s[3]+1.2);t.stroke()}
+  t.strokeStyle=C.cut;t.globalAlpha=0.85;
+  for(const s of segs){t.beginPath();t.moveTo(s[0],s[1]);t.lineTo(s[2],s[3]);t.stroke()}
+  t.globalAlpha=1;
+  for(let p=0;p<24;p++){const P=px(p);t.fillStyle=C.cutHi;t.globalAlpha=.7;t.beginPath();t.arc(P.x+0.8,P.y-tray+1.2,cell*0.11,0,7);t.fill();
+    t.globalAlpha=1;t.fillStyle=C.cut;t.beginPath();t.arc(P.x,P.y-tray,cell*0.11,0,7);t.fill()}
+  // letters along the edge, faint, as if someone cut them later
+  t.fillStyle=C.cut;t.globalAlpha=.35;t.font=`${Math.round(cell*0.22)}px Georgia,serif`;t.textAlign='center';t.textBaseline='middle';
+  for(let i=0;i<7;i++){t.fillText('abcdefg'[i],(i+0.7)*cell,W-cell*0.16);t.fillText(String(7-i),cell*0.17,(i+0.7)*cell)}
+  t.globalAlpha=1}
+
+function man(x,y,s,alpha,ring){const r=cell*0.33;cx.save();cx.globalAlpha=alpha==null?1:alpha;
+  cx.fillStyle='rgba(0,0,0,0.28)';cx.beginPath();cx.ellipse(x+r*0.12,y+r*0.2,r,r*0.92,0,0,7);cx.fill();
+  const g=cx.createRadialGradient(x-r*0.35,y-r*0.4,r*0.1,x,y,r);
+  if(s===1){g.addColorStop(0,'#fffdf7');g.addColorStop(0.5,C.pale);g.addColorStop(1,C.paleEdge)}
+  else{g.addColorStop(0,'#77767c');g.addColorStop(0.45,C.dark);g.addColorStop(1,C.darkEdge)}
+  cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+  cx.strokeStyle=s===1?C.paleEdge:'rgba(255,255,255,0.18)';cx.lineWidth=1;cx.beginPath();cx.arc(x,y,r*0.62,0,7);cx.stroke();
+  if(ring){cx.strokeStyle=ring;cx.lineWidth=Math.max(2,cell*0.06);cx.beginPath();cx.arc(x,y,r+cell*0.07,0,7);cx.stroke()}
+  cx.restore()}
+
+function targets(){if(G.over||G.turn!==1||busy||taking)return [];
+  if(G.hand[1]>0)return [];if(sel<0)return [];
+  const fly=G.cnt[1]===3,out=[];
+  for(let t=0;t<24;t++)if(!G.b[t]&&(fly||ADJ[sel].includes(t)))out.push(t);return out}
+function canMove(p){if(G.b[p]!==1)return false;if(G.cnt[1]===3)return true;return ADJ[p].some(q=>!G.b[q])}
+
+function draw(){if(!W)return;const now=performance.now();
+  cx.clearRect(0,0,W,H);cx.drawImage(tex,0,tray,W,W);
+  const hide=new Set(anim?anim.hide:[]);
+  // men waiting to be put down
+  for(const s of [2,1]){const n=G.hand[s];for(let i=0;i<n;i++){const P=trayPos(s,i);man(P.x,P.y,s,0.95)}}
+  // last move marks
+  if(last&&!anim){cx.save();cx.strokeStyle=C.hi;cx.globalAlpha=.55;cx.lineWidth=1.5;
+    if(last.f>=0){const A=px(last.f);cx.setLineDash([3,3]);cx.beginPath();cx.arc(A.x,A.y,cell*0.24,0,7);cx.stroke()}
+    if(last.r>=0){const R=px(last.r);cx.setLineDash([]);cx.strokeStyle=C.take;cx.beginPath();
+      const d=cell*0.14;cx.moveTo(R.x-d,R.y-d);cx.lineTo(R.x+d,R.y+d);cx.moveTo(R.x+d,R.y-d);cx.lineTo(R.x-d,R.y+d);cx.stroke()}
+    cx.restore()}
+  // flashing mill
+  if(flash){const k=(now-flash.t0)/900;if(k>=1)flash=null;else{const A=px(flash.m[0]),B=px(flash.m[2]);
+    cx.save();cx.globalAlpha=0.85*(1-k);cx.strokeStyle=C.hi;cx.lineCap='round';cx.lineWidth=cell*0.16;
+    cx.beginPath();cx.moveTo(A.x,A.y);cx.lineTo(B.x,B.y);cx.stroke();cx.restore()}}
+  let rem=null;if(taking){undoM(pend,1);rem=new Set(removable(G,1));applyM(pend,1)}const tg=new Set(targets());
+  for(let p=0;p<24;p++){const P=px(p);
+    if(G.b[p]&&!hide.has(p)){let ring=null;
+      if(p===sel)ring=C.hi;else if(rem&&rem.has(p))ring=C.take;
+      else if(last&&p===last.t&&!anim&&!G.over)ring=null;
+      man(P.x,P.y,G.b[p],1,ring)}
+    if(tg.has(p)){cx.fillStyle=C.hi;cx.globalAlpha=.8;cx.beginPath();cx.arc(P.x,P.y,cell*0.13,0,7);cx.fill();cx.globalAlpha=1}}
+  if(last&&!anim&&last.t>=0&&G.b[last.t]){const P=px(last.t);cx.fillStyle=C.hi;cx.beginPath();cx.arc(P.x,P.y,cell*0.05,0,7);cx.fill()}
+  if(anim){const k=Math.min(1,(now-anim.t0)/anim.dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    for(const a of anim.parts){if(a.kind==='slide'){const x=a.a.x+(a.b.x-a.a.x)*e,y=a.a.y+(a.b.y-a.a.y)*e,lift=Math.sin(Math.PI*e)*cell*0.12;man(x,y-lift,a.s,1)}
+      else if(a.kind==='lift'){man(a.a.x,a.a.y-e*cell*0.25,a.s,1-e)}}
+    if(k>=1){const done=anim.done;anim=null;done()}}
+  if(anim||flash)requestAnimationFrame(draw)}
+
+function animate(parts,hideList,dur){return new Promise(res=>{
+  if(RM){res();return}anim={parts,hide:hideList,dur,t0:performance.now(),done:res};requestAnimationFrame(draw)})}
+
+// put the moving man in place (no take yet), and take it back
+function applyM(m,s){if(m.f<0){G.hand[s]--;G.cnt[s]++}else G.b[m.f]=0;G.b[m.t]=s}
+function undoM(m,s){G.b[m.t]=0;if(m.f<0){G.hand[s]++;G.cnt[s]--}else G.b[m.f]=s}
+function millAt(t,s){const q=MOF[t].find(q=>q.every(p=>G.b[p]===s));return q?q.slice().sort((a,b)=>(PT[a].x+PT[a].y)-(PT[b].x+PT[b].y)):null}
+async function slide(m,s){const A=m.f>=0?px(m.f):trayPos(s,G.hand[s]-1),B=px(m.t);applyM(m,s);
+  await animate([{kind:'slide',a:A,b:B,s}],[m.t],m.f<0?320:260);
+  const q=millAt(m.t,s);if(q){flash={m:q,t0:performance.now()};requestAnimationFrame(draw)}}
+async function lift(r,s){await animate([{kind:'lift',a:px(r),s}],[r],340)}
+async function perform(m){const s=G.turn;busy=true;await slide(m,s);
+  if(m.r>=0){await new Promise(r=>setTimeout(r,RM?0:380));await lift(m.r,3-s)}
+  undoM(m,s);play(G,m);last=m;busy=false}
+
+function describe(m,s,millNow){const who=s===1?'You':'Wren';let t;
+  if(m.f<0)t=`${who} ${s===1?'put':'puts'} a man on ${NAME(m.t)}`;else t=`${who} ${s===1?'move':'moves'} ${NAME(m.f)} to ${NAME(m.t)}`;
+  if(m.r>=0)t+=`, ${s===1?'close':'closes'} a mill and ${s===1?'take':'takes'} ${s===1?'Wren’s':'your'} man from ${NAME(m.r)}`;
+  else if(millNow)t+=', and closes a mill';
+  return t+'.'}
+function hint(){if(G.over){const w=G.winner;
+    const why={two:w===1?'Wren is down to two men.':'You are down to two men.',
+      stuck:w===1?'Wren has no move left to make: every dark man is hemmed in.':'You have no move left to make: every pale man is hemmed in.',
+      again:'The same position has come round a third time, so it’s drawn.',fifty:'Fifty moves each without a mill, so it’s drawn.'}[G.why];
+    return (w===1?'You win. ':w===2?'Wren wins. ':'')+why}
+  if(G.turn!==1)return 'Wren is thinking…';
+  if(taking)return 'A mill! Take one of Wren’s men: tap one marked red. Men standing in a mill are safe unless every one is.';
+  if(G.hand[1]>0)return `Put a man down on any empty point. ${G.hand[1]} still in hand.`;
+  if(G.cnt[1]===3)return sel<0?'Three left: your men fly. Pick one up.':'Put it down on any empty point, or tap it again to choose another.';
+  return sel<0?'Pick up one of your men to move it along a line.':'Move it to a marked point, or tap another of your men.'}
+function render(){
+  $('tally').textContent=`you ${G.cnt[1]+G.hand[1]} · Wren ${G.cnt[2]+G.hand[2]}`;
+  const ph=G.hand[1]+G.hand[2]>0?'putting down':(G.cnt[1]===3||G.cnt[2]===3)?'moving, and flying':'moving';
+  $('info').textContent=G.over?'game over':ph;
+  logEl.innerHTML='';const a=document.createElement('p');a.textContent=news.filter(Boolean).join(' ');
+  const b=document.createElement('p');b.textContent=hint();logEl.append(a,b);
+  $('lvl').textContent='Wren: '+LEVELS[lvl];
+  for(const btn of hit.children){const p=+btn.dataset.p,v=G.b[p];
+    btn.setAttribute('aria-label',NAME(p)+(v===1?', yours':v===2?', Wren’s':', empty')+(p===sel?', picked up':''));
+    btn.disabled=busy||G.over||G.turn!==1}
+  draw();store()}
+
+function buildHits(){hit.innerHTML='';const s=cell*0.86;
+  for(let p=0;p<24;p++){const P=px(p),b=document.createElement('button');b.dataset.p=p;
+    b.style.width=b.style.height=s+'px';b.style.left=(P.x-s/2)+'px';b.style.top=(P.y-s/2)+'px';
+    b.addEventListener('click',()=>tap(p));hit.append(b)}
+  if(G)render()}
+
+async function tap(p){if(busy||G.over||G.turn!==1)return;
+  if(taking){if(G.b[p]!==2)return;undoM(pend,1);const ok=removable(G,1).includes(p);applyM(pend,1);if(!ok)return;
+    busy=true;taking=false;const m={f:pend.f,t:pend.t,r:p};pend=null;render();
+    await lift(p,2);undoM(m,1);play(G,m);last=m;busy=false;news=[describe(m,1),''];afterMove();return}
+  let m=null;
+  if(G.hand[1]>0){if(G.b[p])return;m={f:-1,t:p}}
+  else{if(G.b[p]===1){sel=(sel===p||!canMove(p))?-1:p;render();return}
+    if(G.b[p]||sel<0||!targets().includes(p))return;m={f:sel,t:p}}
+  sel=-1;
+  applyM(m,1);const mill=inMill(G.b,m.t);undoM(m,1);
+  const rs=mill?removable(G,1):[];
+  if(mill&&rs.length){busy=true;render();await slide(m,1);pend=m;taking=true;busy=false;last=null;render();return}
+  await perform(m);news=[describe(m,1),''];afterMove()}
+
+function afterMove(){render();if(!G.over&&G.turn===2)wrenMove()}
+function wrenMove(){busy=true;render();
+  setTimeout(async()=>{const m=choose(G,2,lvl);await new Promise(r=>setTimeout(r,RM?0:250));
+    await perform(m);news=[news[0],describe(m,2)];busy=false;render()},RM?30:420)}
+
+$('fresh').onclick=()=>{if(busy)return;first=3-first;G=fresh(first);settle(G);sel=-1;taking=false;pend=null;last=null;flash=null;
+  news=[first===2?'Wren goes first this time.':'You go first this time.',''];render();if(G.turn===2)wrenMove()};
+$('lvl').onclick=()=>{lvl=(lvl+1)%3;render()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColours();makeTex();draw()});
+let rt=0;const relay=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(Math.abs($('wrap').clientWidth-W)>1)layout()},60)};
+addEventListener('resize',relay);if(window.ResizeObserver)new ResizeObserver(relay).observe($('wrap'));
+
+readColours();
+if(!restore()){G=fresh(1);settle(G);news=['You go first. Pale men are yours.','']}
+if(G.turn===2&&!G.over){layout();render();wrenMove()}else{layout();render()}
+</script>
+</body>
+</html>
