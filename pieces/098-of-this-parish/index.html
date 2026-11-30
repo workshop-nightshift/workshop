@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Of This Parish</title>
+<style>
+:root{
+  --bg:#ddd4c1;--page:#f6efdf;--page2:#efe6d1;--rule:#cdbd9c;--print:#4a3d2c;--mute:#857761;
+  --inkA:#6e4524;--inkM:#2e2924;--inkC:#1f3463;--own:#3a2f22;--hi:rgba(232,180,60,.32);--hi2:rgba(232,180,60,.6);
+  --shadow:rgba(60,40,10,.22);--margin:#8a3324
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141210;--page:#221f1a;--page2:#29251f;--rule:#463e32;--print:#cfc4b0;--mute:#968a76;
+  --inkA:#d9ae80;--inkM:#e6dfd2;--inkC:#a8bdf0;--own:#efe4cf;--hi:rgba(240,190,80,.18);--hi2:rgba(240,190,80,.42);
+  --shadow:rgba(0,0,0,.5);--margin:#e8907a
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--print)}
+body{font:16px/1.45 Georgia,"Iowan Old Style","Times New Roman",serif;padding:16px 16px 40vh;min-height:100vh}
+button{font:inherit;color:inherit}
+.wrap{max-width:980px;margin:0 auto}
+h1{font-weight:normal;font-size:1.7rem;letter-spacing:.02em;margin:6px 120px 4px 0}
+.intro{color:var(--mute);font-style:italic;margin:0 0 14px;max-width:40em}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 -1px;position:relative;z-index:1}
+.tab{border:1px solid var(--rule);border-bottom:none;background:var(--page2);padding:5px 14px;border-radius:6px 6px 0 0;cursor:pointer;
+  font-variant:small-caps;letter-spacing:.06em}
+.tab[aria-selected=true]{background:var(--page);font-weight:bold}
+.book{background:var(--page);border:1px solid var(--rule);box-shadow:0 3px 14px var(--shadow);padding:6px 14px 20px;border-radius:0 3px 3px 3px}
+.year{margin:18px 0 6px}
+.year h2{font-weight:normal;font-size:.82rem;text-align:center;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px;line-height:1.5}
+.year h2 b{font-size:1.25rem;letter-spacing:.04em;display:block;text-transform:none;font-variant:small-caps}
+.year h2 .hand{text-transform:none;letter-spacing:0;font-size:1.15rem}
+.grid{display:grid;border-top:1.5px solid var(--print)}
+.row{display:contents}
+.row>div{padding:5px 6px;border-bottom:1px solid var(--rule);border-left:1px solid var(--rule);min-width:0;overflow-wrap:break-word}
+.row>div:first-child{border-left:none}
+.row.th>div{font-size:.62rem;line-height:1.2;letter-spacing:.05em;text-transform:uppercase;text-align:center;padding:5px 3px;
+  border-bottom:1.5px solid var(--print);color:var(--print)}
+.row .no{font-size:.72rem;font-variant-numeric:tabular-nums;text-align:center;color:var(--print);white-space:nowrap}
+.row .no i{display:none}
+.B .grid{grid-template-columns:3.6rem 5.4rem 1fr 1.5fr .9fr 1fr 1fr 1.1fr}
+.D .grid{grid-template-columns:4.8rem 3.6rem 1.7fr 1.2fr 5.4rem 3.8rem 1.2fr}
+.N .grid{grid-template-columns:3.6rem 4.6rem 1.25fr 2.6rem 4.4rem 1fr 1fr 1.25fr 1fr}
+.mg{font-size:.78rem;color:var(--margin);font-style:italic;text-align:right;border-left:none!important}
+.note{grid-column:1/-1;font-size:1rem;padding:6px 10px 10px 4.4rem!important;border-left:none!important}
+.hand{font-style:italic}
+.hA{color:var(--inkA);font-family:"Apple Chancery","Palatino Linotype",Palatino,Georgia,serif;font-style:italic;font-size:1.02em}
+.hM{color:var(--inkM);font-family:Georgia,"Times New Roman",serif;font-style:italic;letter-spacing:-.01em}
+.hC{color:var(--inkC);font-family:"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif;font-style:italic}
+.own{color:var(--own);font-family:"Snell Roundhand","Segoe Script","Apple Chancery",cursive;font-style:normal;font-size:1.12em}
+.own.shaky{font-family:Georgia,serif;font-style:italic;font-size:1.02em}
+.own.shaky span{display:inline-block}
+.x{font-family:Georgia,serif;font-style:normal;color:var(--own);font-weight:bold;padding:0 .15em}
+.mk{font-size:.82em}
+.p{cursor:pointer;border-radius:3px;padding:0 1px;transition:background .25s}
+.p:hover{background:var(--hi)}
+.p.on{background:var(--hi2);box-shadow:0 0 0 1px var(--hi2)}
+.entry.flash>div,.mar.flash,.memo.flash{animation:fl 1.6s ease-out}
+@keyframes fl{0%{background:var(--hi2)}100%{background:transparent}}
+.yrow{grid-column:1/-1;text-align:center;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:12px 0 4px;border-bottom:1px solid var(--rule)}
+.mar{border-bottom:1px solid var(--rule);padding:12px 4px 14px;display:grid;grid-template-columns:3.6rem 1fr;gap:4px 10px}
+.mar:first-of-type{border-top:1.5px solid var(--print)}
+.mar .no{font-size:.72rem;text-align:center;padding-top:4px}
+.mar p{margin:0 0 6px;line-height:1.75}
+.mar .sigs{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:.92rem;align-items:baseline}
+.mar .sigs>span:nth-child(odd){font-size:.82rem}
+.mar .sigs>span:nth-child(even){line-height:1.7}
+.memo{grid-column:1/-1;margin:10px 0 4px;padding:10px 14px;font-size:1.02rem;line-height:1.6;border-left:3px double var(--rule)}
+.N .mtext{grid-column:1/-1;padding:8px 6px 12px!important;line-height:1.75;font-size:.92rem;border-left:none!important}
+.N .mtext .sigs{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin-top:4px}
+.N .mtext .sigs>span:nth-child(odd){font-size:.82rem}
+.newbook{text-align:center;font-size:.82rem;color:var(--mute);font-style:italic;margin:26px 0 6px}
+.idx{columns:2 15em;column-gap:28px;padding:10px 4px}
+.idx h3{font-weight:normal;font-variant:small-caps;letter-spacing:.06em;font-size:1.05rem;margin:10px 0 2px;break-after:avoid}
+.idx div{break-inside:avoid;padding:1px 0 1px 12px;text-indent:-12px;font-size:.95rem}
+.idx small{color:var(--mute);font-variant-numeric:tabular-nums}
+.slip{position:fixed;left:50%;bottom:12px;transform:translate(-50%,130%);width:min(560px,calc(100% - 24px));max-height:46vh;overflow:auto;
+  background:var(--page);border:1px solid var(--rule);box-shadow:0 6px 28px var(--shadow);border-radius:6px;padding:12px 16px 12px;
+  transition:transform .3s ease;z-index:5}
+.slip.open{transform:translate(-50%,0)}
+.slip h4{margin:0 26px 2px 0;font-weight:normal;font-size:1.15rem}
+.slip .sub{color:var(--mute);font-size:.82rem;font-style:italic;margin:0 0 8px}
+.slip ol{list-style:none;margin:0;padding:0}
+.slip li{display:grid;grid-template-columns:5.6rem 1fr;gap:8px;padding:4px 4px;border-top:1px solid var(--rule);cursor:pointer;font-size:.92rem;line-height:1.35}
+.slip li:hover{background:var(--hi)}
+.slip li b{font-weight:normal;font-variant-numeric:tabular-nums;color:var(--mute);font-size:.82rem}
+.slip li em{color:var(--margin);font-size:.85em}
+.slip .close{position:absolute;right:8px;top:6px;border:none;background:none;font-size:1.3rem;cursor:pointer;color:var(--mute);padding:2px 8px}
+.foot{color:var(--mute);font-size:.82rem;font-style:italic;margin:14px 4px}
+@media (max-width:760px){
+  h1{font-size:1.4rem}
+  .book{padding:4px 10px 16px}
+  .grid{display:block;border-top:1.5px solid var(--print)}
+  .row.th{display:none}
+  .row.entry{display:grid;grid-template-columns:5.2rem 1fr 1fr;grid-auto-flow:row dense;column-gap:6px;row-gap:3px;border-bottom:1px solid var(--rule);padding:8px 0 10px}
+  .row.entry>div{border:none;padding:1px 4px;overflow-wrap:normal}
+  .row.entry>div[data-l]:empty{visibility:hidden;height:0;padding:0}
+  .row.entry>div[data-l]::before{content:attr(data-l);display:block;font-size:.6rem;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);font-style:normal;
+    font-family:Georgia,serif}
+  .row.entry>.no{grid-column:1;grid-row:1/span 2;text-align:left;padding-top:3px}
+  .D .row.entry>.no{grid-row:1}
+  .row.entry>.no i{display:block;font-style:normal;color:var(--mute);font-size:.68rem}
+  .row.entry .mg{text-align:left;padding:2px 0 0!important;font-size:.74rem}
+  .D .row.entry>.mg{grid-column:1;grid-row:2;padding-top:0!important}
+  .D .row.entry>.mg:empty{display:none}
+  .note{padding:4px 4px 8px!important;grid-column:1/-1}
+  .row.entry .note{grid-column:1/-1}
+  .N .row.entry>.who{grid-column:1;grid-row:span 1;font-size:.7rem;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;padding-top:4px}
+  .N .row.entry>.no{grid-row:auto}
+  .mar{grid-template-columns:1fr}
+  .mar .no{text-align:left}
+  .mar .sigs,.N .mtext .sigs{grid-template-columns:1fr;gap:0}
+  .mar .sigs>span:nth-child(even),.N .mtext .sigs>span:nth-child(even){padding:0 0 6px 14px}
+  .sigs .p{white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Of This Parish</h1>
+<p class="intro">Leaves from the registers of St Andrew’s, Sallowby, 1813 to 1862. Three books kept side by side in the vestry chest: who was christened, who was married, who was buried. Tap a name to follow that person from book to book.</p>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="book" id="book"></div>
+<p class="foot">Everyone here is invented, the village too. The forms are the printed ones of the Act of 1812, and, for marriages after the first of July 1837, the new register books.</p>
+</div>
+<div class="slip" id="slip" aria-live="polite"><button class="close" id="close" aria-label="Close">×</button><div id="slipIn"></div></div>
+<script>
+// ---- PEOPLE ----
+// key: [display name for the slip, surname(s) for the index, sex]
+const P={
+  allard:['The Revd Thomas Allard, Vicar','Allard','m'],
+  mease:['The Revd John Mease, Curate','Mease','m'],
+  coldham:['The Revd Henry Coldham, Vicar','Coldham','m'],
+  rivatt:['Robert Ivatt, tailor and Parish Clerk','Ivatt','m'],
+  sivatt:['Sarah Ivatt','Ivatt','f'],
+  eivatt:['Edward Ivatt','Ivatt','m'],
+  wdunn:['William Dunn, labourer','Dunn','m'],
+  mdunn:['Mary Dunn','Dunn','f'],
+  mdunn2:['Mary Dunn, the younger','Dunn','f'],
+  ann:['Ann Dunn, afterwards Garrod','Dunn|Garrod','f'],
+  thdunn:['Thomas Dunn','Dunn','m'],
+  martha:['Martha Bloom, afterwards Dunn','Bloom|Dunn','f'],
+  gbloom:['George Bloom, labourer','Bloom','m'],
+  jgarrod1:['John Garrod, blacksmith','Garrod','m'],
+  joseph:['Joseph Garrod, blacksmith','Garrod','m'],
+  william:['William Garrod, blacksmith','Garrod','m'],
+  maryann:['Mary Ann Garrod','Garrod','f'],
+  elizag:['Eliza Garrod','Garrod','f'],
+  johng:['John Garrod, the younger','Garrod','m'],
+  josephg:['Joseph Garrod, the younger','Garrod','m'],
+  anng:['Ann Garrod, the younger','Garrod','f'],
+  hannah:['Hannah Tuck, afterwards Garrod','Tuck|Garrod','f'],
+  gtuck:['George Tuck, labourer','Tuck','m'],
+  mtuck:['Martha Tuck','Tuck','f'],
+  jthrower:['John Thrower, shoemaker','Thrower','m'],
+  hthrower:['Hannah Thrower','Thrower','f'],
+  charlotte:['Charlotte Thrower, afterwards Pyke','Thrower|Pyke','f'],
+  epyke:['Elizabeth Pyke','Pyke','f'],
+  samuel:['Samuel Pyke, miller','Pyke','m'],
+  samuel2:['Samuel Pyke, the younger','Pyke','m'],
+  charlotte2:['Charlotte Pyke, afterwards Lusher','Pyke|Lusher','f'],
+  flusher:['Frederick Lusher, schoolmaster','Lusher','m'],
+  eliza:['Eliza Royce, afterwards Moy','Royce|Moy','f'],
+  susan:['Susan Royce, afterwards Sallowby','Royce|Sallowby','f'],
+  jmoy:['James Moy, labourer','Moy','m'],
+  jmoy2:['James Moy, the younger','Moy','m'],
+  moses:['Moses Sallowby, a foundling','Sallowby','m'],
+  elizas:['Eliza Sallowby','Sallowby','f'],
+  robertis:['Robert Ivatt Sallowby','Sallowby','m'],
+  pdoyle:['Patrick Doyle, navigator','Doyle','m'],
+  bdoyle:['Bridget Doyle','Doyle','f'],
+  ellen:['Ellen Doyle','Doyle','f'],
+  unknown:['A man whose name is not known','(Unknown)','m']
+};
+const HANDS={A:['hA','{allard|Thos. Allard} Vicar'],M:['hM','{mease|J. Mease} Curate'],C:['hC','{coldham|H. Coldham} Vicar']};
+
+// ---- BAPTISMS ----
+// d, child, parents, sur, abode, trade, by, note?
+const B=[
+ {d:'1814-03-06',child:'{ann|Ann}',par:'{wdunn|William} & {mdunn|Mary}',sur:'Dunn',ab:'Sallowby',tr:'Labourer',by:'A'},
+ {d:'1815-06-11',child:'{eivatt|Edward}',par:'{rivatt|Robert} & {sivatt|Sarah}',sur:'Ivatt',ab:'Sallowby',tr:'Tailor & Parish Clerk',by:'A'},
+ {d:'1817-02-02',child:'{thdunn|Thomas}',par:'{wdunn|William} & {mdunn|Mary}',sur:'Dunn',ab:'Sallowby',tr:'Labourer',by:'A'},
+ {d:'1819-09-19',child:'{charlotte|Charlotte}',par:'{jthrower|John} & {hthrower|Hannah}',sur:'Thrower',ab:'Sallowby',tr:'Shoemaker',by:'A'},
+ {d:'1820-01-09',child:'{mdunn2|Mary}',par:'{wdunn|William} & {mdunn|Mary}',sur:'Dunn',ab:'Sallowby',tr:'Labourer',by:'A',mg:'privately'},
+ {d:'1826-05-14',child:'{moses|Moses}',par:'—',sur:'Sallowby',ab:'The Poor House',tr:'—',by:'A',mg:'a Foundling',
+  note:'A male child found in the Church Porch at day-break on the 7th instant by {rivatt|Robt. Ivatt}, Clerk, wrapped in a shawl. Named Moses by the Vicar, and Sallowby for the Parish. T.A.'},
+ {d:'1831-05-01',child:'{susan|Susan}',par:'{eliza|Eliza}, singlewoman',sur:'Royce',ab:'Sallowby',tr:'—',by:'M',mg:'base-born'},
+ {d:'1834-08-03',child:'{samuel2|Samuel}',par:'{samuel|Samuel} & {charlotte|Charlotte}',sur:'Pyke',ab:'The Mill',tr:'Miller',by:'M'},
+ {d:'1835-07-19',child:'{william|William}',par:'{joseph|Joseph} & {ann|Ann}',sur:'Garrod',ab:'Sallowby',tr:'Blacksmith',by:'M'},
+ {d:'1836-03-27',child:'{hannah|Hannah}',par:'{gtuck|George} & {mtuck|Martha}',sur:'Tuck',ab:'Sallowby',tr:'Labourer',by:'M'},
+ {d:'1836-11-06',child:'{charlotte2|Charlotte}',par:'{samuel|Samuel} & {charlotte|Charlotte}',sur:'Pyke',ab:'The Mill',tr:'Miller',by:'M'},
+ {d:'1837-10-01',child:'{maryann|Mary Ann}',par:'{joseph|Joseph} & {ann|Ann}',sur:'Garrod',ab:'Sallowby',tr:'Blacksmith',by:'M'},
+ {d:'1837-12-25',child:'{jmoy2|James}',par:'{jmoy|James} & {eliza|Eliza}',sur:'Moy',ab:'Sallowby',tr:'Labourer',by:'M'},
+ {d:'1840-04-12',child:'{elizag|Eliza}',par:'{joseph|Joseph} & {ann|Ann}',sur:'Garrod',ab:'Sallowby',tr:'Blacksmith',by:'C'},
+ {d:'1843-02-19',child:'{johng|John}',par:'{joseph|Joseph} & {ann|Ann}',sur:'Garrod',ab:'Sallowby',tr:'Blacksmith',by:'C'},
+ {d:'1845-06-01',child:'{ellen|Ellen}',par:'{pdoyle|Patrick} & {bdoyle|Bridget}',sur:'Doyle',ab:'Railway Huts',tr:'Navigator',by:'C'},
+ {d:'1846-06-21',child:'{josephg|Joseph}',par:'{joseph|Joseph} & {ann|Ann}',sur:'Garrod',ab:'Sallowby',tr:'Blacksmith',by:'C'},
+ {d:'1853-03-27',child:'{elizas|Eliza}',par:'{moses|Moses} & {susan|Susan}',sur:'Sallowby',ab:'Station Cottages',tr:'Railway Porter',by:'C'},
+ {d:'1858-04-11',child:'{robertis|Robert Ivatt}',par:'{moses|Moses} & {susan|Susan}',sur:'Sallowby',ab:'Station Cottages',tr:'Railway Porter',by:'C'},
+ {d:'1862-05-04',child:'{anng|Ann}',par:'{william|William} & {hannah|Hannah}',sur:'Garrod',ab:'The Forge',tr:'Blacksmith',by:'C'}
+];
+
+// ---- MARRIAGES ----
+// old form (before 1 July 1837): g, b = [id, name, condition, sign]; sign 0 = mark, 0<s<1 unpractised, 1 = fluent
+// new form: g, b = {p,name,age,cond,rank,res,fa,far,sign}
+const M=[
+ {d:'1818-04-26',by:'A',g:['jthrower','John Thrower','Bachelor',1],b:['hthrower','Hannah Read','Spinster',1],
+  w:[['rivatt','Robt. Ivatt',1],['','Wm. Read',0.8]]},
+ {d:'1833-11-17',by:'M',g:['samuel','Samuel Pyke','Bachelor',1],b:['charlotte','Charlotte Thrower','Spinster',1],
+  w:[['jthrower','John Thrower',1],['rivatt','Robt. Ivatt',1]]},
+ {d:'1834-10-12',by:'M',g:['joseph','Joseph Garrod','Bachelor',0.75],b:['ann','Ann Dunn','Spinster',0],
+  w:[['thdunn','Thomas Dunn',0],['rivatt','Robt. Ivatt',1]]},
+ {d:'1836-02-14',by:'M',g:['jmoy','James Moy','Bachelor',0],b:['eliza','Eliza Royce','Spinster',0],
+  w:[['sivatt','Sarah Ivatt',0],['rivatt','Robt. Ivatt',1]]},
+ {d:'1841-05-09',by:'C',nf:1,
+  g:{p:'thdunn',name:'Thomas Dunn',age:'24',cond:'Bachelor',rank:'Labourer',res:'Sallowby',fa:'{wdunn|William Dunn}',far:'Labourer',sign:0},
+  b:{p:'martha',name:'Martha Bloom',age:'22',cond:'Spinster',rank:'Servant',res:'Sallowby',fa:'{gbloom|George Bloom}',far:'Labourer',sign:0},
+  w:[['joseph','Joseph Garrod',0.8],['rivatt','Robt. Ivatt',1]]},
+ {d:'1852-06-06',by:'C',nf:1,
+  g:{p:'moses',name:'Moses Sallowby',age:'26',cond:'Bachelor',rank:'Railway Porter',res:'Sallowby',fa:'—',far:'—',sign:0.85},
+  b:{p:'susan',name:'Susan Royce',age:'21',cond:'Spinster',rank:'Servant',res:'Sallowby',fa:'{samuel|Samuel Pyke}',far:'Miller',sign:0},
+  w:[['ann','Ann Garrod',0.25],['rivatt','Robt. Ivatt',0.9]]},
+ {d:'1857-10-11',by:'C',nf:1,
+  g:{p:'william',name:'William Garrod',age:'22',cond:'Bachelor',rank:'Blacksmith',res:'The Forge',fa:'{joseph|Joseph Garrod} (deceased)',far:'Blacksmith',sign:0.85},
+  b:{p:'hannah',name:'Hannah Tuck',age:'21',cond:'Spinster',rank:'—',res:'Sallowby',fa:'{gtuck|George Tuck} (deceased)',far:'Labourer',sign:0.8},
+  w:[['ann','Ann Garrod',0.55],['rivatt','Robt. Ivatt',0.6]]},
+ {d:'1859-07-24',by:'C',nf:1,
+  g:{p:'flusher',name:'Frederick Lusher',age:'27',cond:'Bachelor',rank:'Schoolmaster',res:'Elmham',fa:'Frederick Lusher',far:'Bookseller',sign:1},
+  b:{p:'charlotte2',name:'Charlotte Pyke',age:'23',cond:'Spinster',rank:'—',res:'The Mill',fa:'{samuel|Samuel Pyke}',far:'Miller',sign:1},
+  w:[['samuel','Samuel Pyke',1],['eivatt','Edwd. Ivatt',1]]}
+];
+
+// ---- BURIALS ----
+const D=[
+ {d:'1815-12-03',p:'{epyke|Elizabeth Pyke}',ab:'The Mill',age:'63',by:'A'},
+ {d:'1820-01-23',p:'{mdunn|Mary Dunn}',ab:'Sallowby',age:'31',by:'A'},
+ {d:'1820-03-12',p:'{mdunn2|Mary Dunn}',ab:'Sallowby',age:'9 weeks',by:'A'},
+ {d:'1831-02-20',p:'{jgarrod1|John Garrod}',ab:'Sallowby',age:'58',by:'M'},
+ {d:'1838-06-17',p:'{maryann|Mary Ann Garrod}',ab:'Sallowby',age:'8 months',by:'M'},
+ {d:'1838-11-29',p:'{allard|Thomas Allard} Clerk',ab:'The Vicarage',age:'74',by:'M',note:'Vicar of this Parish one and thirty years.'},
+ {d:'1841-12-12',p:'{wdunn|William Dunn}',ab:'Sallowby',age:'58',by:'C'},
+ {d:'1845-09-04',p:'{unknown|A man, name unknown}',ab:'Railway Huts',age:'about 30',by:'C',
+  note:'Killed by a fall of earth in the cutting on the 2nd. Called by his mates Lanky; they did not know whence he came. Inquest held.'},
+ {d:'1849-08-19',p:'{ellen|Ellen Doyle}',ab:'Railway Cottages',age:'4',by:'C',mg:'Cholera'},
+ {d:'1849-08-24',p:'{bdoyle|Bridget Doyle}',ab:'Railway Cottages',age:'30',by:'C',mg:'Cholera'},
+ {d:'1849-08-28',p:'{gtuck|George Tuck}',ab:'Sallowby',age:'47',by:'C',mg:'Cholera'},
+ {d:'1849-09-02',p:'{johng|John Garrod}',ab:'Sallowby',age:'6',by:'C',mg:'Cholera'},
+ {d:'1849-09-05',p:'{joseph|Joseph Garrod}',ab:'Sallowby',age:'39',by:'C',mg:'Cholera'},
+ {d:'1849-09-06',p:'{sivatt|Sarah Ivatt}',ab:'Sallowby',age:'63',by:'C',mg:'Cholera'},
+ {d:'1849-09-15',p:'{jmoy|James Moy}',ab:'Sallowby',age:'41',by:'C',mg:'Cholera'},
+ {memo:1,d:'1849-09-30',by:'C',text:'Seven persons of this Parish died of the Asiatic Cholera between the 17th of August & the 15th of September in this year. Of these, five drew their water at the pump by the Forge, which is now chained. H.C.'},
+ {d:'1858-02-14',p:'{rivatt|Robert Ivatt}',ab:'Sallowby',age:'74',by:'C',note:'Parish Clerk five and forty years.'},
+ {d:'1860-03-18',p:'{samuel|Samuel Pyke}',ab:'The Mill',age:'52',by:'C'}
+];
+// ---- END DATA ----
+
+const $=s=>document.querySelector(s);
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const ORD=['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth','thirteenth','fourteenth',
+ 'fifteenth','sixteenth','seventeenth','eighteenth','nineteenth','twentieth'];
+const ONES=['','one','two','three','four','five','six','seven','eight','nine'];
+const TEENS=['ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS=['','','twenty','thirty','forty','fifty','sixty'];
+function ordWord(n){return n<=20?ORD[n]:n===30?'thirtieth':(TENS[Math.floor(n/10)]+'-'+ORD[n%10])}
+function yearTail(y){const n=y-1800;if(n<10)return ONES[n];if(n<20)return TEENS[n-10];return TENS[Math.floor(n/10)]+(n%10?' '+ONES[n%10]:'')}
+function sfx(n){return (n%100>10&&n%100<14)?'th':(['th','st','nd','rd'][n%10]||'th')}
+const ymd=d=>d.split('-').map(Number);
+function shortDate(d){const [y,m,dd]=ymd(d);return MON[m-1]+' '+dd+sfx(dd)}
+function fy(d){const [y,m,dd]=ymd(d);return y+(m-1+(dd-1)/31)/12}
+
+// entry numbers as they'd stand in a fuller book (these are leaves, so numbers skip)
+function number(list,rate,start,from,reset){
+  let last=0;for(const e of list){if(e.memo)continue;let n=Math.floor((fy(e.d)-from)*rate)+start;if(n<=last)n=last+1;e.no=n;last=n}
+}
+number(B,13.4,1,1813);number(D,9.1,1,1813);
+(function(){const o=M.filter(e=>!e.nf),n=M.filter(e=>e.nf);number(o,3.6,1,1813);number(n,3.4,1,1837.5)})();
+
+// person markup {id|text} -> span
+function mk(s){return s.replace(/\{(\w*)\|([^}]*)\}/g,(_,id,t)=>id?`<span class="p" data-p="${id}">${t}</span>`:t)}
+function hand(by,s){return `<span class="${HANDS[by][0]}">${mk(s)}</span>`}
+// seeded jitter for unpractised hands
+function rnd(seed){let x=seed*9301+49297;return()=>(x=(x*9301+49297)%233280)/233280}
+function sig(id,name,level,by,sex){
+  const tag=id?` class="p" data-p="${id}"`:'';
+  if(level===0){
+    const parts=name.split(' ');const first=parts.shift();
+    return `<span${tag}><span class="${HANDS[by][0]}">${first} <span class="x">✕</span> ${parts.join(' ')} <span class="mk">${sex==='f'?'her':'his'} mark</span></span></span>`;
+  }
+  if(level>=0.95)return `<span${tag}><span class="own">${name}</span></span>`;
+  const r=rnd(name.length*31+Math.round(level*100)+name.charCodeAt(0));const k=1-level;
+  const letters=[...name].map(c=>c===' '?' ':`<span style="transform:translateY(${((r()-.5)*5*k).toFixed(1)}px) rotate(${((r()-.5)*16*k).toFixed(1)}deg);font-size:${(1+(r()-.3)*.25*k).toFixed(2)}em;letter-spacing:${(k*.06).toFixed(2)}em">${c}</span>`).join('');
+  return `<span${tag}><span class="own shaky">${letters}</span></span>`;
+}
+const SEX=id=>id&&P[id]?P[id][2]:'m';
+
+// ---- RENDER ----
+function years(list){const g=new Map();for(const e of list){const y=ymd(e.d)[0];if(!g.has(y))g.set(y,[]);g.get(y).push(e)}return g}
+function bapt(){
+  let h=`<section class="year"><h2>Baptisms solemnized in the Parish of <b>St Andrew, Sallowby</b> in the County of —</h2><div class="grid">
+    <div class="row th"><div>No.</div><div>When Baptized</div><div>Child’s Christian Name</div><div>Parents’ Christian Names</div><div>Surname</div><div>Abode</div><div>Quality, Trade, or Profession</div><div>By whom the Ceremony was performed</div></div>`;
+  for(const [y,es] of years(B)){
+    h+=`<div class="yrow">In the Year ${y}</div>`;
+    for(const e of es){const H=HANDS[e.by][0];
+      h+=`<div class="row entry" id="B${e.no}"><div class="no">No. ${e.no}<i>${y}</i>${e.mg?`<div class="mg ${H}">${e.mg}</div>`:''}</div>
+      <div class="${H}" data-l="When baptized">${shortDate(e.d)}</div><div class="${H}" data-l="Child">${mk(e.child)}</div>
+      <div class="${H}" data-l="Parents">${mk(e.par)}</div><div class="${H}" data-l="Surname">${e.sur}</div><div class="${H}" data-l="Abode">${e.ab}</div>
+      <div class="${H}" data-l="Trade">${e.tr}</div><div class="${H}" data-l="By whom">${mk(HANDS[e.by][1])}</div>
+      ${e.note?`<div class="note ${H}">${mk(e.note)}</div>`:''}</div>`;
+    }
+  }
+  return `<div class="B">${h}</div></section></div>`;
+}
+function bur(){
+  let h=`<section class="year"><h2>Burials in the Parish of <b>St Andrew, Sallowby</b> in the County of —</h2><div class="grid">
+    <div class="row th"><div></div><div>No.</div><div>Name</div><div>Abode</div><div>When buried</div><div>Age</div><div>By whom the Ceremony was performed</div></div>`;
+  for(const [y,es] of years(D)){
+    h+=`<div class="yrow">In the Year ${y}</div>`;
+    for(const e of es){const H=HANDS[e.by][0];
+      if(e.memo){h+=`<div class="memo ${H}" id="Dm${e.d}">${mk(e.text)}</div>`;continue}
+      h+=`<div class="row entry" id="D${e.no}"><div class="mg ${H}">${e.mg||''}</div><div class="no">No. ${e.no}<i>${y}</i></div>
+      <div class="${H}" data-l="Name">${mk(e.p)}</div><div class="${H}" data-l="Abode">${e.ab}</div><div class="${H}" data-l="When buried">${shortDate(e.d)}</div>
+      <div class="${H}" data-l="Age">${e.age}</div><div class="${H}" data-l="By whom">${mk(HANDS[e.by][1])}</div>
+      ${e.note?`<div class="note ${H}">${mk(e.note)}</div>`:''}</div>`;
+    }
+  }
+  return `<div class="D">${h}</div></section></div>`;
+}
+function f(by,s){return `<span class="${HANDS[by][0]}">${mk(s)}</span>`}
+function marOld(e){
+  const [y,m,dd]=ymd(e.d),g=e.g,b=e.b,by=e.by;
+  return `<div class="mar" id="M${e.no}"><div class="no">No. ${e.no}</div><div>
+  <p>${f(by,`{${g[0]}|${g[1]}}`)} of ${f(by,'this')} Parish, ${f(by,g[2])}, and ${f(by,`{${b[0]}|${b[1]}}`)} of ${f(by,'this')} Parish, ${f(by,b[2])},
+  were married in this ${f(by,'Church')} by ${f(by,'Banns')} with Consent of ${f(by,'—')} this ${f(by,ordWord(dd))} Day of ${f(by,MON[m-1])} in the Year One thousand eight hundred and ${f(by,yearTail(y))}.
+  By me ${f(by,HANDS[by][1])}.</p>
+  <div class="sigs"><span>This Marriage was solemnized between Us</span><span>${sig(g[0],g[1],g[3],by,'m')}<br>${sig(b[0],b[1],b[3],by,'f')}</span>
+  <span>In the Presence of</span><span>${e.w.map(w=>sig(w[0],w[1],w[2],by,SEX(w[0]))).join('<br>')}</span></div></div></div>`;
+}
+function marNew(list){
+  let h=`<p class="newbook">A new book, in the form required from the first of July 1837.</p>`;
+  for(const [y,es] of years(list)){
+    h+=`<section class="year"><h2>${y}. Marriage solemnized at the Parish Church in the Parish of <b>St Andrew, Sallowby</b></h2>`;
+    for(const e of es){const by=e.by,H=HANDS[by][0];
+      h+=`<div class="grid" id="M${e.no}n"><div class="row th"><div>No.</div><div>When Married</div><div>Name and Surname</div><div>Age</div><div>Condition</div><div>Rank or Profession</div><div>Residence at the time of Marriage</div><div>Father’s Name and Surname</div><div>Rank or Profession of Father</div></div>`;
+      [e.g,e.b].forEach((q,i)=>{
+        h+=`<div class="row entry"><div class="no">${i?'':'No. '+e.no+'<i>'+y+'</i>'}</div><div class="${H}" data-l="When married">${i?'':shortDate(e.d)}</div>
+        <div class="${H}" data-l="${i?'Bride':'Groom'}">${mk(`{${q.p}|${q.name}}`)}</div><div class="${H}" data-l="Age">${q.age}</div><div class="${H}" data-l="Condition">${q.cond}</div>
+        <div class="${H}" data-l="Rank or profession">${q.rank}</div><div class="${H}" data-l="Residence">${q.res}</div><div class="${H}" data-l="Father">${mk(q.fa)}</div>
+        <div class="${H}" data-l="Father’s rank">${q.far}</div></div>`;
+      });
+      h+=`<div class="mtext">Married in the ${f(by,'Parish Church')} according to the Rites and Ceremonies of the ${f(by,'Established Church')}, by ${f(by,'Banns')}, by me, ${f(by,HANDS[by][1])}.
+      <div class="sigs"><span>This Marriage was solemnized between us,</span><span>${sig(e.g.p,e.g.name,e.g.sign,by,'m')}<br>${sig(e.b.p,e.b.name,e.b.sign,by,'f')}</span>
+      <span>in the Presence of us,</span><span>${e.w.map(w=>sig(w[0],w[1],w[2],by,SEX(w[0]))).join('<br>')}</span></div></div></div>`;
+    }
+    h+='</section>';
+  }
+  return h;
+}
+function mar(){
+  const old=M.filter(e=>!e.nf);
+  let h=`<section class="year"><h2>Marriages solemnized in the Parish of <b>St Andrew, Sallowby</b> in the County of —, 1813 to 1837</h2>`;
+  for(const e of old)h+=`<div class="yr" style="font-size:.78rem;color:var(--mute);text-align:center;margin:10px 0 2px">${ymd(e.d)[0]}</div>`+marOld(e);
+  h+='</section>';
+  return `<div class="N">${h}${marNew(M.filter(e=>e.nf))}</div>`;
+}
+
+// ---- EVENTS (for the slip) ----
+const names=s=>[...s.matchAll(/\{(\w+)\|([^}]*)\}/g)].map(m=>m[1]);
+const plain=s=>s.replace(/\{\w*\|([^}]*)\}/g,'$1');
+const EV={};
+function ev(id,d,book,anchor,text){if(!id||!P[id])return;(EV[id]=EV[id]||[]).push({d,book,anchor,text})}
+const signed=(lv,sx)=>lv===0?` <em>made ${sx==='f'?'her':'his'} mark</em>`:lv<0.5?' <em>signed, slowly</em>':' <em>signed</em>';
+const BYID={A:'allard',M:'mease',C:'coldham'};
+for(const e of B){
+  const c=names(e.child)[0],cn=plain(e.child)+' '+e.sur,a='B'+e.no;
+  ev(c,e.d,'B',a,`baptized${e.mg?', <em>'+e.mg+'</em>':''}`);
+  for(const p of names(e.par))ev(p,e.d,'B',a,`baptism of a child, ${cn}`);
+  if(e.note)for(const p of names(e.note))ev(p,e.d,'B',a,`named in the note to the baptism of ${cn}`);
+  ev(BYID[e.by],e.d,'B',a,`baptized ${cn}`);
+}
+for(const e of M){
+  const a=e.nf?'M'+e.no+'n':'M'+e.no;
+  const G=e.nf?{p:e.g.p,n:e.g.name,s:e.g.sign}:{p:e.g[0],n:e.g[1],s:e.g[3]};
+  const Bd=e.nf?{p:e.b.p,n:e.b.name,s:e.b.sign}:{p:e.b[0],n:e.b[1],s:e.b[3]};
+  ev(G.p,e.d,'M',a,`married ${Bd.n}${e.nf?', aged '+e.g.age+', '+e.g.rank.toLowerCase():''};${signed(G.s,'m')}`);
+  ev(Bd.p,e.d,'M',a,`married ${G.n}${e.nf?', aged '+e.b.age:''};${signed(Bd.s,'f')}`);
+  if(e.nf){
+    if(e.g.fa==='—')ev(G.p,e.d,'M',a,'the column for his father’s name left with a dash');
+    for(const p of names(e.g.fa))ev(p,e.d,'M',a,`named as father of the bridegroom, ${G.n}`);
+    for(const p of names(e.b.fa))ev(p,e.d,'M',a,`named as father of the bride, ${Bd.n}`);
+  }
+  for(const w of e.w)ev(w[0],e.d,'M',a,`witness to the marriage of ${G.n} and ${Bd.n};${signed(w[2],SEX(w[0]))}`);
+  ev(BYID[e.by],e.d,'M',a,`married ${G.n} and ${Bd.n}`);
+}
+for(const e of D){
+  if(e.memo){for(const p of names(e.text))ev(p,e.d,'D','Dm'+e.d,'named in a note');ev(BYID[e.by],e.d,'D','Dm'+e.d,'wrote a note after the burials of 1849');continue}
+  const id=names(e.p)[0],a='D'+e.no;
+  ev(id,e.d,'D',a,`buried, aged ${e.age}${e.mg?' <em>'+e.mg+'</em>':''}`);
+  ev(BYID[e.by],e.d,'D',a,`buried ${plain(e.p).replace(' Clerk','')}`);
+}
+for(const k in EV)EV[k].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+
+function index(){
+  const g={};
+  for(const id in P){if(!EV[id])continue;for(const s of P[id][1].split('|'))(g[s]=g[s]||[]).push(id)}
+  const ks=Object.keys(g).sort((a,b)=>a.replace('(','').localeCompare(b.replace('(','')));
+  let h='<div class="idx">';
+  for(const s of ks){
+    h+=`<h3>${s}</h3>`;
+    for(const id of g[s].sort((a,b)=>EV[a][0].d<EV[b][0].d?-1:1)){
+      const ys=EV[id].map(x=>ymd(x.d)[0]);
+      h+=`<div><span class="p" data-p="${id}">${P[id][0]}</span> <small>${ys[0]}${ys[ys.length-1]!==ys[0]?'–'+ys[ys.length-1]:''}</small></div>`;
+    }
+  }
+  return `<section class="year"><h2>Index of Names</h2>${h}</div></section>`;
+}
+
+// ---- UI ----
+const BOOKS=[['B','Baptisms',bapt],['M','Marriages',mar],['D','Burials',bur],['I','Index',index]];
+const S={book:'B',follow:null};
+const html={};
+function tabs(){
+  $('#tabs').innerHTML=BOOKS.map(([k,n])=>`<button class="tab" role="tab" data-k="${k}" aria-selected="${S.book===k}">${n}</button>`).join('');
+}
+function show(k,anchor){
+  S.book=k;tabs();
+  $('#book').innerHTML=html[k]||(html[k]=BOOKS.find(b=>b[0]===k)[2]());
+  mark();
+  if(anchor){const el=document.getElementById(anchor);if(el){
+    const tgt=el.classList.contains('grid')?el.querySelector('.entry'):el;
+    el.scrollIntoView({block:'center'});
+    const fl=el.classList.contains('grid')?[...el.querySelectorAll('.entry')]:[el];
+    fl.forEach(x=>{x.classList.remove('flash');void x.offsetWidth;x.classList.add('flash')});
+  }}
+}
+function mark(){document.querySelectorAll('.p').forEach(x=>x.classList.toggle('on',x.dataset.p===S.follow))}
+const BN={B:'Baptisms',M:'Marriages',D:'Burials'};
+function follow(id){
+  S.follow=id;mark();
+  if(!id){$('#slip').classList.remove('open');return}
+  const es=EV[id]||[];
+  const sub=es.length===1?'One entry in the books.':`${es.length} entries, ${ymd(es[0].d)[0]} to ${ymd(es[es.length-1].d)[0]}.`;
+  $('#slipIn').innerHTML=`<h4>${P[id][0]}</h4><p class="sub">${sub}</p><ol>${es.map((x,i)=>`<li data-i="${i}"><b>${ymd(x.d)[0]} · ${BN[x.book]}</b><span>${x.text}</span></li>`).join('')}</ol>`;
+  $('#slip').classList.add('open');$('#slip').scrollTop=0;
+}
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('.tab');if(t){show(t.dataset.k);return}
+  const li=ev.target.closest('.slip li');if(li){const x=EV[S.follow][+li.dataset.i];show(x.book,x.anchor);return}
+  if(ev.target.closest('#close')){follow(null);return}
+  const p=ev.target.closest('.p');if(p){follow(S.follow===p.dataset.p&&!ev.target.closest('.slip')?null:p.dataset.p);return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')follow(null)});
+show('B');
+window.__parish={P,B,M,D,EV,show,follow,S};
+</script>
+</body>
+</html>
