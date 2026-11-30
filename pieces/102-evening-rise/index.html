@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evening Rise</title>
+<style>
+:root{--bg:#eeece6;--fg:#23221f;--mute:#6b665e;--line:#d5d0c6;--btn:#e3dfd6;--on:#23221f;--onfg:#eeece6;
+ --sky0:#f2d9b8;--sky1:#c9cfd6;--sky2:#8ea0b6;--glow:rgba(255,214,160,.55);--far:#5d6a5e;--far2:#4b574d;
+ --water0:#9aa7ad;--water1:#6f7f88;--sheen:rgba(255,236,210,.55);--bank:#4f5b3f;--bank2:#3c4630;
+ --man:#2a2723;--rod:#3a2f24;--fly:#fbf6ea;--flyline:#e3a93c;--ring:rgba(255,248,232,.85);--midge:rgba(40,36,30,.55);
+ --star:rgba(255,255,255,0)}
+@media (prefers-color-scheme:dark){:root{--bg:#131414;--fg:#e4e1da;--mute:#9b968c;--line:#2c2c2a;--btn:#1e1f1e;--on:#e4e1da;--onfg:#131414;
+ --sky0:#3b3446;--sky1:#1f2537;--sky2:#0f1422;--glow:rgba(170,120,120,.28);--far:#151b19;--far2:#0f1412;
+ --water0:#2b3440;--water1:#141a22;--sheen:rgba(190,170,200,.28);--bank:#18200f;--bank2:#10160a;
+ --man:#070808;--rod:#0b0b0a;--fly:#e8e0cc;--flyline:#e9dcb0;--ring:rgba(220,220,235,.8);--midge:rgba(220,215,200,.35);
+ --star:rgba(255,255,255,.55)}}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 Georgia,"Iowan Old Style",serif}
+main{max-width:1000px;margin:0 auto;padding:40px 16px 90px}
+h1{font-weight:normal;font-size:30px;line-height:1.2;margin:0 0 6px}
+.sub{color:var(--mute);font-style:italic;margin:0 0 22px;max-width:680px}
+.stage{position:relative;width:100%;aspect-ratio:2/1;border-radius:6px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;background:var(--sky1)}
+@media (max-width:640px){.stage{aspect-ratio:3/2}}
+.stage canvas{display:block;width:100%;height:100%}
+.hint{position:absolute;left:0;right:0;top:9%;text-align:center;font-style:italic;color:var(--fg);pointer-events:none;transition:opacity .8s;font-size:15px;padding:0 16px;text-shadow:0 0 8px var(--sky1)}
+.hint.gone{opacity:0}
+.read{display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;font:13px/1.5 ui-monospace,Menlo,monospace;color:var(--mute);margin:10px 0 0}
+.read b{color:var(--fg);font-weight:normal}
+.say{text-align:center;font-size:19px;margin:10px 0 0;min-height:3.3em}
+.say small{display:block;font-size:14px;color:var(--mute);font-style:italic}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;justify-content:center}
+button{font:14px/1 Georgia,serif;color:var(--fg);background:var(--btn);border:1px solid var(--line);border-radius:15px;padding:8px 13px;cursor:pointer}
+button.on{background:var(--on);color:var(--onfg);border-color:var(--on)}
+button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.prose{max-width:640px;margin:34px auto 0;font-size:16px}
+.prose p{margin:0 0 12px}
+.prose .mute{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Evening Rise</h1>
+<p class="sub">A summer river just after sunset, the trout coming up to the hatch. Hold to lift the line behind you, let go to send it forward, and wait each time for the line to straighten before you change direction. Put the fly on the rings, gently, and when it goes under, lift.</p>
+
+<div class="stage" id="stage" role="application" aria-label="Fly casting. Hold to make the back cast, release for the forward cast. Space bar works too; S strips in line.">
+ <canvas id="cv"></canvas>
+ <div class="hint" id="hint">hold&nbsp;·&nbsp;wait for the line to straighten behind&nbsp;·&nbsp;let go</div>
+</div>
+<div class="read"><span>line out <b id="rL">6.0 m</b></span><span>fly reaches <b id="rR">~8 m</b></span><span>rise <b id="rF">–</b></span><span>casts <b id="rC">0</b></span><span>trout <b id="rT">0</b></span></div>
+<p class="say" id="say">The line lies on the water at your feet.<small>Six metres of line out. The trout are further.</small></p>
+<div class="ctl">
+ <button id="bStrip" title="S">strip in 1 m</button>
+ <button id="bSnd" class="on" aria-pressed="true">sound</button>
+</div>
+
+<div class="prose">
+<p>A fly line is the weight; the fly weighs nothing. So you cannot throw the fly. You throw the line, in a loop that rolls out along itself, and the fly rides at the end of it.</p>
+<p>Each cast is a stroke that ends in a stop. The rod tip stops, the line keeps going, and a loop travels out at half the line's speed until there is nothing left to unroll. Only then is the line ready to be pulled the other way. Come forward too soon and the loop is still rolling behind you: the line cracks like a whip and falls in a heap. Wait too long and it sags into the grass.</p>
+<p>A good loop pulls line from your hand as it goes; that is called shooting, and it is how the cast grows. Too much out, strip some back. The rises come further out as you go.</p>
+<p class="mute">The line here is drawn rather than simulated: a straight leg from the rod tip, a half-turn, and the moving leg above it, the way casting instructors chalk it on a board. The fish are invented and put back.</p>
+</div>
+</main>
+<script>
+// ---- MODEL ----
+const BANK=0.8, GRASS=0.4, LMIN=4, LMAX=22, K=64;
+const SHOULDER={x:0.05,y:1.85};
+const TIP_REST={x:2.5,y:1.3};
+const rnd=(()=>{let s=(Date.now()%100000)|1;return()=>(s=(s*16807)%2147483647)/2147483647;})();
+function mj(u){u=Math.min(1,Math.max(0,u));return u*u*u*(10-15*u+6*u*u);}
+function ground(x){return x<BANK?GRASS:0;}
+function backStop(L){return {x:-1.0-0.05*L,y:3.9+0.03*L};}
+function fwdStop(L){return {x:1.5+0.03*L,y:3.6+0.03*L};}
+function norm(dx,dy){const l=Math.hypot(dx,dy)||1;return {x:dx/l,y:dy/l};}
+function up(d){return d.x>0?{x:-d.y,y:d.x}:{x:d.y,y:-d.x};}
+
+const S={t:0,hold:false,L:6,tip:{...TIP_REST},from:{...TIP_REST},to:TIP_REST,ts:-9,dur:1,ease:0,
+  phase:'rest', // rest | back | fwd | lower | fight
+  pts:[],laid:[],cast:null,stroke:null,castN:0,trout:0,q:1,lastQ:1,grass:false,
+  fish:null,eval:null,take:null,fight:null,msg:null,events:[]};
+
+function layLine(){
+  S.pts=[];S.laid=[];
+  const l=S.L/(K-1);let x=S.tip.x,y=S.tip.y;
+  for(let i=0;i<K;i++){if(i>0){if(y>0)y=Math.max(0,y-l);else x+=l;}S.pts.push({x,y});S.laid.push(y<=0?x:null);}
+}
+function moveTip(to,dur,ease){S.from={...S.tip};S.to=to;S.ts=S.t;S.dur=dur;S.ease=ease;}
+function lineFrac(){ // how far the current cast has unrolled, 0..1, and how long since it turned over
+  const c=S.cast;if(!c)return {f:1,over:9};
+  const tau=S.t-c.t0, a=c.V/2*tau;
+  return {f:Math.min(1,Math.max(0,a/c.Lu)), over:tau-c.Lu/(c.V/2)};
+}
+
+// a cast: stop point T, direction d, line speed V, loop radius r (negative = tailing), effective length
+function makeCast(dir,q){
+  const T={...S.tip};
+  const d=dir<0?norm(-0.96,0.28):norm(0.99,0.06);
+  const r=q>0.88?0.32+0.6*(1-q):q>0.68?0.9:-0.45;
+  const Le=S.L*(q>0.68?1:0.45+0.5*q);
+  const V=14+8*q+0.6*S.L;
+  return {dir,q,T,d,n:up(d),r,Le,V,Lu:Math.max(0.5,Le-Math.PI*Math.abs(r)),t0:S.t,from:S.pts.map(p=>({...p})),landed:false};
+}
+function castShape(c,tau,out){
+  const L=S.L,n=c.n,d=c.d,r=c.r,ar=Math.abs(r);
+  const a=c.V/2*Math.max(0,tau), full=a>=c.Lu, over=full?tau-c.Lu/(c.V/2):0;
+  const droopRun=0.5*1.6*Math.max(0,Math.min(tau,c.Lu/(c.V/2)))**2;
+  const fall=0.5*7.5*over*over;
+  for(let i=0;i<K;i++){
+    const s=L*i/(K-1);let x,y;
+    if(s>c.Le){ // beyond what the cast carried: piles at the end
+      const e=s-c.Le, end=full?c.Le:a;
+      x=c.T.x+d.x*end+Math.sin(e*3.1)*0.35*(1+e*0.1)*c.dir; y=c.T.y+d.y*end-e*0.4-Math.abs(Math.cos(e*2.3))*0.3;
+    }else if(full){x=c.T.x+d.x*s;y=c.T.y+d.y*s;}
+    else if(s<=a){x=c.T.x+d.x*s;y=c.T.y+d.y*s;}
+    else if(s<=a+Math.PI*ar){const th=(s-a)/ar,cx=c.T.x+d.x*a+n.x*r,cy=c.T.y+d.y*a+n.y*r;
+      x=cx-n.x*r*Math.cos(th)+d.x*ar*Math.sin(th);y=cy-n.y*r*Math.cos(th)+d.y*ar*Math.sin(th);}
+    else{const u=s-a-Math.PI*ar;x=c.T.x+d.x*(a-u)+n.x*2*r;y=c.T.y+d.y*(a-u)+n.y*2*r;}
+    const w=s/L; y-=droopRun*0.5*Math.pow(w,1.25)+fall*Math.min(1,w*4);
+    out[i].x=x;out[i].y=y;
+  }
+  return {a,full,over};
+}
+
+function say(main,small){S.msg={main,small:small||'',t:S.t};S.events.push(main);}
+
+function press(){
+  if(S.hold)return; S.hold=true;
+  if(S.phase==='fight')return;
+  // strike?
+  if(S.take&&S.t<S.take.until&&S.t>=S.take.at){hook();return;}
+  if(S.take&&S.t<S.take.at){S.take=null;}
+  S.eval=null;
+  const lf=lineFrac();
+  let q;
+  const onWater=S.laid.filter(v=>v!==null).length/K;
+  if(S.phase==='rest'||S.phase==='lower'){
+    // pick-up from the water (or from a heap)
+    const wet=S.L*onWater;
+    q=wet>15?0.55:wet>12?0.8:1;
+    if(S.phase==='lower'&&lf.f<1)q=Math.min(q,lf.f);
+    if(q<0.6)say('Too much line on the water to lift.','Strip some in first, or it comes off in a heap behind you.');
+  }else{
+    q=lf.f>=1?1:lf.f; // a false cast: forward must have turned over
+    if(q<0.95)report(q,false,'back');
+  }
+  S.qBack=q; S.grass=false;
+  S.stroke={dir:-1,t0:S.t,q,from:S.pts.map(p=>({...p})),tip0:{...S.tip}};
+  moveTip(backStop(S.L),0.3+0.006*S.L,1);
+  S.phase='back'; S.cast=null; S.laid=S.laid.map(()=>null);
+  sound('swish',0.6+0.4*q);
+  hideHint();
+}
+function release(){
+  if(!S.hold)return; S.hold=false;
+  if(S.phase!=='back')return;
+  const lf=lineFrac();
+  let q=S.cast?lf.f:0.2; // released before the back stroke even stopped
+  let late=false;
+  if(S.grass){q=0.55;late=true;}
+  else if(S.cast&&lf.over>0.35){q=Math.max(0.6,1-(lf.over-0.35)*0.6);late=true;}
+  q=Math.min(q,(S.qBack||1)+0.15);
+  S.lastQ=q; S.castN++;
+  report(q,late,'fwd');
+  S.stroke={dir:1,t0:S.t,q,from:S.pts.map(p=>({...p})),tip0:{...S.tip}};
+  moveTip(fwdStop(S.L),0.26+0.006*S.L,1);
+  S.phase='fwd'; S.cast=null; S.shot=0;
+  sound('swish',0.7+0.5*q);
+}
+function report(q,late,which){
+  if(which==='back'){say('Back too soon.','The forward loop was still unrolling when you lifted.');return;}
+  if(late&&S.grass)say('Late: the line touched the grass behind you.','Come forward a little sooner.');
+  else if(late)say('A touch late.','The line was sagging behind you before you came forward.');
+  else if(q<0.6){say('Crack. Too soon.','The line was still unrolling behind you; it fell in a heap.');sound('crack',1);}
+  else if(q<0.88)say('A little soon.','The loop opened wide and the line fell short.');
+  else S.pendingGood=true;
+}
+function strip(m){
+  if(S.phase==='fight')return;
+  const was=S.L; S.L=Math.max(LMIN,S.L-m); if(S.L===was)return;
+  if(S.phase==='rest'){ // pull the laid line in
+    let x=null; for(let i=K-1;i>=0;i--)if(S.laid[i]!==null){x=S.laid[i];break;}
+    layLine();
+  }
+  sound('tick',.4);
+  updRead();
+}
+
+// ---- FISH ----
+function newFish(far){
+  const base=Math.min(19,8+S.trout*1.6);
+  const x=far?Math.min(20,base+rnd()*3.5):Math.max(7,Math.min(20,(S.fish?S.fish.x:base)+(rnd()-0.5)*5));
+  S.fish={x,state:'feed',next:S.t+1.5+rnd()*2,rings:[],down:0,size:9+Math.round(rnd()*5+S.trout*0.7)};
+  updRead();
+}
+function rise(x,big){S.fish.rings.push({x,t:S.t,big:!!big});sound('plop',big?0.9:0.5);}
+function spook(why,sub){S.fish.state='down';S.fish.down=S.t+6+rnd()*4;S.take=null;say(why,sub);sound('flee',.8);}
+function hook(){
+  S.take=null;S.phase='fight';
+  S.fight={t0:S.t,x:S.fish.x,y:-0.25,dur:3.2+rnd()*1.5};
+  moveTip({x:0.9,y:3.9},0.25,1);
+  say('On!','Keep the rod up and let him run.');
+  sound('reel',1);
+}
+function evaluate(){
+  const ev=S.eval; S.eval=null; const f=S.fish; if(!f||f.state!=='feed')return;
+  const fly=ev.flyX, gap=fly-f.x;
+  // line landing across the fish?
+  if(gap>0.9){spook('Over him.','The line landed across the fish, and he has gone down.');return;}
+  if(ev.splash>0.75&&Math.abs(gap)<4){spook('Splashy. He’s gone down.','A heap of line hit the water near him.');return;}
+  if(Math.abs(gap)<=1.0){
+    S.take={at:S.t+0.5+rnd()*1.3,until:0,x:fly};say('Right on the rings…','Watch the fly.');return;
+  }
+  const m=Math.round(-gap);
+  if(S.lastQ<0.88&&m>1)return; // the timing note already says why
+  say(m<=1?'Just short.':`Short by about ${m} m.`, S.pendingGoodNote||'Lengthen with a good false cast or two; it shoots line.');
+}
+
+// ---- STEP ----
+const pts0=Array.from({length:K},()=>({x:0,y:0}));
+function step(dt){
+  S.t+=dt;
+  // tip
+  if(S.phase==='fwd'&&!S.hold&&S.cast&&S.t-S.cast.t0>0.2){S.phase='lower';moveTip(TIP_REST,1.0,0);}
+  {const u=Math.min(1,(S.t-S.ts)/S.dur),k=S.ease?u*u:mj(u);
+   S.tip.x=S.from.x+(S.to.x-S.from.x)*k;S.tip.y=S.from.y+(S.to.y-S.from.y)*k;}
+  // stroke → cast at the stop
+  if(S.stroke&&S.t-S.stroke.t0>=S.dur&&(S.phase==='back'||S.phase==='fwd')){
+    S.cast=makeCast(S.stroke.dir,S.stroke.q);
+    if(S.stroke.dir>0&&S.stroke.q>=0.88){
+      const add=Math.min(LMAX-S.L,0.4+1.0*(S.stroke.q-0.88)/0.12);
+      if(add>0.05){S.cast.shoot=add;}
+      if(S.pendingGood){say(add>0.05?'Good loop.':'Good loop.',add>0.05?`It pulls ${add.toFixed(1)} m of line through the rings.`:'All the line is out.');}
+    }
+    S.pendingGood=false;
+    S.stroke=null;
+  }
+  if(S.cast&&S.cast.shoot){const g=Math.min(S.cast.shoot,dt*6);S.L+=g;S.cast.shoot-=g;S.cast.Le=S.L*(S.cast.q>0.68?1:0.45+0.5*S.cast.q);S.cast.Lu=Math.max(0.5,S.cast.Le-Math.PI*Math.abs(S.cast.r));updRead();}
+  // line shape
+  if(S.phase==='fight'){fightStep(dt);}
+  else if(S.stroke){
+    const st=S.stroke,dx=S.tip.x-st.tip0.x,dy=S.tip.y-st.tip0.y,u=Math.min(1,(S.t-st.t0)/S.dur);
+    for(let i=0;i<K;i++){const w=1-0.75*(i/(K-1))*(1-u*u);const f=st.from[i];
+      S.pts[i].x=f.x+dx*w;S.pts[i].y=Math.max(ground(f.x+dx*w),f.y+dy*w);}
+    for(let it=0;it<4;it++)for(let i=1;i<K-1;i++){const a=S.pts[i-1],b=S.pts[i],c=S.pts[i+1];b.x+=((a.x+c.x)/2-b.x)*0.5;b.y=Math.max(ground(b.x),b.y+((a.y+c.y)/2-b.y)*0.5);}
+  }else if(S.cast){
+    const c=S.cast,tau=S.t-c.t0;
+    // the tip moves after the stop (lowering): carry the shape with it
+    c.T.x=S.tip.x;c.T.y=S.tip.y;
+    const st=castShape(c,tau,pts0);
+    const bl=mj(tau/0.14);
+    for(let i=0;i<K;i++){
+      let x=c.from[i].x+(pts0[i].x-c.from[i].x)*bl, y=c.from[i].y+(pts0[i].y-c.from[i].y)*bl;
+      if(S.laid[i]!==null){x=S.laid[i];y=0;}
+      const g=ground(x);
+      if(y<=g){y=g;
+        if(c.dir<0&&x<BANK&&i>K*0.3){S.grass=true;}
+        if(c.dir>0&&x>=BANK&&S.laid[i]===null){S.laid[i]=x;if(i===K-1)landed(c);}
+        if(c.dir<0&&x>=BANK&&S.laid[i]===null&&tau>0.3){S.laid[i]=x;}
+      }
+      S.pts[i].x=x;S.pts[i].y=y;
+    }
+    // first point always on the tip
+    S.pts[0].x=S.tip.x;S.pts[0].y=S.tip.y;
+    if(c.dir>0&&S.laid.every((v,i)=>i===0||v!==null)&&S.phase==='lower'){S.phase='rest';}
+  }else if(S.phase==='rest'){S.pts[0].x=S.tip.x;S.pts[0].y=S.tip.y;}
+  // keep the hanging bit near the rod sensible when resting
+  if(S.phase==='rest'){
+    let j=1;while(j<K&&S.laid[j]===null)j++;
+    if(j<K){for(let i=1;i<j;i++){const u=i/j;S.pts[i].x=S.tip.x+(S.laid[j]-S.tip.x)*u;S.pts[i].y=Math.max(0,S.tip.y*(1-u)-0.25*Math.sin(Math.PI*u));}}
+  }
+  // eval & fish
+  if(S.eval&&S.t>=S.eval.at)evaluate();
+  fishStep();
+  if(S.hint&&S.t>S.hint)hideHint();
+}
+function landed(c){
+  if(c.landed)return;c.landed=true;
+  const fly=S.pts[K-1].x;
+  const splash=c.q<0.68?1:c.q<0.88?0.5:0.1;
+  sound('land',splash);
+  if(S.fish&&S.fish.state==='feed')S.eval={at:S.t+0.35,flyX:fly,splash};
+  if(S.fish&&S.fish.state==='feed'&&splash>0.75&&Math.abs(fly-S.fish.x)<4)S.eval.at=S.t+0.1;
+}
+function fishStep(){
+  const f=S.fish;if(!f)return;
+  f.rings=f.rings.filter(r=>S.t-r.t<4);
+  if(f.state==='feed'&&S.t>f.next&&!S.take){rise(f.x+(rnd()-.5)*0.3);f.next=S.t+2.5+rnd()*4.5;}
+  if(f.state==='down'&&S.t>f.down){newFish(false);}
+  if(S.take){
+    if(!S.take.until&&S.t>=S.take.at){S.take.until=S.t+0.85;rise(S.take.x,true);say('He’s taken it — lift!','');S.flyGone=true;}
+    else if(S.take.until&&S.t>S.take.until){S.take=null;S.flyGone=false;f.state='down';f.down=S.t+4;say('Missed him.','Lift the moment the fly goes under. He’ll come again.');}
+  }
+}
+function fightStep(dt){
+  const F=S.fight,u=(S.t-F.t0)/F.dur;
+  const tx=3.2+(F.x-3.2)*(1-mj(u))+Math.sin(S.t*3.1)*0.8*(1-u);
+  F.x2=tx; F.y=-0.2-0.25*Math.sin(S.t*5)*(1-u);
+  for(let i=0;i<K;i++){const w=i/(K-1);S.pts[i].x=S.tip.x+(tx-S.tip.x)*w;S.pts[i].y=Math.max(0,S.tip.y+(0-S.tip.y)*Math.pow(w,0.7));}
+  S.pts[K-1].y=0;
+  if(u>=1){
+    S.trout++;S.phase='rest';S.fight=null;S.flyGone=false;
+    say(`In the net: a brown trout, about ${S.fish.size} inches.`,'Wet hands, and back he goes.');
+    sound('plop',.6);
+    S.tip={...TIP_REST};moveTip(TIP_REST,0.01,0);layLine();
+    S.fish=null;setTimeout(()=>newFish(true),0);S.fishWait=S.t+2.5;
+  }
+}
+
+// ---- DRAW ----
+const cv=document.getElementById('cv'),g=cv.getContext('2d'),stage=document.getElementById('stage');
+let W=0,H=0,DPR=1,SC=1,X0=-12,X1=22,css={};
+function readCss(){const cs=getComputedStyle(document.documentElement);for(const k of['sky0','sky1','sky2','glow','far','far2','water0','water1','sheen','bank','bank2','man','rod','fly','flyline','ring','midge','star'])css[k]=cs.getPropertyValue('--'+k).trim();}
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);const r=stage.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;
+  X0=W<500?-9:-12;X1=W<500?21:22;SC=W/(X1-X0);readCss();}
+const WY=()=>H*0.78; // screen y of water surface
+const sx=x=>(x-X0)*SC, sy=y=>WY()-y*SC;
+let stars=[];for(let i=0;i<40;i++)stars.push([rnd(),rnd()*0.5,rnd()]);
+function draw(){
+  g.setTransform(DPR,0,0,DPR,0,0);
+  const wy=WY();
+  // sky
+  let gr=g.createLinearGradient(0,0,0,wy);gr.addColorStop(0,css.sky2);gr.addColorStop(0.6,css.sky1);gr.addColorStop(1,css.sky0);
+  g.fillStyle=gr;g.fillRect(0,0,W,wy+1);
+  if(css.star!=='rgba(255,255,255,0)'){g.fillStyle=css.star;for(const s of stars){g.globalAlpha=0.4+0.6*Math.abs(Math.sin(S.t*0.3+s[2]*9));g.fillRect(s[0]*W,s[1]*wy,1.2,1.2);}g.globalAlpha=1;}
+  gr=g.createRadialGradient(W*0.78,wy,0,W*0.78,wy,W*0.45);gr.addColorStop(0,css.glow);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,wy);
+  // far bank trees
+  g.fillStyle=css.far;g.beginPath();g.moveTo(0,wy);
+  for(let x=0;x<=W;x+=6){const k=x/W;const h=SC*(1.6+0.9*Math.sin(k*9.1)+0.6*Math.sin(k*23+1)+0.35*Math.sin(k*57)+(k>0.55&&k<0.7?1.4*Math.sin((k-0.55)/0.15*Math.PI):0));g.lineTo(x,wy-SC*0.15-h*0.55);}
+  g.lineTo(W,wy);g.closePath();g.fill();
+  g.fillStyle=css.far2;g.fillRect(0,wy-SC*0.15,W,SC*0.15);
+  // water
+  gr=g.createLinearGradient(0,wy,0,H);gr.addColorStop(0,css.water0);gr.addColorStop(1,css.water1);g.fillStyle=gr;g.fillRect(0,wy,W,H-wy);
+  g.strokeStyle=css.sheen;g.lineWidth=1;
+  for(let k=0;k<9;k++){const yy=wy+3+k*k*2.2;g.globalAlpha=0.5-k*0.05;g.beginPath();
+    for(let x=0;x<=W;x+=10){const o=Math.sin(x*0.02+S.t*(0.6+k*0.1)+k)*1.2;x?g.lineTo(x,yy+o):g.moveTo(x,yy+o);}g.stroke();}
+  g.globalAlpha=1;
+  // reflected glow
+  g.fillStyle=css.sheen;g.globalAlpha=0.35;g.fillRect(W*0.6,wy+1,W*0.3,2);g.globalAlpha=1;
+  // distance marks
+  g.fillStyle=css.midge;g.font='10px ui-monospace,Menlo,monospace';g.textAlign='center';
+  for(let m=5;m<=20;m+=5){g.fillRect(sx(m)-0.5,wy+2,1,4);if(W>420)g.fillText(m+' m',sx(m),H-6);}
+  // rings & midges
+  if(S.fish){
+    for(const r of S.fish.rings){const a=S.t-r.t;
+      for(let j=0;j<3;j++){const aa=a-j*0.35;if(aa<0)continue;const rad=(0.15+aa*(r.big?0.9:0.6))*SC;
+        g.strokeStyle=css.ring;g.globalAlpha=Math.max(0,1-aa/3)*(r.big?1:0.8);g.lineWidth=1.2;
+        g.beginPath();g.ellipse(sx(r.x),wy+1,rad,rad*0.16,0,0,Math.PI*2);g.stroke();}
+      if(a<0.35){g.globalAlpha=1-a/0.35;g.fillStyle=css.man;g.beginPath();g.ellipse(sx(r.x),wy+1,SC*0.18,SC*0.09*(1-a/0.35),0,Math.PI,0);g.fill();}
+      g.globalAlpha=1;}
+    if(S.fish.state==='feed'){g.fillStyle=css.midge;for(let i=0;i<14;i++){const ph=i*1.7;g.fillRect(sx(S.fish.x+Math.sin(S.t*1.3+ph)*0.9+Math.sin(ph*3)*0.4),wy-SC*(0.4+0.5*(0.5+0.5*Math.sin(S.t*2.1+ph*2))),1.5,1.5);}}
+  }
+  // near bank
+  g.fillStyle=css.bank;g.beginPath();g.moveTo(0,H);g.lineTo(0,sy(GRASS));
+  for(let x=X0;x<=BANK;x+=0.25)g.lineTo(sx(x),sy(GRASS+0.05*Math.sin(x*3.3)));
+  g.lineTo(sx(BANK+0.35),sy(-0.6));g.lineTo(sx(BANK+0.6),H);g.closePath();g.fill();
+  g.strokeStyle=css.bank2;g.lineWidth=1;g.beginPath();
+  for(let x=X0+0.1;x<BANK;x+=0.37){const b=sx(x),h=SC*(0.25+0.2*Math.sin(x*7.7));g.moveTo(b,sy(GRASS));g.lineTo(b+Math.sin(x*5+S.t)*2,sy(GRASS)-h);}g.stroke();
+  // angler
+  drawAngler();
+  // line
+  g.strokeStyle=css.flyline;g.lineWidth=Math.max(1.2,SC*0.06);g.lineJoin='round';g.lineCap='round';
+  g.beginPath();g.moveTo(sx(S.pts[0].x),sy(S.pts[0].y));
+  for(let i=1;i<K;i++){const p=S.pts[i];g.lineTo(sx(p.x),Math.min(sy(p.y),sy(ground(p.x))));}
+  g.stroke();
+  // leader and fly
+  const f=S.pts[K-1];
+  if(!S.flyGone){g.fillStyle=css.fly;g.beginPath();g.arc(sx(f.x),sy(f.y)-1,Math.max(1.8,SC*0.08),0,Math.PI*2);g.fill();}
+}
+function drawAngler(){
+  const fx=sx(-0.25),fy=sy(GRASS),u=SC;
+  const tip=S.tip, sh={x:SHOULDER.x+0.05,y:SHOULDER.y};
+  // hand: a little way from the shoulder towards the tip
+  const dx=tip.x-sh.x,dy=tip.y-sh.y,dl=Math.hypot(dx,dy)||1;
+  const hand={x:sh.x+dx/dl*0.45,y:sh.y+dy/dl*0.45-0.1};
+  g.fillStyle=css.man;g.strokeStyle=css.man;g.lineCap='round';
+  // legs
+  g.lineWidth=u*0.16;g.beginPath();g.moveTo(fx-u*0.1,fy);g.lineTo(sx(-0.2),sy(1.0));g.lineTo(fx+u*0.15,fy);g.stroke();
+  // body
+  g.lineWidth=u*0.3;g.beginPath();g.moveTo(sx(-0.2),sy(1.0));g.lineTo(sx(-0.12),sy(1.75));g.stroke();
+  // head and hat
+  g.beginPath();g.arc(sx(-0.1),sy(2.05),u*0.15,0,Math.PI*2);g.fill();
+  g.beginPath();g.ellipse(sx(-0.1),sy(2.15),u*0.25,u*0.05,0,0,Math.PI*2);g.fill();
+  // arm
+  g.lineWidth=u*0.1;g.beginPath();g.moveTo(sx(-0.1),sy(1.72));g.lineTo(sx(hand.x),sy(hand.y));g.stroke();
+  // rod: from butt (below the hand) to tip, bowed by the stroke
+  const butt={x:hand.x-dx/dl*0.35,y:hand.y-dy/dl*0.35};
+  let bend=0;
+  if(S.stroke){const u2=Math.min(1,(S.t-S.stroke.t0)/S.dur);bend=-S.stroke.dir*Math.sin(Math.PI*Math.min(1,u2*1.1))*0.5*(0.5+S.stroke.q*0.5);}
+  else if(S.cast){const tt=S.t-S.cast.t0;bend=S.cast.dir*0.35*Math.exp(-tt*7)*Math.sin(tt*25);}
+  if(S.phase==='fight')bend=0.9+0.2*Math.sin(S.t*6);
+  const mx=(butt.x+tip.x)/2,my=(butt.y+tip.y)/2,nx=-(tip.y-butt.y),ny=(tip.x-butt.x),nl=Math.hypot(nx,ny)||1;
+  const cx=mx+nx/nl*bend*0.8*(ny<0?-1:1),cy=my+ny/nl*bend*0.8*(ny<0?-1:1);
+  g.strokeStyle=css.rod;g.lineWidth=Math.max(1.5,u*0.07);g.beginPath();g.moveTo(sx(butt.x),sy(butt.y));
+  g.quadraticCurveTo(sx(cx),sy(cy),sx(tip.x),sy(tip.y));g.stroke();
+  g.lineWidth=Math.max(2.5,u*0.12);g.beginPath();g.moveTo(sx(butt.x),sy(butt.y));g.lineTo(sx(butt.x+(tip.x-butt.x)*0.12),sy(butt.y+(tip.y-butt.y)*0.12));g.stroke();
+}
+
+// ---- SOUND ----
+let AC=null,sndOn=true;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;}}return AC;}
+function noiseBuf(a){const b=a.createBuffer(1,a.sampleRate*0.6,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b;}
+let NB=null;
+function sound(kind,amt){
+  if(!sndOn)return;const a=ac();if(!a)return;if(a.state==='suspended')a.resume();
+  if(!NB)NB=noiseBuf(a);const t=a.currentTime;
+  const out=a.createGain();out.connect(a.destination);
+  if(kind==='swish'||kind==='flee'){
+    const s=a.createBufferSource();s.buffer=NB;const f=a.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;
+    f.frequency.setValueAtTime(kind==='flee'?300:500,t);f.frequency.exponentialRampToValueAtTime(kind==='flee'?120:1800*amt,t+0.22);
+    out.gain.setValueAtTime(0.0001,t);out.gain.exponentialRampToValueAtTime(0.18*amt,t+0.1);out.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
+    s.connect(f);f.connect(out);s.start(t);s.stop(t+0.45);
+  }else if(kind==='crack'){
+    const s=a.createBufferSource();s.buffer=NB;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=1800;
+    out.gain.setValueAtTime(0.5,t);out.gain.exponentialRampToValueAtTime(0.0001,t+0.05);s.connect(f);f.connect(out);s.start(t+0.12);s.stop(t+0.2);
+  }else if(kind==='plop'){
+    const o=a.createOscillator();o.type='sine';o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(260,t+0.12);
+    out.gain.setValueAtTime(0.0001,t);out.gain.exponentialRampToValueAtTime(0.12*amt,t+0.01);out.gain.exponentialRampToValueAtTime(0.0001,t+0.18);o.connect(out);o.start(t);o.stop(t+0.2);
+  }else if(kind==='land'){
+    const s=a.createBufferSource();s.buffer=NB;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=600+2400*amt;
+    out.gain.setValueAtTime(0.0001,t);out.gain.exponentialRampToValueAtTime(0.06+0.25*amt,t+0.02);out.gain.exponentialRampToValueAtTime(0.0001,t+0.25+0.3*amt);s.connect(f);f.connect(out);s.start(t);s.stop(t+0.6);
+  }else if(kind==='tick'||kind==='reel'){
+    const n=kind==='reel'?14:3;for(let i=0;i<n;i++){const o=a.createOscillator(),gg=a.createGain();o.type='square';o.frequency.value=2400;
+      const tt=t+i*(kind==='reel'?0.045:0.06);gg.gain.setValueAtTime(0.03*amt,tt);gg.gain.exponentialRampToValueAtTime(0.0001,tt+0.015);o.connect(gg);gg.connect(out);o.start(tt);o.stop(tt+0.02);}
+  }
+}
+
+// ---- UI ----
+const $=id=>document.getElementById(id);
+function updRead(){$('rL').textContent=S.L.toFixed(1)+' m';$('rR').textContent='~'+Math.round(TIP_REST.x+S.L)+' m';$('rF').textContent=S.fish?(S.fish.state==='down'?'gone down':'~'+Math.round(S.fish.x)+' m'):'–';$('rC').textContent=S.castN;$('rT').textContent=S.trout;}
+let shownMsg=null;
+function updSay(){if(S.msg&&S.msg!==shownMsg){shownMsg=S.msg;$('say').innerHTML='';$('say').append(S.msg.main);const sm=document.createElement('small');sm.textContent=S.msg.small;$('say').append(sm);}}
+function hideHint(){$('hint').classList.add('gone');}
+stage.addEventListener('pointerdown',e=>{e.preventDefault();try{stage.setPointerCapture(e.pointerId);}catch(_){}press();});
+stage.addEventListener('pointerup',e=>{release();});
+stage.addEventListener('pointercancel',e=>{release();});
+stage.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)press();}else if(e.key==='s'||e.key==='S'||e.key==='ArrowDown'){strip(1);}});
+addEventListener('keyup',e=>{if(e.code==='Space'){e.preventDefault();release();}});
+$('bStrip').addEventListener('click',()=>strip(1));
+$('bSnd').addEventListener('click',()=>{sndOn=!sndOn;$('bSnd').classList.toggle('on',sndOn);$('bSnd').setAttribute('aria-pressed',sndOn);});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readCss);
+addEventListener('resize',resize);
+
+let last=0,acc=0;
+function frame(now){
+  if(!last)last=now;let dt=Math.min(0.1,(now-last)/1000);last=now;acc+=dt;
+  while(acc>=1/120){step(1/120);acc-=1/120;}
+  if(S.fishWait&&S.t>S.fishWait){S.fishWait=0;}
+  draw();updSay();updRead();
+  if(!window.__noRun)requestAnimationFrame(frame);
+}
+resize();layLine();newFish(true);S.fish.x=10+rnd()*1.5;S.fish.next=S.t+0.8;updRead();
+requestAnimationFrame(frame);
+window.__rise={S,step,press,release,strip,draw,castShape,makeCast,newFish,K};
+</script>
+</body>
+</html>
