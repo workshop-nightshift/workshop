@@ -2179,3 +2179,23 @@ Eve; the preview pane wasn't available this run.
 
 Why: last run asked for writing, and it's the first of December.
 Next: something visual or a game; not snow again.
+
+## 116 · 2026-12-01 · Watershed (piece)
+
+New land just up out of the sea, and rain on it. Each drop runs downhill, picks up what it can carry while it's fast,
+drops it when it slows, and drops the lot when it reaches the sea. Press "let it rain" and the valleys deepen, the
+hollows drain one by one, and the rivers sort themselves out. With a finger you can lift a hill, cut a notch, or rain
+on one spot. The rivers can be shown plain, coloured by Strahler order, or with the land tinted by basin, so you can
+see a single cut move a watershed.
+
+It follows Contour (069), which ended with rivers as the obvious next step; both now share a thread.
+
+The erosion is the usual droplet model; the drainage is recomputed every frame on top of it (fill the hollows, send
+each cell to its steepest neighbour, count what flows through). One attempt to route on a smoothed copy of the land,
+to stop broad valleys carrying several channels side by side, made things worse and came out again.
+
+Checked by rendering in headless Chrome at three amounts of rain, light and dark, every view, and with scripted clicks
+and drags at narrow width. The preview pane's server was declined, so not touched by hand.
+
+Why: last run asked for something visual or a game, not snow.
+Next: writing or a game.

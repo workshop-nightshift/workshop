@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Watershed</title>
+<style>
+:root{--bg:#ece8de;--paper:#f7f3e8;--fg:#221f1a;--mute:#766f61;--rule:#d4cbb6;--river:#2f6f9a;--acc:#b0432f;
+--o1:#7fb3cf;--o2:#3f8fbd;--o3:#2a6aa0;--o4:#6b4aa0;--o5:#b0432f;--o6:#7a1f1a}
+@media (prefers-color-scheme:dark){:root{--bg:#131311;--paper:#1e1c18;--fg:#e8e2d3;--mute:#9a9282;--rule:#3a352c;--river:#7cc0ea;--acc:#ef8a6a;
+--o1:#4c7d96;--o2:#69a9d2;--o3:#9fd0f0;--o4:#c2a3f0;--o5:#f09a7a;--o6:#ffd0a0}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:15.5px/1.55 Georgia,"Iowan Old Style",serif;padding:20px 16px 90px;display:flex;justify-content:center}
+main{width:100%;max-width:720px}
+h1{font-size:24px;font-weight:normal;margin:0;letter-spacing:.03em}
+.sub{color:var(--mute);margin:2px 0 10px;font-style:italic}
+p{margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 10px;font-size:14px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:5px;overflow:hidden}
+.seg button,.btn{font:inherit;font-size:14px;background:var(--paper);color:var(--fg);border:0;padding:5px 11px;cursor:pointer;touch-action:manipulation}
+.btn{border:1px solid var(--rule);border-radius:5px}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true],.btn[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.wrap{position:relative;width:100%;aspect-ratio:1/1;border:1px solid var(--rule);border-radius:4px;overflow:hidden;background:var(--paper)}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.read{font-size:14px;color:var(--mute);margin:8px 0 14px;min-height:2.6em}
+.read b{color:var(--fg);font-weight:normal}
+.legend{display:none;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:-6px 0 12px}
+.legend.on{display:flex}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{display:inline-block;width:18px;border-top:3px solid}
+.notes{font-size:14.5px;color:var(--mute);border-top:1px solid var(--rule);padding-top:12px;margin-top:6px}
+.notes p{margin:0 0 10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Watershed</h1>
+<p class="sub">new land, and the rain that finds its way off it</p>
+<p>The land has just come up out of the sea and nothing has drained it yet. Let it rain. Each drop runs
+downhill, picks up what it can carry while it is fast, and drops it when it slows; in the sea it drops the lot.
+Lift a hill with your finger, cut a notch, and watch the rivers find the new way down.</p>
+
+<div class="bar">
+  <button class="btn" id="rain" aria-pressed="false">Let it rain</button>
+  <span class="seg" role="group" aria-label="Finger">
+    <button data-tool="lift" aria-pressed="true">lift</button><button data-tool="cut" aria-pressed="false">cut</button><button data-tool="shower" aria-pressed="false">shower</button>
+  </span>
+  <span class="seg" role="group" aria-label="Rivers">
+    <button data-show="rivers" aria-pressed="true">rivers</button><button data-show="order" aria-pressed="false">by order</button><button data-show="basins" aria-pressed="false">basins</button>
+  </span>
+  <button class="btn" id="contours" aria-pressed="false">contours</button>
+  <button class="btn" id="fresh">new land</button>
+</div>
+<div class="wrap"><canvas id="c" aria-label="A shaded map of land and sea with rivers"></canvas></div>
+<div class="read" id="read"></div>
+<div class="legend" id="legend"></div>
+
+<div class="notes">
+<p>A river's <i>order</i> is Strahler's count: every stream that starts from nothing is first order, two first-order streams
+meeting make a second, two seconds a third. A first meeting a third changes nothing. The order goes up slowly; a big
+river after a long night of rain is fourth or fifth.</p>
+<p>A <i>basin</i> is all the land whose rain leaves by one mouth. The lines between them are the watersheds, and you
+can move one with a single cut.</p>
+<p>Hollows with no way out fill up into lakes before they spill. Rain keeps cutting their outlets down, so most of them
+drain in the end.</p>
+</div>
+</main>
+<script>
+(function(){
+"use strict";
+var N=128, NN=N*N, SEA=0;
+var H=new Float32Array(NN), F=new Float32Array(NN), rcv=new Int32Array(NN), acc=new Float32Array(NN),
+    ord=new Uint8Array(NN), basin=new Int32Array(NN), order=new Int32Array(NN), nOrder=0;
+var S={seed:1, drops:0, raining:false, tool:"lift", show:"rivers", contours:false, trails:[], dirty:true, stats:null};
+
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var R=rng(7);
+
+// ---------- terrain ----------
+function makeNoise(seed){
+  var r=rng(seed), G=[];
+  for(var o=0;o<6;o++){var s=4<<o,g=new Float32Array((s+1)*(s+1));for(var i=0;i<g.length;i++)g[i]=r();G.push({s:s,g:g});}
+  return function(x,y){ // x,y in 0..1
+    x=x<0?0:x>0.9999?0.9999:x; y=y<0?0:y>0.9999?0.9999:y;
+    var v=0,a=1,t=0;
+    for(var o=0;o<G.length;o++){var s=G[o].s,g=G[o].g,fx=x*s,fy=y*s,ix=Math.min(s-1,fx|0),iy=Math.min(s-1,fy|0),
+      u=fx-ix,w=fy-iy;u=u*u*(3-2*u);w=w*w*(3-2*w);
+      var a00=g[iy*(s+1)+ix],a10=g[iy*(s+1)+ix+1],a01=g[(iy+1)*(s+1)+ix],a11=g[(iy+1)*(s+1)+ix+1];
+      v+=a*((a00*(1-u)+a10*u)*(1-w)+(a01*(1-u)+a11*u)*w);t+=a;a*=0.5;}
+    return v/t;
+  };
+}
+function fresh(seed){
+  S.seed=seed; var nz=makeNoise(seed), nz2=makeNoise(seed*7+3), r=rng(seed*13+1);
+  var cx=0.25+0.5*r();               // where the main ridge sits
+  var coast=0.80+0.06*r();
+  for(var y=0;y<N;y++)for(var x=0;x<N;x++){
+    var u=x/(N-1), v=y/(N-1);
+    var n=nz(u,v), n2=nz2(u*0.8+.1,v*0.8+.1);
+    var c=coast+0.10*(n2-0.5)+0.05*Math.sin(u*7+seed);
+    var rise=(c-v);                                  // > 0 inland
+    var ridge=1-Math.min(1,Math.abs(u-cx-0.15*(n2-.5))*2.2);
+    var h=rise*26 + (n-0.5)*22 + ridge*ridge*9*Math.max(0,1-v) + 2;
+    if(rise<0) h=rise*40 + (n-0.5)*4;                // shelf and sea floor
+    // walls at the three land edges, so rain only leaves by the sea
+    var e=Math.min(u,1-u,v); if(e<0.08 && rise>0) h+= (0.08-e)*(0.08-e)*1400;
+    H[y*N+x]=h;
+  }
+  S.drops=0; S.trails=[]; S.dirty=true;
+}
+
+// ---------- erosion (droplets) ----------
+var P={inertia:0.06, cap:7, minCap:0.02, erode:0.4, deposit:0.3, evap:0.015, grav:4, life:60, rad:3};
+var brush=[], bw=[];
+(function(){var r=P.rad, s=0; for(var dy=-r;dy<=r;dy++)for(var dx=-r;dx<=r;dx++){var d=Math.sqrt(dx*dx+dy*dy);if(d<r){brush.push([dx,dy]);bw.push(r-d);s+=r-d;}} for(var i=0;i<bw.length;i++)bw[i]/=s;})();
+function hg(x,y,out){
+  var ix=x|0, iy=y|0, u=x-ix, v=y-iy, i=iy*N+ix;
+  var a=H[i],b=H[i+1],c=H[i+N],d=H[i+N+1];
+  out[0]=(b-a)*(1-v)+(d-c)*v; out[1]=(c-a)*(1-u)+(d-b)*u;
+  out[2]=a*(1-u)*(1-v)+b*u*(1-v)+c*(1-u)*v+d*u*v;
+}
+var g0=[0,0,0], g1=[0,0,0];
+function drop(x,y,trail){
+  var dx=0,dy=0,sp=1,w=1,sed=0;
+  for(var l=0;l<P.life;l++){
+    var ix=x|0, iy=y|0, u=x-ix, v=y-iy;
+    hg(x,y,g0);
+    dx=dx*P.inertia-g0[0]*(1-P.inertia); dy=dy*P.inertia-g0[1]*(1-P.inertia);
+    var len=Math.hypot(dx,dy); if(len<1e-9)break; dx/=len; dy/=len;
+    var nx=x+dx, ny=y+dy;
+    if(nx<1||ny<1||nx>=N-2||ny>=N-2)break;
+    hg(nx,ny,g1); var dh=g1[2]-g0[2];
+    var i=iy*N+ix;
+    if(g0[2]<SEA){ // reached the sea: let it all settle here
+      depo(i,u,v,sed*0.6); var j=(ny|0)*N+(nx|0); depo(j,nx-(nx|0),ny-(ny|0),sed*0.4); sed=0; break;
+    }
+    var cap=Math.max(-dh*sp*w*P.cap,P.minCap);
+    if(sed>cap||dh>0){
+      var amt=dh>0?Math.min(dh,sed):(sed-cap)*P.deposit; sed-=amt; depo(i,u,v,amt);
+    }else{
+      var e=Math.min((cap-sed)*P.erode,-dh);
+      for(var k=0;k<brush.length;k++){var bx=ix+brush[k][0],by=iy+brush[k][1];if(bx<0||by<0||bx>=N||by>=N)continue;H[by*N+bx]-=e*bw[k];}
+      sed+=e;
+    }
+    sp=Math.sqrt(Math.max(0,sp*sp+dh*P.grav)); w*=1-P.evap;
+    if(trail)trail.push(x,y);
+    x=nx;y=ny;
+  }
+}
+function depo(i,u,v,a){H[i]+=a*(1-u)*(1-v);H[i+1]+=a*u*(1-v);H[i+N]+=a*(1-u)*v;H[i+N+1]+=a*u*v;}
+function rain(n,cx,cy,rad){
+  for(var k=0;k<n;k++){
+    var x,y,tries=0;
+    do{ if(cx!=null){var a=R()*6.283,r=Math.sqrt(R())*rad;x=cx+Math.cos(a)*r;y=cy+Math.sin(a)*r;}
+        else{x=2+R()*(N-5);y=2+R()*(N-5);} tries++; }
+    while(tries<6&&(x<2||y<2||x>N-3||y>N-3||H[(y|0)*N+(x|0)]<SEA));
+    if(x<2||y<2||x>N-3||y>N-3)continue;
+    var t=null; if(k<3){t=[];S.trails.push({p:t,age:0});}
+    drop(x,y,t);
+  }
+  S.drops+=n; S.dirty=true;
+  if(S.trails.length>60)S.trails.splice(0,S.trails.length-60);
+}
+
+// ---------- drainage: priority flood, D8, accumulation, Strahler ----------
+var heap=new Int32Array(NN), hn=0, done=new Uint8Array(NN);
+function hpush(i){var k=hn++;heap[k]=i;while(k>0){var p=(k-1)>>1;if(F[heap[p]]<=F[i])break;heap[k]=heap[p];k=p;}heap[k]=i;}
+function hpop(){var top=heap[0],last=heap[--hn],k=0;for(;;){var c=2*k+1;if(c>=hn)break;if(c+1<hn&&F[heap[c+1]]<F[heap[c]])c++;if(F[heap[c]]>=F[last])break;heap[k]=heap[c];k=c;}heap[k]=last;return top;}
+var DX=[1,-1,0,0,1,1,-1,-1], DY=[0,0,1,-1,1,-1,1,-1], DD=[1,1,1,1,1.414,1.414,1.414,1.414];
+var RIV=45; // cells draining to a point before it shows as a river
+function drain(){
+  done.fill(0); hn=0; nOrder=0;
+  for(var i=0;i<NN;i++){F[i]=H[i]; if(H[i]<SEA){done[i]=1;hpush(i);}}
+  while(hn){
+    var i=hpop(); order[nOrder++]=i;
+    var x=i%N,y=(i/N)|0;
+    for(var k=0;k<8;k++){var a=x+DX[k],b=y+DY[k];if(a<0||b<0||a>=N||b>=N)continue;var j=b*N+a;if(done[j])continue;done[j]=1;
+      if(F[j]<=F[i]+1e-4)F[j]=F[i]+1e-4; hpush(j);}
+  }
+  // receivers on the filled surface
+  for(var n=0;n<nOrder;n++){var i=order[n];rcv[i]=-1;if(H[i]<SEA)continue;
+    var x=i%N,y=(i/N)|0,best=0,bj=-1;
+    for(var k=0;k<8;k++){var a=x+DX[k],b=y+DY[k];if(a<0||b<0||a>=N||b>=N)continue;var j=b*N+a;var s=(F[i]-F[j])/DD[k];if(s>best){best=s;bj=j;}}
+    rcv[i]=bj;}
+  acc.fill(0); var best=new Uint8Array(NN), cnt=new Uint8Array(NN);
+  for(var i=0;i<NN;i++)if(H[i]>=SEA)acc[i]=1;
+  for(var n=nOrder-1;n>=0;n--){var i=order[n],r=rcv[i];if(r>=0)acc[r]+=acc[i];}
+  // Strahler (upstream first)
+  ord.fill(0);
+  for(var n=nOrder-1;n>=0;n--){var i=order[n];if(acc[i]<RIV||H[i]<SEA)continue;
+    var o=best[i]===0?1:(cnt[i]>=2?best[i]+1:best[i]); ord[i]=o;
+    var r=rcv[i]; if(r>=0&&H[r]>=SEA&&acc[r]>=RIV){if(o>best[r]){best[r]=o;cnt[r]=1;}else if(o===best[r])cnt[r]++;}}
+  // basins: label by mouth (downstream first)
+  var mouths=[];
+  for(var n=0;n<nOrder;n++){var i=order[n];if(H[i]<SEA){basin[i]=-1;continue;}var r=rcv[i];
+    if(r<0||H[r]<SEA){basin[i]=mouths.length;mouths.push({i:i,a:acc[i]});}else basin[i]=basin[r];}
+  var land=0,lakeCells=0; for(var i=0;i<NN;i++)if(H[i]>=SEA){land++; if(F[i]-H[i]>0.15)lakeCells++;}
+  // lakes as connected groups
+  var lakes=0, seen=new Uint8Array(NN), st=[];
+  for(var i=0;i<NN;i++){if(seen[i]||H[i]<SEA||F[i]-H[i]<=0.15)continue;var sz=0;st.push(i);seen[i]=1;
+    while(st.length){var c=st.pop();sz++;var x=c%N,y=(c/N)|0;for(var k=0;k<4;k++){var a=x+DX[k],b=y+DY[k];if(a<0||b<0||a>=N||b>=N)continue;var j=b*N+a;if(!seen[j]&&H[j]>=SEA&&F[j]-H[j]>0.15){seen[j]=1;st.push(j);}}}
+    if(sz>=3)lakes++;}
+  mouths.sort(function(a,b){return b.a-a.a;});
+  var big=mouths[0], maxO=0; for(var i=0;i<NN;i++)if(ord[i]>maxO)maxO=ord[i];
+  var bigO=0; if(big){ // order at the biggest river's mouth
+    bigO=ord[big.i]; }
+  var rivers=0; for(var m=0;m<mouths.length;m++)if(mouths[m].a>=RIV)rivers++;
+  S.stats={land:land, big:big?big.a/land:0, bigO:bigO, maxO:maxO, rivers:rivers, lakes:lakes, mouths:mouths};
+  // basin colours: rank by size
+  S.brank=new Int32Array(mouths.length+1); var idx=mouths.map(function(m,k){return k;});
+  var byMouth={}; for(var k=0;k<mouths.length;k++)byMouth[mouths[k].i]=k;
+  for(var i=0;i<NN;i++)if(basin[i]>=0){/* map label->rank lazily below */}
+  S.rankOf=function(lbl){return lbl;};
+  // labels were assigned in flood order; convert to size rank
+  var lblMouth=[]; for(var n=0;n<nOrder;n++){var i=order[n];if(H[i]<SEA)continue;var r=rcv[i];if(r<0||H[r]<SEA)lblMouth.push(i);}
+  var rank=new Int32Array(lblMouth.length); for(var l=0;l<lblMouth.length;l++)rank[l]=byMouth[lblMouth[l]];
+  for(var i=0;i<NN;i++)if(basin[i]>=0)basin[i]=rank[basin[i]];
+  S.dirty=false;
+}
+
+// ---------- drawing ----------
+var cv=document.getElementById("c"), ctx=cv.getContext("2d"), RES=N*3, off=document.createElement("canvas");
+off.width=off.height=RES; var octx=off.getContext("2d"), img=octx.createImageData(RES,RES);
+var dark=false, col={};
+function readCols(){
+  dark=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches;
+  var cs=getComputedStyle(document.documentElement);
+  ["river","acc","o1","o2","o3","o4","o5","o6","fg","mute"].forEach(function(k){col[k]=cs.getPropertyValue("--"+k).trim();});
+}
+function lerp(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
+function ramp(stops,t){t=Math.max(0,Math.min(1,t));for(var k=1;k<stops.length;k++)if(t<=stops[k][0]){var a=stops[k-1],b=stops[k];return lerp(a[1],b[1],(t-a[0])/(b[0]-a[0]));}return stops[stops.length-1][1];}
+var LAND_L=[[0,[190,205,160]],[0.25,[172,190,136]],[0.5,[196,180,130]],[0.75,[170,140,105]],[1,[235,228,215]]];
+var LAND_D=[[0,[52,66,46]],[0.25,[62,72,46]],[0.5,[84,74,50]],[0.75,[92,76,60]],[1,[150,145,138]]];
+var SEA_L=[[0,[176,206,216]],[1,[98,140,165]]], SEA_D=[[0,[30,52,64]],[1,[12,24,34]]];
+var BAS=[[214,120,96],[96,150,200],[150,190,110],[200,170,80],[160,120,190],[110,190,180],[220,150,170],[170,170,120]];
+function sampleH(x,y){var ix=Math.min(N-2,x|0),iy=Math.min(N-2,y|0),u=x-ix,v=y-iy,i=iy*N+ix;
+  return H[i]*(1-u)*(1-v)+H[i+1]*u*(1-v)+H[i+N]*(1-u)*v+H[i+N+1]*u*v;}
+function drawMap(){
+  var d=img.data, k=RES/(N-1), LAND=dark?LAND_D:LAND_L, SEAR=dark?SEA_D:SEA_L, top=40;
+  var lx=-0.55,ly=-0.6,lz=0.58; // light from the upper left
+  for(var py=0;py<RES;py++){var y=py/k;for(var px=0;px<RES;px++){var x=px/k;
+    var h=sampleH(x,y), hx=sampleH(Math.min(N-1.001,x+0.5),y)-sampleH(Math.max(0,x-0.5),y), hy=sampleH(x,Math.min(N-1.001,y+0.5))-sampleH(x,Math.max(0,y-0.5));
+    var p=(py*RES+px)*4, c;
+    var gi=Math.min(N-1,Math.round(y))*N+Math.min(N-1,Math.round(x));
+    if(h<SEA){c=ramp(SEAR,-h/18);
+      if(h>-0.6){c=lerp(c,dark?[60,80,86]:[214,222,214],0.5);} }
+    else{
+      var lake=F[gi]-H[gi]>0.15;
+      var nxv=-hx*2.4,nyv=-hy*2.4,nl=Math.sqrt(nxv*nxv+nyv*nyv+1),sh=(nxv*lx+nyv*ly+lz)/nl;
+      c=ramp(LAND,h/top);
+      if(S.show==="basins"&&basin[gi]>=0){var b=BAS[basin[gi]%BAS.length],m=basin[gi]<8?0.42:0.18;c=lerp(c,b,dark?m*0.8:m);}
+      var f=0.55+0.75*sh; c=[c[0]*f,c[1]*f,c[2]*f];
+      if(lake)c=lerp(c,dark?[40,90,120]:[120,170,200],0.85);
+      if(S.contours){var lv=Math.floor(h/2.5);var lv2=Math.floor(sampleH(Math.min(N-1.001,x+1/k),y)/2.5),lv3=Math.floor(sampleH(x,Math.min(N-1.001,y+1/k))/2.5);
+        if(lv!==lv2||lv!==lv3)c=lerp(c,dark?[200,150,100]:[140,80,40],lv%4===3?0.75:0.45);}
+    }
+    d[p]=c[0];d[p+1]=c[1];d[p+2]=c[2];d[p+3]=255;}}
+  octx.putImageData(img,0,0);
+}
+function size(){var r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),s=Math.max(200,Math.round(r.width*dpr));if(cv.width!==s){cv.width=cv.height=s;}}
+function draw(){
+  if(S.dirty)drain();
+  size(); drawMap();
+  var W=cv.width, k=W/(N-1);
+  ctx.imageSmoothingEnabled=true; ctx.drawImage(off,0,0,W,W);
+  ctx.lineCap="round"; ctx.lineJoin="round";
+  var OC=[col.o1,col.o1,col.o2,col.o3,col.o4,col.o5,col.o6,col.o6];
+  // rivers, thin first
+  for(var n=nOrder-1;n>=0;n--){var i=order[n];if(acc[i]<RIV||H[i]<SEA)continue;var r=rcv[i];if(r<0)continue;
+    if(F[i]-H[i]>0.15&&F[r]-H[r]>0.15)continue;
+    var x=i%N,y=(i/N)|0,a=r%N,b=(r/N)|0;
+    ctx.strokeStyle=S.show==="order"?OC[Math.min(7,ord[i])]:col.river;
+    ctx.lineWidth=Math.min(5.5,0.55+0.38*Math.sqrt(acc[i]/RIV))*k*0.45*(S.show==="order"?1.15:1);
+    ctx.beginPath();ctx.moveTo((x)*k,(y)*k);ctx.lineTo(a*k,b*k);ctx.stroke();}
+  // a few drops' paths, fading
+  if(S.raining||S.trails.some(function(t){return t.age<40;})){
+    ctx.lineWidth=Math.max(1,k*0.18);
+    for(var t=0;t<S.trails.length;t++){var tr=S.trails[t],al=Math.max(0,1-tr.age/40);if(al<=0||tr.p.length<4)continue;
+      ctx.strokeStyle=dark?"rgba(230,240,255,"+(0.55*al)+")":"rgba(20,50,80,"+(0.45*al)+")";
+      ctx.beginPath();ctx.moveTo(tr.p[0]*k,tr.p[1]*k);for(var q=2;q<tr.p.length;q+=2)ctx.lineTo(tr.p[q]*k,tr.p[q+1]*k);ctx.stroke();}
+  }
+  for(var t=0;t<S.trails.length;t++)S.trails[t].age++;
+  readout();
+}
+function readout(){
+  var s=S.stats, el=document.getElementById("read");
+  if(!s){el.textContent="";return;}
+  var drops=S.drops.toLocaleString();
+  if(S.drops===0){el.innerHTML="No rain yet. Water would gather in the low places and run off wherever it overflowed: <b>"+s.lakes+"</b> hollows, <b>"+s.rivers+"</b> ways to the sea.";return;}
+  var pct=Math.round(s.big*100);
+  el.innerHTML="<b>"+drops+"</b> drops fallen. The largest river drains <b>"+pct+"%</b> of the land and reaches the sea at order <b>"+s.bigO+"</b>"+
+    (s.maxO>s.bigO?" (the highest order anywhere is "+s.maxO+")":"")+". <b>"+s.rivers+"</b> rivers reach the sea; <b>"+s.lakes+"</b> lake"+(s.lakes===1?"":"s")+" still standing.";
+}
+function legend(){
+  var el=document.getElementById("legend");
+  el.className="legend"+(S.show==="order"?" on":"");
+  if(S.show!=="order")return;
+  var names=["first","second","third","fourth","fifth","sixth"],h="";
+  for(var o=1;o<=6;o++)h+='<span><i style="border-color:var(--o'+o+')"></i>'+names[o-1]+'</span>';
+  el.innerHTML=h;
+}
+
+// ---------- interaction ----------
+var ptr=null;
+function cellAt(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*(N-1),(e.clientY-r.top)/r.height*(N-1)];}
+cv.addEventListener("pointerdown",function(e){ptr=cellAt(e);cv.setPointerCapture(e.pointerId);e.preventDefault();});
+cv.addEventListener("pointermove",function(e){if(ptr)ptr=cellAt(e);});
+function up(){ptr=null;}
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+function shape(cx,cy,amt,rad){
+  for(var y=Math.max(1,(cy-rad*2)|0);y<Math.min(N-1,cy+rad*2);y++)for(var x=Math.max(1,(cx-rad*2)|0);x<Math.min(N-1,cx+rad*2);x++){
+    var d2=((x-cx)*(x-cx)+(y-cy)*(y-cy))/(rad*rad); if(d2>4)continue; H[y*N+x]+=amt*Math.exp(-d2*1.5);}
+  S.dirty=true;
+}
+function tick(){
+  if(ptr){
+    if(S.tool==="lift")shape(ptr[0],ptr[1],0.35,6);
+    else if(S.tool==="cut")shape(ptr[0],ptr[1],-0.45,2.2);
+    else rain(60,ptr[0],ptr[1],5);
+  }
+  if(S.raining)rain(250);
+  if(ptr||S.raining||S.dirty||S.trails.some(function(t){return t.age<41;}))draw();
+  requestAnimationFrame(tick);
+}
+function press(sel,attr,fn){document.querySelectorAll(sel).forEach(function(b){b.addEventListener("click",function(){
+  document.querySelectorAll(sel).forEach(function(o){o.setAttribute("aria-pressed",o===b?"true":"false");});fn(b.getAttribute(attr));});});}
+press("[data-tool]","data-tool",function(v){S.tool=v;});
+press("[data-show]","data-show",function(v){S.show=v;legend();S.trails.forEach(function(t){t.age=99;});draw();});
+document.getElementById("rain").addEventListener("click",function(){S.raining=!S.raining;this.setAttribute("aria-pressed",S.raining);this.textContent=S.raining?"Stop the rain":"Let it rain";if(!S.raining)draw();});
+document.getElementById("contours").addEventListener("click",function(){S.contours=!S.contours;this.setAttribute("aria-pressed",S.contours);draw();});
+document.getElementById("fresh").addEventListener("click",function(){fresh((Math.random()*1e6)|0);draw();});
+if(window.matchMedia)matchMedia("(prefers-color-scheme: dark)").addEventListener&&matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){readCols();draw();});
+window.addEventListener("resize",function(){draw();});
+
+readCols(); fresh(1+((Math.random()*9999)|0)); legend();
+window.__shed={S:S,H:H,F:F,acc:acc,ord:ord,P:P,fresh:fresh,rain:rain,drain:drain,draw:draw,shape:shape,N:N};
+if(!window.__noRun){draw();requestAnimationFrame(tick);}
+})();
+</script>
+</body>
+</html>
