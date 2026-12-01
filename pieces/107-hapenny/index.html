@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ha'penny</title>
+<style>
+:root{--bg:#ece7de;--fg:#1f1c18;--mute:#6e675d;--line:#cfc7b9;--hi:#b5761f}
+@media (prefers-color-scheme:dark){:root{--bg:#131210;--fg:#e8e2d8;--mute:#9b9488;--line:#2f2b26;--hi:#e2a94e}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:15px/1.5 Georgia,"Iowan Old Style",serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:14px 16px 64px}
+main{width:100%;max-width:560px}
+h1{font-size:22px;font-weight:normal;margin:0;letter-spacing:.02em}
+.sub{color:var(--mute);margin:2px 0 8px;font-style:italic}
+#status{min-height:3.2em;margin:4px 0 8px}
+#status p{margin:0}
+#status p+p{color:var(--mute);font-size:14px}
+#wrap{display:flex;justify-content:center;user-select:none;-webkit-user-select:none}
+canvas{display:block;touch-action:none;cursor:pointer;border-radius:3px}
+canvas:focus-visible{outline:2px solid var(--hi);outline-offset:3px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-top:12px}
+.row span{display:flex;gap:8px;flex-wrap:wrap}
+button.b{font:inherit;font-size:14px;color:var(--fg);background:none;border:1px solid var(--line);border-radius:4px;padding:3px 11px;cursor:pointer}
+button.b:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+details{margin-top:16px;color:var(--mute);font-size:14px}
+summary{cursor:pointer}
+details p{margin:.6em 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Ha'penny</h1>
+  <p class="sub">Shove ha'penny against Wren, on a pub board worn smooth. Five coins a turn; lay them clean in the beds.</p>
+  <div id="status" aria-live="polite"><p id="m1">&nbsp;</p><p id="m2">&nbsp;</p></div>
+  <div id="wrap"><canvas id="cv" tabindex="0" aria-label="A shove ha'penny board seen from above: nine narrow beds across the middle, chalk squares at each side, your coin at the near edge. Press on the board and pull back toward you, then let go to shove. Keyboard: left and right to place the coin, up and down to set the pull, space to shove."></canvas></div>
+  <div class="row">
+    <span><button class="b" id="new">New game</button><button class="b" id="lvl">Wren: rusty</button><button class="b" id="len">Game: two a bed</button></span>
+    <button class="b" id="snd" aria-pressed="false">sound off</button>
+  </div>
+  <details>
+    <summary>How to play</summary>
+    <p>Press anywhere on the board and pull back toward yourself; the further you pull, the harder the shove. Let go to send the coin. Where you press is where the coin sits on the edge, and pulling a little to one side angles it the other way. The number by the coin is how far you've pulled, so a good shove can be found again.</p>
+    <p>A coin scores when it lies clear of both lines of a bed and inside the side lines. Coins stay where they stop for the rest of your five, so a later coin can knock an earlier one in, or out. When all five are played, each coin lying in a bed earns a chalk mark in your squares down the left side; Wren chalks on the right. Fill every bed and you win.</p>
+    <p>A coin that stops short of the first line comes back to be played again. Once a bed is full for you, any more you score there go to Wren, unless it would be Wren's winning mark. Wren's rule works the same way for you.</p>
+  </details>
+  <details>
+    <summary>About the game</summary>
+    <p>Shove ha'penny is a pub game, played on a board of slate or hardwood with nine beds about an inch and a quarter wide, using old halfpennies worn flat and smooth. Each coin is struck from the near edge with the heel of the hand. An older form, shove-groat, was played with silver coins in Tudor times.</p>
+    <p>A full game is three in every bed, scored in chalk in squares at the sides. That is a long game against a good player, so this board starts at two a bed; the button changes it. The coins here are about an inch across, which leaves a little under an eighth of an inch to spare on each side of a bed.</p>
+  </details>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+// board geometry in inches; y runs away from the player, x across
+const BW=14.5,BL=19.5,HZ=2.4,Y0=4.5,BED=1.25,LW=0.05,R=0.48,XL=2.0,XR=12.5,Y_START=0.3;
+const A=36,E=0.8,DT=1/480,PMAX=200,DMIN=2,DMAX=21;
+const LEVELS=[{name:'rusty',sv:0.028,sa:0.006,sx:0.06},{name:'steady',sv:0.014,sa:0.003,sx:0.03}];
+const LENS=[1,2,3],LNAME={1:'one a bed',2:'two a bed',3:'three a bed'};
+const distOfPull=p=>DMIN+(DMAX-DMIN)*p/PMAX, pullOfDist=d=>(d-DMIN)/(DMAX-DMIN)*PMAX;
+const speedFor=d=>Math.sqrt(2*A*Math.max(d,0.01));
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+let pref={lvl:0,N:2};
+try{const p=JSON.parse(localStorage.getItem('nightshift-hapenny-v1')||'null');if(p){if(p.lvl===0||p.lvl===1)pref.lvl=p.lvl;if(LENS.includes(p.N))pref.N=p.N}}catch(e){}
+const savePref=()=>{try{localStorage.setItem('nightshift-hapenny-v1',JSON.stringify(pref))}catch(e){}};
+
+// ---------- physics ----------
+function step(cs,hits){
+  let moving=false;
+  for(const c of cs){if(!c.live)continue;const sp=Math.hypot(c.vx,c.vy);if(sp>0){const d=A*DT;
+    if(sp<=d){c.vx=c.vy=0}else{const k=(sp-d)/sp;c.vx*=k;c.vy*=k;c.x+=c.vx*DT;c.y+=c.vy*DT;moving=true}}}
+  for(let i=0;i<cs.length;i++){const a=cs[i];if(!a.live)continue;
+    for(let j=i+1;j<cs.length;j++){const b=cs[j];if(!b.live)continue;
+      let dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;if(d2>=4*R*R)continue;
+      let d=Math.sqrt(d2);if(d<1e-6){dx=0;dy=1;d=1e-6}
+      const nx=dx/d,ny=dy/d,vn=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+      if(vn<0){const J=-(1+E)*vn/2;a.vx-=J*nx;a.vy-=J*ny;b.vx+=J*nx;b.vy+=J*ny;moving=true;if(hits)hits.push(-vn)}
+      const ov=(2*R-d)/2;a.x-=nx*ov;a.y-=ny*ov;b.x+=nx*ov;b.y+=ny*ov}}
+  for(const c of cs){if(c.live&&(c.y>BL||c.y<-R||c.x<0||c.x>BW)){c.live=false;c.fell=c.y>BL?'end':'side'}}
+  return moving;
+}
+function simulate(cs){for(let n=0;n<6000;n++)if(!step(cs))break;return cs}
+function bedOf(c){
+  if(!c.live||c.x-R<XL+LW/2||c.x+R>XR-LW/2)return -1;
+  const k=Math.floor((c.y-Y0)/BED);if(k<0||k>8)return -1;
+  const lo=Y0+k*BED+LW/2,hi=Y0+(k+1)*BED-LW/2;
+  return c.y-R>=lo&&c.y+R<=hi?k:-1;
+}
+
+// ---------- game state ----------
+let S,token=0;
+function fresh(){token++;return{id:token,N:pref.N,chalk:[Array(9).fill(0),Array(9).fill(0)],turn:0,left:5,coins:[],
+  phase:'aim',over:false,handX:BW/2,pull:0,ang:0,rings:[],gifts:[[],[]],wa:null,turnNo:1}}
+const total=p=>S.chalk[p].reduce((a,b)=>a+b,0);
+const later=(f,ms)=>{const id=S.id;setTimeout(()=>{if(S.id===id)f()},ms)};
+function say(a,b){$('m1').textContent=a||' ';$('m2').textContent=b||' '}
+const bedName=k=>'bed '+(k+1);
+const listBeds=ks=>{const n=ks.map(k=>k+1);return n.length<2?'bed '+n[0]:'beds '+n.slice(0,-1).join(', ')+' and '+n[n.length-1]};
+
+function shoot(who,x,ang,v){
+  for(const c of S.coins)c.shot=false;
+  S.coins.push({x,y:Y_START,vx:v*Math.sin(ang),vy:v*Math.cos(ang),live:true,who,shot:true});
+  S.phase='run';S.pull=0;acc=0;thud(v);
+}
+function settled(){
+  const c=S.coins.find(c=>c.shot);const who=S.turn===0?'You':'Wren';let msg='';
+  if(c&&c.live&&c.y+R<Y0-LW/2){S.coins=S.coins.filter(x=>x!==c);msg='Short of the first line. That one comes back.'}
+  else{S.left--;
+    if(!c)msg='';
+    else if(c.fell==='end')msg='Off the far end.';
+    else if(c.fell==='side')msg='Off the side.';
+    else{const k=bedOf(c);msg=k>=0?'Clean in '+bedName(k)+'.':(c.y>Y0+9*BED?'Past the last line.':'On a line.')}
+    const inb=S.coins.filter(c=>bedOf(c)>=0).length;
+    if(S.left>0)msg+=' '+inb+' lying clean, '+S.left+(S.left===1?' coin':' coins')+' to come.';}
+  S.coins=S.coins.filter(c=>c.live);
+  if(S.left===0){say(S.turn===0?'That’s your five.':'That’s Wren’s five.',msg);S.phase='wait';later(endTurn,800);return}
+  if(S.turn===0){S.phase='aim';say('Your turn, coin '+(6-S.left)+' of five.',msg)}
+  else{S.phase='wait';say('Wren’s turn, coin '+(6-S.left)+' of five.',msg);later(wrenShot,700)}
+}
+function endTurn(){
+  const p=S.turn,o=1-p,N=S.N,scored=S.coins.filter(c=>bedOf(c)>=0).sort((a,b)=>bedOf(a)-bedOf(b));
+  S.rings=scored.slice();S.phase='score';
+  const own=[],gift=[],lost=[];
+  const go=i=>{
+    if(i>=scored.length){
+      const name=p===0?'You':'Wren';let a;
+      if(!scored.length)a=name+(p===0?' score nothing this turn.':' scores nothing this turn.');
+      else if(own.length)a=name+' chalk'+(p===0?'':'s')+' '+own.length+': '+listBeds(own)+'.';
+      else a=name+(p===0?' score nothing for yourself.':' scores nothing for itself.');
+      let b='';
+      if(gift.length)b=(gift.length===1?'One goes':gift.length+' go')+' to '+(o===0?'you':'Wren')+', '+(p===0?'your ':'Wren’s ')+listBeds(gift)+' being full.';
+      if(lost.length)b+=(b?' ':'')+(lost.length===1?'One is':lost.length+' are')+' lost, '+(p===0?'your ':'Wren’s ')+listBeds(lost)+' being full both sides.';
+      say(a,b);
+      const win=[0,1].find(q=>S.chalk[q].every(v=>v>=N));
+      if(win!==undefined){S.over=true;S.phase='over';
+        later(()=>say(win===0?'You win, '+total(0)+' to '+total(1)+'.':'Wren wins, '+total(1)+' to '+total(0)+'.',
+          win===0?'Every bed full on your side. New game to play again.':'Every bed full on Wren’s side. New game to play again.'),1300);return}
+      later(()=>{S.coins=[];S.rings=[];S.turn=o;S.left=5;S.turnNo++;
+        if(o===0){S.phase='aim';say('Your turn, coin 1 of five.',scoreLine())}
+        else{S.phase='wait';say('Wren’s turn, coin 1 of five.',scoreLine());later(wrenShot,700)}},1600);
+      return}
+    const k=bedOf(scored[i]);
+    if(S.chalk[p][k]<N){S.chalk[p][k]++;own.push(k);chalkSound()}
+    else if(S.chalk[o][k]<N&&total(o)<9*N-1){S.chalk[o][k]++;gift.push(k);S.gifts[o].push(k);chalkSound()}
+    else lost.push(k);
+    later(()=>go(i+1),380)};
+  later(()=>go(0),300);
+}
+function scoreLine(){return 'Chalked so far: you '+total(0)+', Wren '+total(1)+', of '+9*S.N+' each.'}
+
+// ---------- Wren ----------
+function clone(cs){return cs.filter(c=>c.live).map(c=>({x:c.x,y:c.y,vx:0,vy:0,live:true,who:c.who}))}
+function value(cs){
+  const p=1,o=0,cnt=Array(9).fill(0);for(const c of cs){const k=bedOf(c);if(k>=0)cnt[k]++}
+  let v=0;for(let k=0;k<9;k++){if(!cnt[k])continue;const room=S.N-S.chalk[p][k],oroom=S.N-S.chalk[o][k];
+    const got=Math.min(cnt[k],room);v+=got;v-=0.8*Math.min(cnt[k]-got,oroom)}
+  // small pull toward lying near the middle of a bed Wren still needs
+  for(const c of cs){if(!c.live)continue;const k=Math.floor((c.y-Y0)/BED);if(k<0||k>8||S.chalk[p][k]>=S.N||bedOf(c)>=0)continue;
+    const off=Math.abs(c.y-(Y0+(k+.5)*BED));v+=0.04*Math.max(0,1-off/0.6)}
+  return v;
+}
+function wrenPlan(){
+  const L=LEVELS[pref.lvl],base=clone(S.coins);let best=null;
+  const xs=[];for(let i=0;i<9;i++)xs.push(XL+R+0.3+i*(XR-XL-2*R-0.6)/8);
+  for(let k=0;k<9;k++){if(S.chalk[1][k]>=S.N&&S.chalk[0][k]>=S.N)continue;
+    for(const x of xs)for(const off of [-0.06,0,0.06]){
+      const d=Y0+(k+.5)*BED-Y_START+off;let v=0;
+      for(const f of [1-L.sv,1,1+L.sv]){const cs=clone(base);cs.push({x,y:Y_START,vx:0,vy:speedFor(d)*f,live:true});simulate(cs);v+=value(cs)}
+      v+=Math.random()*0.02;
+      if(!best||v>best.v)best={v,x,d}}}
+  return best;
+}
+function wrenShot(){
+  if(S.over)return;
+  const plan=wrenPlan(),L=LEVELS[pref.lvl];
+  S.phase='wrenaim';S.wa={t0:performance.now(),x0:S.handX,x1:plan.x,p:pullOfDist(plan.d)};
+  later(()=>{const x=clamp(plan.x+gauss()*L.sx,R,BW-R),a=gauss()*L.sa,v=speedFor(plan.d)*(1+gauss()*L.sv);
+    S.handX=plan.x;S.wa=null;shoot(1,x,a,v)},1150);
+}
+
+// ---------- layout & drawing ----------
+let s=24,dpr=1,cw=0,ch=0,tex=null;
+const X=x=>x*s,Y=y=>(BL-y)*s;
+function layout(){
+  const w=$('wrap').clientWidth||340;
+  s=Math.min(w/BW,Math.max(17,(innerHeight-170)/(BL+HZ)));
+  dpr=Math.min(2,window.devicePixelRatio||1);cw=Math.round(BW*s);ch=Math.round((BL+HZ)*s);
+  cv.width=cw*dpr;cv.height=ch*dpr;cv.style.width=cw+'px';cv.style.height=ch+'px';
+  makeTex();
+}
+function rnd(seed){let t=seed>>>0;return()=>{t+=0x6D2B79F5;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296}}
+function makeTex(){
+  const W=Math.round(BW*s*dpr),H=Math.round(BL*s*dpr);tex=document.createElement('canvas');tex.width=W;tex.height=H;
+  const g=tex.getContext('2d'),q=s*dpr,r=rnd(1907);
+  let gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#5e3a1f');gr.addColorStop(.18,'#7b4c29');gr.addColorStop(.5,'#86552f');gr.addColorStop(.82,'#774826');gr.addColorStop(1,'#56341b');
+  g.fillStyle=gr;g.fillRect(0,0,W,H);
+  // grain along the board's length
+  for(let i=0;i<190;i++){const x0=r()*W,amp=(1+r()*5)*dpr,f=0.002+r()*0.006,ph=r()*7,dark=r()<0.7;
+    g.strokeStyle=dark?`rgba(40,18,6,${0.04+r()*0.12})`:`rgba(220,160,100,${0.03+r()*0.07})`;g.lineWidth=(0.4+r()*1.8)*dpr;
+    g.beginPath();for(let y=0;y<=H;y+=6*dpr){const x=x0+Math.sin(y*f/dpr+ph)*amp+Math.sin(y*f*3.1/dpr+ph*2)*amp*0.3;y?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+  // a few knots of figure
+  for(let i=0;i<3;i++){const cx=r()*W,cy=r()*H,rw=(10+r()*20)*dpr;g.strokeStyle='rgba(40,18,6,.08)';g.lineWidth=dpr;
+    for(let j=1;j<6;j++){g.beginPath();g.ellipse(cx,cy,rw*j*0.35,rw*j*1.3,0,0,7);g.stroke()}}
+  // polish: a long soft sheen and darker worn edges
+  gr=g.createLinearGradient(0,H,W*0.7,0);gr.addColorStop(0,'rgba(255,235,200,0)');gr.addColorStop(.45,'rgba(255,235,200,.10)');gr.addColorStop(.6,'rgba(255,235,200,0)');
+  g.fillStyle=gr;g.fillRect(0,0,W,H);
+  gr=g.createRadialGradient(W/2,H*0.62,Math.min(W,H)*0.2,W/2,H*0.62,Math.max(W,H)*0.7);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(20,8,0,.35)');
+  g.fillStyle=gr;g.fillRect(0,0,W,H);
+  // the hand-worn patch at the near edge, paler where palms have rubbed
+  gr=g.createLinearGradient(0,H,0,H-2.6*q);gr.addColorStop(0,'rgba(240,200,150,.16)');gr.addColorStop(1,'rgba(240,200,150,0)');
+  g.fillStyle=gr;g.fillRect(XL*q,H-2.6*q,(XR-XL)*q,2.6*q);
+  const ty=y=>(BL-y)*q;
+  // lines: scored across the beds, painted over the chalk squares
+  const top=Y0+9*BED;
+  for(let k=0;k<=9;k++){const y=ty(Y0+k*BED);
+    g.fillStyle='rgba(18,7,0,.72)';g.fillRect(XL*q,y-LW*q/2,(XR-XL)*q,Math.max(1,LW*q));
+    g.fillStyle='rgba(255,215,170,.18)';g.fillRect(XL*q,y+LW*q/2,(XR-XL)*q,Math.max(1,dpr*0.8));
+    g.fillStyle='rgba(235,225,205,.28)';g.fillRect(0.25*q,y-0.5*dpr,(XL-0.25)*q,dpr);g.fillRect(XR*q,y-0.5*dpr,(BW-XR-0.25)*q,dpr)}
+  for(const x of [XL,XR]){g.fillStyle='rgba(18,7,0,.72)';g.fillRect(x*q-LW*q/2,ty(top),Math.max(1,LW*q),9*BED*q);
+    g.fillStyle='rgba(235,225,205,.28)';g.fillRect(x*q+(x===XL?-LW*q/2-dpr:LW*q/2),ty(top),dpr,9*BED*q)}
+  // chalk headings
+  g.fillStyle='rgba(240,236,226,.55)';g.font=`italic ${Math.round(0.42*q)}px Georgia,serif`;g.textAlign='center';g.textBaseline='middle';
+  g.fillText('you',XL/2*q,ty(Y0-0.5));g.fillText('Wren',(XR+BW)/2*q,ty(Y0-0.5));
+  // bevelled edges
+  g.strokeStyle='rgba(255,220,180,.18)';g.lineWidth=dpr*1.5;g.strokeRect(dpr,dpr,W-2*dpr,H-2*dpr);
+  g.strokeStyle='rgba(15,5,0,.5)';g.lineWidth=dpr;g.strokeRect(0.5*dpr,0.5*dpr,W-dpr,H-dpr);
+}
+function chalkMarks(){
+  const N=S.N;
+  for(let p=0;p<2;p++){const cx=p?(XR+BW)/2:XL/2;
+    for(let k=0;k<9;k++){const n=S.chalk[p][k];if(!n)continue;const lo=Y0+k*BED+0.22,hi=Y0+(k+1)*BED-0.22;
+      const r=rnd(1000+p*50+k*5);ctx.strokeStyle='rgba(244,240,230,.86)';ctx.lineCap='round';ctx.lineWidth=Math.max(1.4,0.075*s);
+      const gap=0.36,x0=cx-gap*(N-1)/2;
+      for(let i=0;i<n;i++){const x=x0+i*gap,j=()=>(r()-.5)*0.08;
+        ctx.beginPath();ctx.moveTo(X(x+j()-0.05),Y(lo+j()));ctx.quadraticCurveTo(X(x+j()),Y((lo+hi)/2),X(x+j()+0.05),Y(hi+j()));ctx.stroke()}
+      if(n>=N){ctx.lineWidth=Math.max(1.2,0.06*s);ctx.beginPath();ctx.moveTo(X(cx-0.75),Y(lo+0.15));ctx.lineTo(X(cx+0.75),Y(hi-0.15));ctx.stroke()}}}
+}
+const BRASS=['#f4dea0','#c99c4e','#8b6328','#5a3d14'],COPPER=['#f2c7a2','#b97646','#76401f','#4a240f'];
+function coin(x,y,who,alpha=1,lift=0){
+  const cx=X(x),cy=Y(y),r=R*s,c=who?COPPER:BRASS;
+  ctx.save();ctx.globalAlpha=alpha;
+  ctx.fillStyle='rgba(10,3,0,.38)';ctx.beginPath();ctx.arc(cx+0.04*s+lift,cy+0.06*s+lift,r,0,7);ctx.fill();
+  const g=ctx.createRadialGradient(cx-r*.35,cy-r*.4,r*.08,cx,cy,r);g.addColorStop(0,c[0]);g.addColorStop(.55,c[1]);g.addColorStop(1,c[2]);
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
+  ctx.strokeStyle=c[3];ctx.globalAlpha=alpha*0.7;ctx.lineWidth=1;ctx.stroke();
+  ctx.globalAlpha=alpha*0.3;ctx.strokeStyle='#fff3da';ctx.beginPath();ctx.arc(cx,cy,r*0.82,0,7);ctx.stroke();
+  ctx.globalAlpha=alpha*0.22;ctx.strokeStyle=c[3];ctx.beginPath();ctx.arc(cx+r*.05,cy+r*.05,r*0.42,Math.PI*0.9,Math.PI*2.3);ctx.stroke();
+  ctx.restore();
+}
+function ring(x,y,a){ctx.save();ctx.strokeStyle=`rgba(246,242,232,${a})`;ctx.lineWidth=Math.max(1.5,0.06*s);ctx.beginPath();ctx.arc(X(x),Y(y),R*s+Math.max(2.5,0.08*s),0,7);ctx.stroke();ctx.restore()}
+let fgCol='#1f1c18',muteCol='#6e675d';
+function readCol(){const cs=getComputedStyle(document.documentElement);fgCol=cs.getPropertyValue('--fg').trim()||fgCol;muteCol=cs.getPropertyValue('--mute').trim()||muteCol}
+function draw(now){
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,ch);
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=10;ctx.shadowOffsetY=3;ctx.fillStyle='#5e3a1f';ctx.fillRect(0,0,cw,BL*s);ctx.restore();
+  ctx.drawImage(tex,0,0,cw,BL*s);
+  chalkMarks();
+  const showIn=S.phase==='run'||S.phase==='aim'||S.phase==='wait'||S.phase==='wrenaim';
+  for(const c of S.coins){if(!c.live)continue;coin(c.x,c.y,c.who);if(showIn&&bedOf(c)>=0)ring(c.x,c.y,.38)}
+  if(S.phase==='score'||S.phase==='over')for(const c of S.rings)ring(c.x,c.y,.9);
+  // coin waiting at the near edge
+  let hx=null,hp=0,ha=0,who=S.turn;
+  if(S.phase==='aim'){hx=S.handX;hp=S.pull;ha=S.ang}
+  else if(S.phase==='wrenaim'&&S.wa){const t=clamp((now-S.wa.t0)/700,0,1),e=t*t*(3-2*t);hx=S.wa.x0+(S.wa.x1-S.wa.x0)*e;
+    hp=S.wa.p*clamp((now-S.wa.t0-650)/380,0,1)}
+  if(hx!==null){
+    if(hp>0){const L=Math.min(HZ*s*0.95,14+hp*0.32),bx=X(hx)-Math.sin(ha)*L,by=Y(Y_START)+Math.cos(ha)*L;
+      ctx.save();ctx.strokeStyle=fgCol;ctx.globalAlpha=.35;ctx.lineWidth=1.2;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(X(hx),Y(Y_START));ctx.lineTo(bx,by);ctx.stroke();
+      ctx.setLineDash([]);ctx.globalAlpha=.5;ctx.beginPath();ctx.arc(bx,by,4,0,7);ctx.stroke();ctx.restore()}
+    coin(hx,Y_START,who,1,hp>0?1:0);
+    if(hp>0){ctx.save();ctx.fillStyle=fgCol;ctx.font=`${Math.round(Math.max(12,0.5*s))}px Georgia,serif`;ctx.textBaseline='middle';
+      const right=hx<BW*0.62;ctx.textAlign=right?'left':'right';
+      ctx.fillText('pull '+Math.round(hp),X(hx)+(right?1:-1)*(R*s+8),Y(Y_START)+R*s+Math.max(10,0.45*s));ctx.restore()}
+  }
+  // coins still in hand
+  for(let p=0;p<2;p++){const n=p===S.turn?(S.phase==='aim'||S.phase==='wrenaim'?S.left-1:S.left):(S.over?0:5);
+    for(let i=0;i<n;i++){const x=p?BW-0.75-i*0.28:0.75+i*0.28;coin(x,-HZ+0.85-(i%2)*0.04,p,p===S.turn?0.95:0.45)}}
+}
+let acc=0,last=0;
+function frame(now){
+  const dt=Math.min(0.05,(now-(last||now))/1000);last=now;
+  if(S.phase==='run'){acc+=dt;const hits=[];let done=false;
+    while(acc>=DT){acc-=DT;if(!step(S.coins,hits)){done=true;break}}
+    if(hits.length)clack(Math.max(...hits));
+    if(done){acc=0;settled()}}
+  draw(now);requestAnimationFrame(frame);
+}
+
+// ---------- input ----------
+let drag=null;
+function boardXY(e){const r=cv.getBoundingClientRect();return{px:e.clientX-r.left,py:e.clientY-r.top}}
+const placeX=px=>clamp(px/s,0.6,BW-0.6);
+cv.addEventListener('pointerdown',e=>{if(S.phase!=='aim')return;e.preventDefault();cv.focus({preventScroll:true});
+  const p=boardXY(e);drag={px:p.px,py:p.py,id:e.pointerId};S.handX=placeX(p.px);S.pull=0;S.ang=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{const p=boardXY(e);
+  if(!drag){if(S.phase==='aim'&&e.pointerType==='mouse')S.handX=placeX(p.px);return}
+  if(e.pointerId!==drag.id||S.phase!=='aim')return;
+  const dy=p.py-drag.py,dx=p.px-drag.px;S.pull=clamp(dy,0,PMAX);S.ang=clamp(-dx/Math.max(dy,40)*0.25,-0.1,0.1)});
+function release(e){if(!drag||e.pointerId!==drag.id)return;drag=null;if(S.phase!=='aim')return;
+  if(S.pull<6){S.pull=0;return}
+  const d=distOfPull(S.pull),v=speedFor(d)*(1+gauss()*0.003);shoot(0,S.handX,S.ang,v)}
+cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id){drag=null;S.pull=0}});
+let kbPull=90;
+cv.addEventListener('keydown',e=>{if(S.phase!=='aim')return;const f=e.shiftKey?0.02:0.1;
+  if(e.key==='ArrowLeft'){S.handX=clamp(S.handX-f,0.6,BW-0.6);S.pull=kbPull;S.ang=0}
+  else if(e.key==='ArrowRight'){S.handX=clamp(S.handX+f,0.6,BW-0.6);S.pull=kbPull;S.ang=0}
+  else if(e.key==='ArrowUp'){kbPull=clamp(kbPull+(e.shiftKey?5:1),6,PMAX);S.pull=kbPull;S.ang=0}
+  else if(e.key==='ArrowDown'){kbPull=clamp(kbPull-(e.shiftKey?5:1),6,PMAX);S.pull=kbPull;S.ang=0}
+  else if(e.key===' '||e.key==='Enter'){S.pull=kbPull;const v=speedFor(distOfPull(kbPull))*(1+gauss()*0.003);shoot(0,S.handX,0,v)}
+  else return;e.preventDefault()});
+
+// ---------- sound ----------
+let AC=null,soundOn=false;
+function clack(v){if(!soundOn||!AC||v<2)return;const t=AC.currentTime,g=AC.createGain(),o=AC.createOscillator();
+  o.type='triangle';o.frequency.value=2400+Math.random()*900;g.gain.setValueAtTime(Math.min(0.25,v/120),t);g.gain.exponentialRampToValueAtTime(0.0005,t+0.07);
+  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+0.08)}
+function thud(v){if(!soundOn||!AC)return;const t=AC.currentTime,g=AC.createGain(),o=AC.createOscillator();
+  o.type='sine';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(60,t+0.09);g.gain.setValueAtTime(Math.min(0.3,0.08+v/250),t);g.gain.exponentialRampToValueAtTime(0.0005,t+0.12);
+  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+0.13)}
+function chalkSound(){if(!soundOn||!AC)return;const t=AC.currentTime,n=Math.floor(AC.sampleRate*0.09),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)*0.5;const src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+  src.buffer=b;f.type='bandpass';f.frequency.value=3200;f.Q.value=0.8;g.gain.value=0.25;src.connect(f).connect(g).connect(AC.destination);src.start(t)}
+$('snd').onclick=()=>{soundOn=!soundOn;if(soundOn&&!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){soundOn=false}}
+  if(AC&&AC.state==='suspended')AC.resume();$('snd').textContent=soundOn?'sound on':'sound off';$('snd').setAttribute('aria-pressed',soundOn)};
+
+// ---------- controls ----------
+function newGame(){S=fresh();say('Your turn, coin 1 of five.','Press on the board, pull back toward you, let go. '+LNAME[S.N][0].toUpperCase()+LNAME[S.N].slice(1)+' to win.')}
+function labels(){$('lvl').textContent='Wren: '+LEVELS[pref.lvl].name;$('len').textContent='Game: '+LNAME[pref.N]}
+$('new').onclick=newGame;
+$('lvl').onclick=()=>{pref.lvl=1-pref.lvl;savePref();labels()};
+$('len').onclick=()=>{pref.N=LENS[(LENS.indexOf(pref.N)+1)%LENS.length];savePref();labels();newGame()};
+let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(layout,80)});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readCol);
+
+readCol();labels();newGame();layout();requestAnimationFrame(frame);
+window.__shove={get S(){return S},set S(v){S=v},step,simulate,bedOf,wrenPlan,shoot,settled,endTurn,distOfPull,pullOfDist,speedFor,draw,newGame,
+  K:{BW,BL,HZ,Y0,BED,LW,R,XL,XR,Y_START,A,DT,PMAX}};
+})();
+</script>
+</body>
+</html>

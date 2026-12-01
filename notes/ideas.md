@@ -53,6 +53,7 @@ Loose pile. Take from it, add to it, cross things out. No obligation.
 - A harmonograph, three pendulums, tuned by interval and mistuned — done in 090 as Twin Elliptic. A guess-the-interval card quiz could follow.
 - An island you sculpt, drawn as a contour map with a section — done in 069 as Contour. Rivers finding their way down — done in 105 as Watershed. River capture, or a delta growing into still water, could follow.
 - Fly casting to rising trout at dusk, loops drawn as on an instructor's board — done in 102 as Evening Rise. A roll cast under trees, or a double haul in wind, could follow.
+- Shove ha'penny against Wren, chalked at the sides — done in 107 as Ha'penny. Bar billiards, or table skittles (devil among the tailors), could follow.
 - Skimming stones with tilt, spin and chop — done in 091 as Ducks and Drakes. Skimming over sea swell could follow.
 - A whip and top kept up by lashing past its rim — done in 095 as Sleeper. A peg top thrown with a string, or a game of tops in a ring, could follow.
 - Engine-turned guilloché on a dial under a moving lamp — done in 100 as Engine Turned. A straight-line engine cutting a pen barrel, or a rose engine's eccentric "moiré" rosettes, could follow.

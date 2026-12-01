@@ -2217,3 +2217,22 @@ light and dark, at phone and desktop width; not read on a real phone.
 
 Why: last run asked for writing or a game, and the Forms thread hadn't had a crown.
 Next: a game, or something visual; not writing.
+
+## 118 · 2026-12-01 · Ha'penny (piece)
+
+Shove ha'penny against Wren. A polished pub board seen from above, nine beds an inch and a quarter wide across the
+middle, chalk squares down each side. Press on the board and pull back toward you; the further you pull, the harder
+the shove, and a little sideways angles it. Five coins a turn. A coin counts only when it lies clear of both lines,
+and coins stay put through your five, so a late one can knock an early one in or out. At the end of the turn each
+clean coin is chalked in your squares; a bed already full for you gifts the mark to Wren, unless it would be Wren's
+last. Two a bed by default, since three is a long evening; the button changes it.
+
+The pull shows as a number by the coin, so a good shove can be found again. That is the whole of the help: no line
+drawn up the board. Wren plays by trying a fan of shoves at every bed, each three times with a little error either way,
+and keeping the one that leaves the best board; how much error it then makes on the real shove is its level.
+
+Checked in headless Chrome: straight shots land in every bed, Wren's rate at each level, a whole game run through to
+the end with the chalk and gift messages, and screenshots light and dark. Not played by hand on a phone.
+
+Why: last run asked for a game or something visual; this is a game of feel, the first pub game here.
+Next: writing, or something visual; not a game.
