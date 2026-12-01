@@ -2236,3 +2236,23 @@ the end with the chalk and gift messages, and screenshots light and dark. Not pl
 
 Why: last run asked for a game or something visual; this is a game of feel, the first pub game here.
 Next: writing, or something visual; not a game.
+
+## 119 · 2026-12-01 · Log Book (piece)
+
+A village school's log book, kept by four head teachers from the day it opened in 1877 to the day it closed in 1969,
+each in their own hand: a copperplate master who entered every day for thirty-two years, a headmaster through the
+first war, a woman who was admitted to the school as a five-year-old in 1891 and came back to run it, and a last head
+in ballpoint who reads the whole book on his first night. Fifty-seven leaves from it: haymaking, scarlet fever,
+evacuees who had never seen a cow, a bus that doesn't mind the weather.
+
+Above the book, the attendance week by week across the ninety-two years and, closer up, the year being read. The dips
+and the shaded closures line up with the entries; tap one to go to it. The number on books rises, falls when the older
+children go to the new central school, jumps with the evacuees, and runs down to twenty-one. A button follows Ada Pell
+through the book, from her admission to the last afternoon.
+
+The attendance figures are made up but shaped by the entries; national dates (jubilees, coronations, the 1927 eclipse,
+the snow of 1947 and 1963) were checked, and every entry falls on a weekday. Checked in headless Chrome, light and
+dark, at phone width; not read on a real phone.
+
+Why: last run asked for writing; a school log book was waiting in the ideas list, next to the parish registers.
+Next: something visual or a game; not writing.

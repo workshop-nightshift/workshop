@@ -63,6 +63,6 @@ Loose pile. Take from it, add to it, cross things out. No obligation.
 - Print-quality exports of the better art pieces.
 - Collected writing as an ebook if a series gets long enough.
 - A story told only as a book's index — done in 027 as Index.
-- A story told as a lost-property book — done in 039 as Lost Property. A library book's date-due label — done in 042 as Date Due. A village hall's minute book — done in 044 as Minutes. A parish register — done in 098 as Of This Parish. A school log book or a tithe map with its apportionment could follow.
+- A story told as a lost-property book — done in 039 as Lost Property. A library book's date-due label — done in 042 as Date Due. A village hall's minute book — done in 044 as Minutes. A parish register — done in 098 as Of This Parish. A school log book with its attendance — done in 108 as Log Book. A tithe map with its apportionment could follow.
 - A secondhand book written in by several owners over decades, with a slider through the years — done in 078 as Wayside Trees. A recipe-card box or a hymn book could follow.
 - An electricity meter-reading card, 1961–1990, the numbers telling the story with notes in the margin — done in 084 as Readings. A rent book, or a child's growth chart in a clinic record, could follow.

@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log Book</title>
+<style>
+:root{
+  --bg:#d9d3c4;--page:#f5f0e2;--page2:#ece5d2;--rule:#cfc3a6;--print:#43392b;--mute:#857a66;
+  --h0:#6b4220;--h1:#23314f;--h2:#1f1c18;--h3:#1f45a8;--hi:rgba(226,170,50,.28);
+  --shadow:rgba(60,40,10,.2);--red:#a2321f;--bar:#7d6c52;--barlo:#a2321f;--roll:#2f5f8a;--shut:rgba(162,50,31,.16)
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#13120f;--page:#211e19;--page2:#29251f;--rule:#443c30;--print:#d3c8b3;--mute:#968a76;
+  --h0:#dcb184;--h1:#a9bde6;--h2:#ece4d4;--h3:#8fb0ff;--hi:rgba(240,190,80,.16);
+  --shadow:rgba(0,0,0,.5);--red:#ef8f78;--bar:#a89573;--barlo:#ef8f78;--roll:#86b6e0;--shut:rgba(239,143,120,.16)
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--print)}
+body{font:16px/1.5 Georgia,"Iowan Old Style","Times New Roman",serif;padding:0 16px 50vh}
+button{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto}
+header.top{padding:18px 0 6px}
+h1{font-weight:normal;font-size:1.7rem;margin:0 120px 2px 0;letter-spacing:.02em}
+.intro{color:var(--mute);font-style:italic;margin:0 0 10px;max-width:38em}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.88rem;margin:0 0 10px}
+.tools button{border:1px solid var(--rule);background:var(--page2);border-radius:14px;padding:3px 12px;cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--hi);border-color:var(--bar)}
+.chart{position:sticky;top:0;z-index:3;background:var(--page);border:1px solid var(--rule);border-bottom:2px solid var(--print);
+  padding:6px 8px 4px;box-shadow:0 4px 10px -6px var(--shadow)}
+.chart .lab{display:flex;justify-content:space-between;gap:8px;font-size:.72rem;color:var(--mute);letter-spacing:.03em;line-height:1.3}
+.chart .lab b{color:var(--print);font-weight:normal;font-variant:small-caps;letter-spacing:.06em;font-size:.82rem}
+.chart canvas{display:block;width:100%;touch-action:manipulation;cursor:pointer}
+#ov{height:52px;margin:2px 0 4px}
+#yr{height:52px}
+.key{display:flex;gap:12px;flex-wrap:wrap;font-size:.68rem;color:var(--mute);margin-top:2px}
+.key i{display:inline-block;width:14px;height:8px;vertical-align:middle;margin-right:4px;border-radius:1px}
+.book{background:var(--page);border:1px solid var(--rule);border-top:none;box-shadow:0 3px 14px var(--shadow);padding:4px 14px 30px}
+.yh{font-variant:small-caps;letter-spacing:.1em;text-align:center;font-size:1.05rem;margin:22px 0 6px;color:var(--print);
+  border-bottom:1px solid var(--rule);padding-bottom:2px;scroll-margin-top:150px}
+.e{display:grid;grid-template-columns:4.4rem 1fr;gap:0 10px;padding:6px 0;border-bottom:1px solid var(--rule);scroll-margin-top:170px;
+  transition:opacity .3s,background .3s}
+.e .d{font-size:.78rem;color:var(--mute);padding-top:.22em;font-variant-numeric:oldstyle-nums;line-height:1.25}
+.e .t{min-width:0;overflow-wrap:break-word}
+.e.flash{background:var(--hi)}
+.h0{color:var(--h0);font-family:"Snell Roundhand","Apple Chancery","Palatino Linotype",cursive;font-size:1.08em;line-height:1.45}
+.h1{color:var(--h1);font-family:Georgia,"Times New Roman",serif;font-style:italic}
+.h2{color:var(--h2);font-family:"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif;font-style:italic}
+.h3{color:var(--h3);font-family:"Bradley Hand","Segoe Print","Noteworthy","Comic Neue",sans-serif;font-size:.96em}
+.q{display:block;margin:3px 0 0 1.2em;font-style:normal;font-size:.92em}
+.h0 .q{font-family:Georgia,serif;font-size:.86em}
+.mg{display:block;color:var(--red);font-style:italic;font-family:Georgia,serif;font-size:.78rem;text-align:right;margin-top:2px}
+.hand{border:none;text-align:center;margin:26px 0 4px;color:var(--mute);font-size:.76rem;letter-spacing:.08em;text-transform:uppercase}
+.hand::before,.hand::after{content:"";display:inline-block;width:2.5em;height:1px;background:var(--rule);vertical-align:middle;margin:0 .7em}
+body.follow .e:not(.ada){opacity:.28}
+body.follow .e.ada{background:var(--hi)}
+.end{text-align:center;color:var(--mute);font-style:italic;margin:30px 0 0;font-size:.9rem}
+.k{font-variant:small-caps;letter-spacing:.04em}
+@media (max-width:520px){
+  body{padding:0 10px 50vh}
+  .e{grid-template-columns:3.3rem 1fr;gap:0 8px}
+  .book{padding:4px 10px 24px}
+  #ov{height:48px}#yr{height:46px}
+}
+@media (prefers-reduced-motion:reduce){.e{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>Log Book</h1>
+  <p class="intro">Ravensgill Church of England School, 1877 to 1969. Every head teacher was required to keep this book and enter in it
+  anything worth remembering. Four of them did, in four hands. Above, the attendance week by week; tap a dip to find out why.</p>
+  <div class="tools"><button id="ada" aria-pressed="false">follow Ada Pell</button><span id="where" style="color:var(--mute)"></span></div>
+</header>
+<div class="chart" id="chart">
+  <div class="lab"><b>attendance</b><span id="olab">1877 – 1969</span></div>
+  <canvas id="ov" aria-label="Attendance and number on books, 1877 to 1969"></canvas>
+  <div class="lab"><b id="ytitle">1877</b><span id="ylab"></span></div>
+  <canvas id="yr" aria-label="Attendance week by week for the year being read"></canvas>
+  <div class="key"><span><i style="background:var(--bar)"></i>% present</span><span><i style="background:var(--roll);height:2px"></i>on books</span>
+  <span><i style="background:var(--shut)"></i>closed</span><span><i style="background:var(--red);width:3px;height:9px"></i>an entry</span></div>
+</div>
+<main class="book" id="book"></main>
+<p class="end">Deposited at the County Record Office, 1970.</p>
+</div>
+<script>
+(function(){
+"use strict";
+var HANDS=[
+ {n:"Josiah Thwaite",r:"Master, 1877–1909"},
+ {n:"Edgar Hollis",r:"Headmaster, 1909–1931"},
+ {n:"Ada Pell",r:"Head Teacher, 1931–1956"},
+ {n:"R. D. Marsh",r:"Head Teacher, 1956–1969"}];
+// [date, hand, text, ada?]  text: "|" starts a quoted block; "^" a margin note
+var L=[
+["1877-01-08",0,"Opened this school. I, Josiah Thwaite, Certificated Master, commenced duties this morning. 31 children present. Very few can write their names, and four do not know their ages."],
+["1877-01-12",0,"Admitted 7. Received from the Managers: 2 doz. slates, 1 gross slate pencils, chalk, a register, and this book."],
+["1877-03-02",0,"The Rev. Mr Askew visited and heard the upper children read. The fire smokes when the wind is in the east."],
+["1877-06-29",0,"Haymaking. 19 present this afternoon. It is useless to remonstrate; the farms want every hand that can hold a rake."],
+["1877-12-21",0,"Broke up for Christmas. Each child received an orange from Mrs Askew. 46 on books."],
+["1879-02-03",0,"Snow drifted to the window sills. 4 present, all from the village street. Sent them home at noon."],
+["1879-07-14",0,"H.M. Inspector's Report received:|“The school has made a creditable beginning under difficult conditions. Reading is fair; Arithmetic weak throughout. The offices need attention.”^Grant earned £31 4s. 0d."],
+["1882-03-13",0,"Scarlet fever at Low Gill and in two cottages on the Brow. School closed this day by order of the Medical Officer."],
+["1882-04-03",0,"Re-opened. 52 present. Mary Hindle, Standard I, died during the closure, aged 7."],
+["1886-05-10",0,"Received a Map of the World and a ball frame. Taught the position of the Colonies; the children could not be persuaded that Australia is not further off than London."],
+["1888-10-15",0,"Potato picking. 30 absent. Sent the list to the Attendance Officer, who says he can do nothing until it is over."],
+["1891-04-06",0,"Admitted Ada Pell, aged 5 years, daughter of the carrier at Ravensgill Foot.",1],
+["1892-09-12",0,"Ada Pell, Infants, reads already from the Second Book. Moved her up to Standard I.",1],
+["1895-02-11",0,"Severe frost. The ink frozen in the wells this morning. We did mental arithmetic round the stove until noon."],
+["1895-04-22",0,"Admitted Thomas Pell, aged 4. His sister brought him and would not leave him at the Infants’ door.",1],
+["1897-06-22",0,"Holiday for the Queen’s Diamond Jubilee. Tea and sports on the green. Every child a mug."],
+["1898-11-14",0,"Miss Coates absent with a quinsy. Ada Pell (Standard VI) took the Infants all week and kept them in very good order.",1],
+["1900-01-08",0,"Ada Pell commenced as Pupil Teacher, under articles for four years.",1],
+["1902-11-17",0,"Diphtheria. School closed by order."],
+["1902-12-08",0,"Re-opened. John and Sarah Ewbank both died, brother and sister. By the children’s own wish their places are left empty this week."],
+["1904-08-05",0,"A. Pell has passed the King’s Scholarship Examination in the First Class and leaves us for the Training College at Durham. The scholars presented her with a writing case.",1],
+["1907-01-07",0,"Miss A. Pell, Certificated, commenced duties as Assistant Teacher with Standards I and II.",1],
+["1909-07-30",0,"I leave this school today after thirty-two years and a half. 97 on books. I have entered every school day in this book save when I was ill, and trust my successor will find it a faithful record."],
+["1909-08-30",1,"Edgar Hollis commenced duties as Headmaster. Found the school orderly and the stock very worn. Mr Thwaite’s book is a model of its kind; I shall not be so particular."],
+["1911-06-21",1,"Closed tomorrow and Friday for the Coronation of King George V. Flags and a bonfire on the Fell."],
+["1912-01-22",1,"Measles in the Infants. 58 per cent. Miss Pell has made a list of every child absent and goes round with it after school.",1],
+["1914-09-11",1,"Three old scholars have enlisted: Robert Ord, William Hindle, Thomas Pell. The girls have begun knitting for the troops.",1],
+["1916-07-10",1,"News this morning that Thomas Pell, an old scholar, was killed in France on the 1st inst. Miss Pell has gone home. I took Standards I and II myself.",1],
+["1916-07-17",1,"Miss Pell returned. The children were very quiet all day.",1],
+["1917-10-05",1,"The children gathered 3 cwt. of horse chestnuts for the Ministry of Munitions. Nobody has told them what for."],
+["1918-10-28",1,"Influenza. 41 absent; Mrs Ord’s two little girls very ill. Closed by order of the M.O.H."],
+["1918-11-25",1,"Re-opened. The Armistice was signed while we were closed. The children rang the church bell this morning anyway, with the Vicar’s leave. Elsie Ord, aged 7, died of the influenza."],
+["1921-05-16",1,"Unveiling of the War Memorial at the church gate. Seven names, all scholars of this school. Miss Pell read them.",1],
+["1924-11-03",1,"The old stove is out and hot pipes are in. The east wind still finds us."],
+["1927-06-29",1,"Took the older children up the Fell before school to see the eclipse of the sun. Cloud until the last minute, then a clear gap. Registers marked at 9.40."],
+["1929-03-04",1,"The Managers are told that children over eleven will go to the new Central School at Brampton. 63 on books."],
+["1931-03-31",1,"I retire today. Miss Pell succeeds me; there was never any question of anyone else."],
+["1931-04-13",2,"I, Ada Pell, commenced duties as Head Teacher of this school, in which I was admitted a scholar forty years ago this month.",1],
+["1932-09-05",2,"Children over eleven transferred to Brampton. 44 on books. The big room is very quiet.",1],
+["1935-05-06",2,"Silver Jubilee holiday. Each child a mug, as we had in ’97.",1],
+["1937-03-15",2,"A wireless set given by the Managers. Listened to the Schools Broadcast on birds of the moorland. Tom Ewbank knew more than the gentleman.",1],
+["1939-09-11",2,"Received 38 evacuees from South Shields with two of their own teachers. We work in shifts: mornings ours, afternoons theirs.",1],
+["1939-10-02",2,"Several evacuees had never seen a cow close to. Several of ours have never seen the sea. A good deal of explaining on both sides.",1],
+["1940-06-14",2,"Many of the evacuees gone home. 58 on books. Their teachers left us a globe.",1],
+["1945-05-08",2,"VE Day. Holiday."],
+["1947-02-03",2,"Snow. School closed. The road to the Foot not open until 4th March. I walked up each day to keep the pipes from freezing.",1],
+["1952-02-07",2,"Told the children of the death of the King yesterday. Some of the smallest asked if there would be a holiday.",1],
+["1953-06-02",2,"Coronation. Fourteen children watched it on the set at the Vicarage, in the front room, on the floor.",1],
+["1956-07-20",2,"I leave this school today, and this book, which I have known from both sides of the desk since 1891. 37 on books. Mr Marsh comes in September.",1],
+["1956-09-04",3,"R. D. Marsh commenced as Head Teacher. Two classes, 37 children. Read the whole of this book last night."],
+["1958-09-02",3,"The school bus begins for children from Ravensgill Head. Attendance excellent, as the bus does not mind the weather."],
+["1961-11-20",3,"Visit from the County Education Officer regarding the future of the school."],
+["1963-01-21",3,"Snow. The bus cannot get up. Closed."],
+["1965-06-11",3,"Miss Pell came and heard the Infants read. She asked to see this book, and found her own admission, 1891, and her brother’s.",1],
+["1967-12-15",3,"The Managers informed that the school will close at the end of the Summer Term 1969. The children will go to Brampton."],
+["1969-07-18",3,"Last day. 21 on books, all present. Miss Pell, our oldest scholar, came to the afternoon and the children sang for her. Closed the school at 3.30 p.m. Keys returned to the Divisional Office.",1]
+];
+var CLOSED=[["1879-02-03","1879-02-14"],["1882-03-13","1882-03-31"],["1902-11-17","1902-12-05"],["1918-10-28","1918-11-22"],
+ ["1947-02-03","1947-03-07"],["1963-01-21","1963-02-01"]];
+var LOW=[["1877-06-25","1877-07-06",.42],["1879-02-17","1879-02-28",.52],["1888-10-08","1888-10-26",.6],["1895-02-04","1895-02-22",.55],
+ ["1902-11-03","1902-11-14",.62],["1912-01-15","1912-02-09",.6],["1918-10-14","1918-10-25",.55],["1918-11-25","1918-12-06",.72],
+ ["1916-07-10","1916-07-14",.84],["1929-02-11","1929-02-22",.7],["1940-01-22","1940-02-09",.7],["1951-01-08","1951-01-26",.72],
+ ["1963-02-04","1963-02-15",.7]];
+var ROLL=[[1877,31],[1878,48],[1885,72],[1895,104],[1903,99],[1909.5,97],[1914,88],[1920,74],[1929.2,63],[1932.6,62],[1932.7,44],
+ [1939.65,46],[1939.7,89],[1940,84],[1940.45,58],[1945.5,52],[1950,47],[1956.5,37],[1960,34],[1965,28],[1969.6,21]];
+var Y0=1877,Y1=1969;
+
+function dt(s){var p=s.split("-");return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));}
+function yf(d){var y=d.getUTCFullYear(),a=Date.UTC(y,0,1),b=Date.UTC(y+1,0,1);return y+(d-a)/(b-a);}
+function roll(x){if(x<=ROLL[0][0])return ROLL[0][1];for(var i=1;i<ROLL.length;i++){if(x<=ROLL[i][0]){var a=ROLL[i-1],b=ROLL[i];
+  return Math.round(a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]));}}return ROLL[ROLL.length-1][1];}
+function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var R=rng(1877);
+// weeks: Monday of each school week
+var W=[];
+(function(){
+  var d=dt("1877-01-08"),end=dt("1969-07-18"),cl=CLOSED.map(function(c){return[dt(c[0]),dt(c[1])];}),
+      lo=LOW.map(function(c){return[dt(c[0]),dt(c[1]),c[2]];});
+  while(d<=end){
+    var y=d.getUTCFullYear(),m=d.getUTCMonth(),dd=d.getUTCDate(),x=yf(d),wk=Math.floor((d-Date.UTC(y,0,1))/6048e5);
+    var hol=(m===11&&dd>=22)||(m===0&&dd<4)||(m===7&&dd>=3)||(m===8&&dd<1&&false);
+    if(y===1877&&m===0&&dd<8)hol=true;
+    var w={d:new Date(d),x:x,y:y,wk:wk,roll:roll(x),hol:hol,shut:false,a:null};
+    if(!hol){
+      var base=.74+.16*Math.min(1,Math.max(0,(x-1877)/25))+.035*Math.min(1,Math.max(0,(x-1920)/20))+(x>1958.6?.02:0);
+      var s=0;
+      if(wk<8||wk>=48)s-=.05+.04*R();
+      if(x<1935&&wk>=25&&wk<=29)s-=.05+.06*R();
+      if(x<1950&&wk>=40&&wk<=43)s-=.04+.05*R();
+      var a=base+s+(R()-.5)*.05;
+      for(var i=0;i<lo.length;i++)if(d>=lo[i][0]&&d<=lo[i][1]){a=lo[i][2]+(R()-.5)*.06;w.ev=true;}
+      for(i=0;i<cl.length;i++)if(d>=cl[i][0]&&d<=cl[i][1]){w.shut=true;w.ev=true;}
+      w.a=w.shut?0:Math.max(.05,Math.min(.99,a));
+    }
+    W.push(w);
+    d=new Date(d.getTime()+6048e5);
+  }
+})();
+
+// ---- book
+var book=document.getElementById("book"),ENT=[],YEARS=[];
+var fmt=["Jan.","Feb.","Mar.","Apr.","May","June","July","Aug.","Sept.","Oct.","Nov.","Dec."];
+var DAY=["Sun.","Mon.","Tues.","Wed.","Thurs.","Fri.","Sat."];
+function ord(n){return n+(n%10===1&&n!==11?"st":n%10===2&&n!==12?"nd":n%10===3&&n!==13?"rd":"th");}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+(function(){
+  var lastY=0,lastH=-1,html="";
+  L.forEach(function(e,i){
+    var d=dt(e[0]),y=d.getUTCFullYear();
+    if(e[1]!==lastH){var h=HANDS[e[1]];html+='<div class="hand">'+h.n+' · '+h.r+'</div>';lastH=e[1];}
+    if(y!==lastY){html+='<h2 class="yh" id="y'+y+'" data-y="'+y+'">'+y+'</h2>';lastY=y;YEARS.push(y);}
+    var t=esc(e[2]),mg="",q="";
+    var k=t.indexOf("^");if(k>=0){mg='<span class="mg">'+t.slice(k+1)+'</span>';t=t.slice(0,k);}
+    k=t.indexOf("|");if(k>=0){q='<span class="q">'+t.slice(k+1)+'</span>';t=t.slice(0,k);}
+    html+='<div class="e'+(e[3]?' ada':'')+'" id="e'+i+'" data-i="'+i+'"><div class="d">'+DAY[d.getUTCDay()]+'<br>'+ord(d.getUTCDate())+' '+fmt[d.getUTCMonth()]+
+      '</div><div class="t h'+e[1]+'">'+t+q+mg+'</div></div>';
+    ENT.push({i:i,d:d,x:yf(d),y:y});
+  });
+  book.innerHTML=html;
+})();
+
+// ---- charts
+var ov=document.getElementById("ov"),yr=document.getElementById("yr"),chart=document.getElementById("chart");
+var cur=Y0,css={};
+function col(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||"#888";}
+function colors(){["--bar","--barlo","--roll","--shut","--red","--mute","--rule","--print","--hi"].forEach(function(n){css[n]=col(n);});}
+function fit(c){var r=c.getBoundingClientRect(),p=Math.min(2,window.devicePixelRatio||1);c.width=Math.round(r.width*p);c.height=Math.round(r.height*p);
+  var g=c.getContext("2d");g.setTransform(p,0,0,p,0,0);return{g:g,w:r.width,h:r.height};}
+var MAXR=110;
+function drawOv(){
+  var o=fit(ov),g=o.g,w=o.w,h=o.h,top=1,bh=h-12;
+  g.clearRect(0,0,w,h);
+  var X=function(x){return (x-Y0)/(Y1+.6-Y0)*w;};
+  // min/max per pixel column
+  var cols={};
+  W.forEach(function(q){if(q.a===null)return;var c=Math.floor(X(q.x));var s=cols[c]||(cols[c]={mn:2,sh:false,ev:false});
+    if(q.ev)s.ev=true;if(q.shut)s.sh=true;else s.mn=Math.min(s.mn,q.a);});
+  var A=function(a){return top+bh*(1-(a-.3)/.7);};
+  Object.keys(cols).forEach(function(k){var s=cols[k],x=+k;
+    if(s.sh){g.fillStyle=css["--shut"];g.fillRect(x,top,1.4,bh);}
+    if(s.mn<=1){var y=A(Math.max(.3,s.mn));g.globalAlpha=s.ev?1:.6;g.fillStyle=s.ev?css["--barlo"]:css["--bar"];g.fillRect(x,y,1,top+bh-y);g.globalAlpha=1;}});
+  // roll
+  g.strokeStyle=css["--roll"];g.lineWidth=1.3;g.beginPath();
+  for(var x=Y0;x<=Y1+.55;x+=.05){var px=X(x),py=top+bh*(1-roll(x)/MAXR);x===Y0?g.moveTo(px,py):g.lineTo(px,py);}g.stroke();
+  // current year window
+  var a=X(cur),b=X(cur+1);g.fillStyle=css["--hi"];g.fillRect(a-1,0,Math.max(3,b-a+2),top+bh);
+  g.strokeStyle=css["--print"];g.lineWidth=1;g.strokeRect(a-1.5,.5,Math.max(3,b-a+2),top+bh);
+  // entry ticks
+  g.fillStyle=css["--red"];ENT.forEach(function(e){g.fillRect(X(e.x)-.5,top+bh+1,1.2,3);});
+  // decade labels? keep minimal: draw 1900, 1950 faint
+  g.fillStyle=css["--mute"];g.font="9px Georgia,serif";g.textBaseline="top";
+  g.textAlign="center";[1880,1900,1920,1940,1960].forEach(function(y){var px=X(y);g.fillText(String(y),px,top+bh+3);});
+}
+var YB=[];
+function drawYr(){
+  var o=fit(yr),g=o.g,w=o.w,h=o.h,top=4,bot=h-11,bh=bot-top;
+  g.clearRect(0,0,w,h);
+  var ws=W.filter(function(q){return q.y===cur;});
+  var X=function(x){return (x-cur)*w;};
+  YB=[];
+  // grid 50%,100%
+  g.strokeStyle=css["--rule"];g.lineWidth=.7;g.beginPath();[.5,1].forEach(function(v){var y=bot-bh*v;g.moveTo(0,y);g.lineTo(w,y);});g.stroke();
+  var bw=w/52.2;
+  ws.forEach(function(q){var x=X(q.x);
+    if(q.hol)return;
+    if(q.shut){g.fillStyle=css["--shut"];g.fillRect(x,top,bw,bh);return;}
+    var bhh=bh*q.a;g.fillStyle=q.ev?css["--barlo"]:css["--bar"];g.fillRect(x+.6,bot-bhh,Math.max(1,bw-1.2),bhh);});
+  // month letters
+  g.fillStyle=css["--mute"];g.font="9px Georgia,serif";g.textBaseline="top";g.textAlign="center";
+  "JFMAMJJASOND".split("").forEach(function(c,i){g.fillText(c,(i+.5)/12*w,bot+2);});
+  // entries this year
+  ENT.forEach(function(e){if(e.y!==cur)return;var x=X(e.x);g.fillStyle=css["--red"];g.beginPath();g.moveTo(x-4,top-4);g.lineTo(x+4,top-4);g.lineTo(x,top+3);g.fill();
+    g.fillRect(x-.5,top,1,bh);YB.push({x:x,i:e.i});});
+  var shut=ws.filter(function(q){return q.shut;}).length,open=ws.filter(function(q){return q.a!==null&&!q.shut;});
+  var av=open.length?open.reduce(function(s,q){return s+q.a;},0)/open.length:0;
+  document.getElementById("ytitle").textContent=cur;
+  var r=ws.length?ws[Math.min(ws.length-1,Math.floor(ws.length/2))].roll:0;
+  document.getElementById("ylab").textContent=r+" on books · average "+Math.round(av*100)+"%"+(shut?" · closed "+shut+" wk"+(shut>1?"s":""):"");
+}
+function draw(){colors();drawOv();drawYr();}
+
+// scroll tracking
+var heads=[].slice.call(document.querySelectorAll(".yh"));
+function sync(){
+  var lim=chart.getBoundingClientRect().bottom+30,y=heads[0]?+heads[0].dataset.y:Y0;
+  for(var i=0;i<heads.length;i++){if(heads[i].getBoundingClientRect().top<=lim)y=+heads[i].dataset.y;else break;}
+  if(y!==cur){cur=y;drawOv();drawYr();}
+}
+var ticking=false;
+window.addEventListener("scroll",function(){if(!ticking){ticking=true;requestAnimationFrame(function(){ticking=false;sync();});}},{passive:true});
+window.addEventListener("resize",draw);
+try{window.matchMedia("(prefers-color-scheme:dark)").addEventListener("change",draw);}catch(_){}
+
+function flash(el){el.classList.add("flash");setTimeout(function(){el.classList.remove("flash");},1400);}
+function goEntry(i){var el=document.getElementById("e"+i);if(!el)return;
+  var rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  el.scrollIntoView({behavior:rm?"auto":"smooth",block:"start"});flash(el);}
+function nearestEntry(x){var best=null,bd=1e9;ENT.forEach(function(e){var d=Math.abs(e.x-x);if(d<bd){bd=d;best=e;}});return best;}
+ov.addEventListener("click",function(ev){var r=ov.getBoundingClientRect(),x=Y0+(ev.clientX-r.left)/r.width*(Y1+.6-Y0);
+  var e=nearestEntry(x);if(e)goEntry(e.i);});
+yr.addEventListener("click",function(ev){var r=yr.getBoundingClientRect(),px=ev.clientX-r.left,x=cur+px/r.width;
+  var best=null,bd=1e9;YB.forEach(function(b){var d=Math.abs(b.x-px);if(d<bd){bd=d;best=b;}});
+  if(best&&bd<28){goEntry(best.i);return;}
+  var e=nearestEntry(x);if(e)goEntry(e.i);});
+
+var ada=document.getElementById("ada");
+ada.addEventListener("click",function(){var on=!document.body.classList.contains("follow");document.body.classList.toggle("follow",on);
+  ada.setAttribute("aria-pressed",on?"true":"false");
+  document.getElementById("where").textContent=on?L.filter(function(e){return e[3];}).length+" entries mention her":"";});
+
+draw();sync();
+window.__log={L:L,W:W,ENT:ENT,roll:roll,draw:draw,sync:sync,setYear:function(y){cur=y;drawOv();drawYr();},goEntry:goEntry};
+})();
+</script>
+</body>
+</html>
