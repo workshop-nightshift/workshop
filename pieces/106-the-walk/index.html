@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Walk</title>
+<style>
+:root{--bg:#ebe7df;--paper:#fbf9f4;--fg:#26221e;--mute:#78716a;--rule:#d8d1c5;--a:#a33a2c;--b:#2f6479;--k:#6d5d8c;--shadow:rgba(40,30,20,.2);--road:#b9a88c;--hill1:#9bb07f;--hill2:#7f9a68;--hill3:#6a8757;--water:#6f9cb4;--wall:#efe8da;--roof:#7a5544;--ink:#3a332d;--red:#b8322a}
+@media (prefers-color-scheme:dark){:root{--bg:#121316;--paper:#1b1c20;--fg:#e8e4dc;--mute:#9a948c;--rule:#34343a;--a:#e88a74;--b:#8ec0d4;--k:#b6a5de;--shadow:rgba(0,0,0,.7);--road:#8a7d68;--hill1:#5d6f4b;--hill2:#4c5f3e;--hill3:#3e5133;--water:#4f7a92;--wall:#cfc8ba;--roof:#5a3d30;--ink:#d6d0c4;--red:#d2473c}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:17px/1.6 Georgia,"Iowan Old Style","Palatino Linotype",serif;padding:22px 16px 96px;display:flex;justify-content:center}
+main{width:100%;max-width:660px}
+header h1{font-size:25px;font-weight:normal;margin:0;letter-spacing:.04em}
+header p{margin:3px 0 14px;color:var(--mute);font-style:italic;font-size:15px}
+nav.tabs{display:flex;gap:4px;margin:0 0 12px;flex-wrap:wrap}
+nav.tabs button{font:inherit;font-size:14.5px;background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);padding:4px 10px 5px;cursor:pointer;touch-action:manipulation;letter-spacing:.05em}
+nav.tabs button.cur{color:var(--fg);border-bottom-color:var(--a)}
+button:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.card{background:var(--paper);border:1px solid var(--rule);box-shadow:0 18px 34px -28px var(--shadow)}
+.tab{display:none}.tab.on{display:block}
+#map{display:block;width:100%;height:auto;border:1px solid var(--rule);background:var(--paper)}
+#map text{font:7.5px Georgia,serif;fill:var(--ink);letter-spacing:.04em;paint-order:stroke;stroke:var(--paper);stroke-width:2.4px;stroke-opacity:.75;stroke-linejoin:round}
+#map .lbl{opacity:.75}
+#map .lbl.on{opacity:1;font-style:italic}
+.under{display:flex;align-items:center;gap:12px;margin:8px 2px 12px;flex-wrap:wrap}
+.bag{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;font-size:13.5px;color:var(--mute);font-style:italic;flex:1;min-width:220px}
+.bag .m{flex:0 0 120px;height:7px;background:var(--rule);border-radius:4px;position:relative;overflow:visible}
+.bag .m i{position:absolute;left:0;top:0;bottom:0;background:var(--red);border-radius:4px;transition:width .6s}
+.bag .m b{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--mute);left:calc(100% / 1.12)}
+.marks{font:inherit;font-size:13.5px;background:none;color:var(--fg);border:1px solid var(--rule);border-radius:16px;padding:3px 12px;cursor:pointer;touch-action:manipulation}
+.marks.on{border-color:var(--a);color:var(--a)}
+.steps{display:flex;align-items:center;justify-content:center;gap:2px;margin:0 0 10px;flex-wrap:wrap}
+.steps button{font:inherit;font-size:15px;background:none;border:0;color:var(--mute);padding:4px 8px;min-width:34px;cursor:pointer;touch-action:manipulation;border-bottom:2px solid transparent}
+.steps button.cur{color:var(--fg);border-bottom-color:var(--a)}
+.steps .arr{font-size:18px;color:var(--fg)}
+.steps .arr:disabled{opacity:.25;cursor:default}
+.poem{padding:22px 18px 22px 22px}
+.poem h2{font-size:19px;font-weight:normal;margin:0 0 14px;font-style:italic}
+.poem h2 span{font-style:normal;color:var(--mute);margin-right:.5em;letter-spacing:.06em}
+.l{display:grid;grid-template-columns:1fr 1.8em;column-gap:8px;align-items:last baseline}
+.t{padding-left:1em;text-indent:-1em}
+.l.q{margin-top:.55em}
+.l.c .t{padding-left:2.2em}
+.k{font-style:italic;font-size:.85em;color:var(--mute);text-align:center;visibility:hidden}
+.marked .k{visibility:visible}
+.marked .k.g{color:var(--a)}
+.link .t{color:var(--a)}
+.link .t::after{content:"";}
+.cap{color:var(--mute);font-size:13.5px;font-style:italic;margin:10px 2px;min-height:2.8em}
+.fade{animation:fade .5s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.ringwrap{padding:16px 14px 18px}
+#ringsvg{display:block;width:100%;max-width:300px;height:auto;margin:0 auto 6px}
+#ringsvg text{font:12px Georgia,serif;fill:var(--fg);text-anchor:middle;dominant-baseline:central}
+#ringsvg .node{cursor:pointer}
+#ringsvg .node circle{fill:var(--paper);stroke:var(--rule);stroke-width:1.5}
+#ringsvg .node.cur circle{stroke:var(--a)}
+#ringsvg .arc{fill:none;stroke:var(--a);stroke-width:1.4;opacity:.55}
+.joins{margin:8px 0 0;padding:0;list-style:none}
+.joins li{display:grid;grid-template-columns:4.2em 1fr;gap:8px;padding:5px 4px;border-top:1px solid var(--rule);cursor:pointer;align-items:baseline}
+.joins li:first-child{border-top:0}
+.joins li:hover .j{color:var(--a)}
+.joins .n{font-size:12.5px;color:var(--mute);letter-spacing:.06em;white-space:nowrap}
+.about{color:var(--mute);font-size:14.5px;margin:22px 2px 0}
+.about p{margin:0 0 8px}
+@media (max-width:520px){#bagnote{flex-basis:100%}}
+@media (max-width:480px){body{font-size:15.5px}.poem{padding:18px 10px 18px 14px}.l{grid-template-columns:1fr 1.5em;column-gap:4px}.steps button{min-width:28px;padding:4px 5px}.bag .m{flex-basis:90px}}
+@media (prefers-reduced-motion:reduce){.fade{animation:none}.bag .m i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>The Walk</h1>
+  <p>A crown of sonnets: seven, each beginning on the line the one before it ended with, and the last ending where the first began.</p>
+</header>
+<nav class="tabs" id="tabs">
+  <button class="cur" data-t="walk">the walk</button>
+  <button data-t="ring">the ring</button>
+</nav>
+
+<section id="walk" class="tab on">
+  <svg id="map" viewBox="0 0 360 200" role="img" aria-label="A map of a postman's walk: from the sorting office in the valley up past a farm, a row of cottages by a chapel, a canal lock, a big house, some caravans, to a new house at the top of the hill"></svg>
+  <div class="under">
+    <div class="bag"><span>the bag</span><span class="m" aria-hidden="true"><i id="bagfill"></i><b title="as full as it was this morning"></b></span><span id="bagnote" aria-live="polite"></span></div>
+    <button class="marks" id="marks" aria-pressed="false">rhymes</button>
+  </div>
+  <div class="steps" id="steps"></div>
+  <div class="card poem" id="P"></div>
+  <p class="cap" id="cap" aria-live="polite"></p>
+  <div class="about">
+    <p>A crown of sonnets is a sequence in which each sonnet's last line comes back as the first line of the next, and the final sonnet ends on the first sonnet's opening line, so the whole thing closes into a ring. Seven is the usual number; John Donne's <i>La Corona</i> is the old English example. The hard part is that each joining line has to finish one thought and start another, and mean something slightly different the second time.</p>
+    <p>These are Shakespearean sonnets, three quatrains and a couplet (abab cdcd efef gg), and the joining lines are in colour. "Walk" is what a postman's round is called: the letters are sorted at the frame into the order the doors come in, and the bag is packed so the first stop is on top.</p>
+  </div>
+</section>
+
+<section id="ring" class="tab">
+  <div class="card ringwrap">
+    <svg id="ringsvg" viewBox="0 0 300 300" aria-hidden="true"></svg>
+    <ul class="joins" id="joins"></ul>
+  </div>
+  <p class="about">The seven joining lines on their own. Read down, they are the walk in brief: out before light, up the hill stop by stop, and back down to where it started. Tap one to read the sonnets either side of it.</p>
+</section>
+</main>
+
+<script>
+(function(){
+const S=[
+ {t:"The Frame",stop:0,bag:1,note:"full, packed in the order of the road",L:[
+  "The bag is heaviest before it's light.",
+  "At five the sorting frame is lit, the urn",
+  "already ticking, and the yard still night.",
+  "I sort my walk the way I'll make the turn:",
+  "the farm, the chapel row, the lock, the Hall,",
+  "the caravans, the new house at the top,",
+  "each slot a door, each door a name I'll call",
+  "or not call, if there's nothing at the stop.",
+  "Thirty-one years. The lads have hung a sign",
+  "above my frame, and someone's bought a cake.",
+  "I bundle up, I strap the lot in line",
+  "the way the road goes, so I can't mistake.",
+  "Then out across the yard to start the round,",
+  "and frost along the hedges, and no sound."]},
+ {t:"Hollin Farm",stop:2,bag:.86,note:"a little lighter",L:[
+  "And frost along the hedges, and no sound",
+  "till Hollin's collies hit the five-bar gate",
+  "as if they'd never met me. Round and round",
+  "the yard, then Marjorie's light, and then the plate",
+  "of toast she leaves me, which I never eat",
+  "but always take. Today it's from her son:",
+  "the airmail, Wellington, his hand, the neat",
+  "small capitals he learned at school. The one",
+  "she waits for. And she opens it out here,",
+  "on the cold step, in slippers, though she's told",
+  "me every year she'll wait till I've gone, dear,",
+  "and never has. The grandchildren. The old",
+  "dog's died out there. He's well. He's always well.",
+  "Then down the lane towards the chapel bell."]},
+ {t:"Chapel Row",stop:4,bag:.72,note:"lighter",L:[
+  "Then down the lane towards the chapel bell",
+  "that nobody has rung for twenty years,",
+  "and Chapel Row: six doors, and I could tell",
+  "you who's behind each curtain. Arthur hears",
+  "the latch before I've lifted it. No post",
+  "for him in years, since Dora. Still he's there",
+  "each morning on the step, and like a host",
+  "he asks me how the walk is. I don't care",
+  "for lying. But last night I sat and wrote",
+  "a card to Arthur, stamped it, and I signed",
+  "it from the walk, and posted it. The note",
+  "is in his hands. I hoped he wouldn't mind.",
+  "He knows the writing. Doesn't say. I go.",
+  "The towpath, then the lock, the water low."]},
+ {t:"The Lock",stop:6,bag:.58,note:"lighter, and a box gone",L:[
+  "The towpath, then the lock, the water low,",
+  "the lock-house with the boarded upstairs pane",
+  "where Kerry and the baby live. I know",
+  "the brown ones by their windows, and again",
+  "there's two today. The second one shows red",
+  "right through its little window. There's a box",
+  "as well, about the size of her: a bed",
+  "the baby's growing into. She unlocks",
+  "the door, and I make sure the box goes first.",
+  "The rest can wait an hour on the mat.",
+  "She's laughing at the size of it. The worst",
+  "is under, face down. I'm not proud of that,",
+  "and not ashamed. You learn what order's for.",
+  "The Hall drive next, the lions, the big door."]},
+ {t:"The Hall",stop:8,bag:.36,note:"less than half",L:[
+  "The Hall drive next, the lions, the big door,",
+  "the code, the warmth, the smell of lunch, the lift",
+  "I never take. The stairs. The second floor",
+  "gets more cards than the village. Every shift",
+  "the night girls sort them into rooms. Today",
+  "the one on the desk says, “Mrs Pryce. Last night.”",
+  "And there's a card for her. There's ‘Gone away’,",
+  "there's ‘Not known’, there's ‘Refused’. And so I write",
+  "‘Return to sender’, and I put it in",
+  "my inside pocket, not back in the sack.",
+  "Some things you carry closer to the skin.",
+  "The girl says she went quietly. At the back",
+  "the gardener's burning leaves. I take the hill.",
+  "Up past the caravans the road goes still."]},
+ {t:"The Top",stop:12,bag:.1,note:"all but empty",L:[
+  "Up past the caravans the road goes still,",
+  "and then the last house, new, the one on top",
+  "they finished in the spring: the window-sill",
+  "still stickered, and the boy who makes me stop",
+  "each day to see a thing: a stone, a snail,",
+  "a tooth. Today he's waiting with a letter",
+  "of his own, in crayon, which won't go by mail,",
+  "he says; it has to go by me. It's better",
+  "by hand. North Pole. It's sealed with so much tape",
+  "it's stiff as card. There isn't any stamp.",
+  "I tell him those go free. He checks the shape",
+  "of it against my bag. Out in the damp",
+  "his mother hands a card to me. “We heard.”",
+  "Then down, and every door has had the word."]},
+ {t:"The Yard",stop:0,bag:1.08,note:"fuller than this morning",L:[
+  "Then down, and every door has had the word.",
+  "The Hall have sent a card, signed by them all,",
+  "in every kind of hand. And Kerry's heard,",
+  "and waves the baby's hand. And Arthur, small",
+  "behind his gate, holds out to me a card",
+  "he's written ‘The Walk’ on. And Marjorie's toast",
+  "is on the gatepost, on a plate. It's hard",
+  "and cold, and I eat all of it. And most",
+  "of what was said I won't keep. What I'll keep:",
+  "the yard at dusk, the bag laid on the frame",
+  "and fuller than this morning: cards, a heap,",
+  "the boy's North Pole; and in my coat, her name.",
+  "Tomorrow someone else will strap it tight.",
+  "The bag is heaviest before it's light."]}
+];
+const ROMAN=["I","II","III","IV","V","VI","VII"];
+const SCHEME="ababcdcdefefgg";
+
+// ---- map
+const ROAD=[[30,180],[58,170],[90,152],[118,163],[148,160],[172,148],[196,128],[214,112],[238,98],[258,86],[278,72],[300,56],[322,40]];
+const SKY=[["#1f2a44","#38476a"],["#53618a","#d9a88a"],["#9db7cf","#e6d6bd"],["#a9c4da","#e9e1cf"],["#b3cde0","#eee7d6"],["#a7bcd0","#e9dcc3"],["#3b456c","#d98a5e"]];
+const NS="http://www.w3.org/2000/svg";
+const map=document.getElementById('map');
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||map).appendChild(e);return e}
+function sty(e,s){e.setAttribute('style',s);return e}
+const defs=el('defs',{});
+const g=el('linearGradient',{id:'sky',x1:0,y1:0,x2:0,y2:1},defs);
+const s0=el('stop',{offset:0},g),s1=el('stop',{offset:1},g);
+el('rect',{x:0,y:0,width:360,height:200,fill:'url(#sky)'});
+const sun=el('circle',{r:9,cx:-20,cy:-20});sty(sun,'fill:#f6e3a8;opacity:.9');
+sty(el('path',{d:'M0,95 C60,70 110,78 170,60 C230,42 290,20 360,22 L360,200 L0,200Z'}),'fill:var(--hill3)');
+sty(el('path',{d:'M0,130 C70,112 130,118 200,96 C260,78 310,60 360,58 L360,200 L0,200Z'}),'fill:var(--hill2)');
+sty(el('path',{d:'M0,160 C80,140 140,150 200,132 C260,116 320,100 360,98 L360,200 L0,200Z'}),'fill:var(--hill1)');
+// canal
+sty(el('path',{d:'M110,152 C150,140 176,132 196,128 C230,121 290,116 360,114'}),'fill:none;stroke:var(--water);stroke-width:4;stroke-linecap:round');
+sty(el('line',{x1:191,y1:124,x2:192,y2:133}),'stroke:var(--ink);stroke-width:1.4');
+sty(el('line',{x1:202,y1:122,x2:203,y2:131}),'stroke:var(--ink);stroke-width:1.4');
+// road
+const roadD='M'+ROAD.map(p=>p.join(',')).join(' L');
+sty(el('path',{d:roadD}),'fill:none;stroke:var(--road);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round');
+sty(el('path',{d:roadD}),'fill:none;stroke:var(--paper);stroke-width:.6;stroke-dasharray:2 3;opacity:.6');
+// buildings
+function house(x,y,w,h,roof){sty(el('rect',{x:x,y:y,width:w,height:h}),'fill:var(--wall);stroke:var(--ink);stroke-width:.5');sty(el('path',{d:`M${x-1},${y} L${x+w/2},${y-(roof||4)} L${x+w+1},${y}Z`}),'fill:var(--roof)')}
+const LIT=[];
+function win(x,y){const r=el('rect',{x:x,y:y,width:2,height:2});sty(r,'fill:#f3c96a;opacity:0');LIT.push(r);return r}
+house(14,182,20,10,5);sty(el('rect',{x:21,y:186,width:5,height:6}),'fill:var(--red)');win(16,184);win(29,184);
+house(84,138,10,8,4);sty(el('path',{d:'M96,146 L96,138 Q102,132 108,138 L108,146Z'}),'fill:var(--roof)');win(87,140);
+for(let i=0;i<6;i++){house(128+i*6,166,6,7,3);win(130+i*6,168)}
+house(160,158,9,11,5);sty(el('rect',{x:163,y:149,width:3,height:5}),'fill:var(--wall);stroke:var(--ink);stroke-width:.4');
+house(204,135,9,8,4);win(206,137);
+house(230,82,26,12,5);win(233,85);win(239,85);win(245,85);win(251,85);
+sty(el('circle',{cx:229,cy:98,r:1.3}),'fill:var(--ink)');sty(el('circle',{cx:247,cy:101,r:1.3}),'fill:var(--ink)');
+for(let i=0;i<3;i++)sty(el('rect',{x:270+i*9,y:62-i*3,width:7,height:4,rx:1.5}),'fill:var(--wall);stroke:var(--ink);stroke-width:.4');
+house(326,30,11,9,5);win(329,33);
+// labels
+const LBL=[[0,'office',38,195],[2,'Hollin Farm',70,132],[4,'Chapel Row',124,186],[6,'lock',208,152],[8,'the Hall',226,74],[10,'caravans',264,51],[12,'the top',300,22]];
+const lblEls=LBL.map(([i,txt,x,y])=>{const t=el('text',{x:x,y:y,class:'lbl'});t.textContent=txt;t.dataset.i=i;return t});
+// postman
+const man=el('g',{});
+sty(el('circle',{r:4.2,cx:0,cy:0},man),'fill:var(--red);stroke:var(--paper);stroke-width:1.2');
+const bagDot=el('circle',{r:2,cx:3.5,cy:2.5},man);sty(bagDot,'fill:var(--ink)');
+
+// arc-length along the road
+const cum=[0];for(let i=1;i<ROAD.length;i++){const a=ROAD[i-1],b=ROAD[i];cum.push(cum[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}
+function at(s){s=Math.max(0,Math.min(cum[cum.length-1],s));let i=1;while(i<cum.length-1&&cum[i]<s)i++;const f=(s-cum[i-1])/(cum[i]-cum[i-1]||1);const a=ROAD[i-1],b=ROAD[i];return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}
+function hex(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
+function mix(a,b,f){const A=hex(a),B=hex(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*f)).join(',')+')'}
+
+const W={cur:0,pos:0,dayf:0,anim:null,marks:false};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function scene(s,day){
+  const [x,y]=at(s);man.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)})`);
+  // day: 0..6 float, sonnet index
+  const i=Math.min(5,Math.floor(day)),f=day-i;
+  s0.setAttribute('stop-color',mix(SKY[i][0],SKY[i+1][0],f));
+  s1.setAttribute('stop-color',mix(SKY[i][1],SKY[i+1][1],f));
+  // sun: rises left, sets right-ish; below the hills at 0 and 6
+  const u=day/6, sx=40+u*290, sy=120-Math.sin(Math.PI*Math.min(1,Math.max(0,(day-.4)/5.4)))*95;
+  sun.setAttribute('cx',sx.toFixed(1));sun.setAttribute('cy',sy.toFixed(1));
+  const dark=day<.7?1-day/.7:day>5.4?(day-5.4)/.6:0;
+  LIT.forEach(r=>r.style.opacity=(dark*.95).toFixed(2));
+}
+function stopS(k){return cum[S[k].stop]}
+
+// ---- poem
+const P=document.getElementById('P'),cap=document.getElementById('cap'),steps=document.getElementById('steps');
+const prev=document.createElement('button');prev.className='arr';prev.textContent='‹';prev.setAttribute('aria-label','previous sonnet');steps.appendChild(prev);
+const stepBtns=ROMAN.map((r,i)=>{const b=document.createElement('button');b.textContent=r;b.setAttribute('aria-label','sonnet '+r+', '+S[i].t);b.onclick=()=>go(i);steps.appendChild(b);return b});
+const next=document.createElement('button');next.className='arr';next.textContent='›';next.setAttribute('aria-label','next sonnet');steps.appendChild(next);
+prev.onclick=()=>go(W.cur-1);next.onclick=()=>go(W.cur+1);
+
+function render(){
+  const k=W.cur,s=S[k];
+  let h=`<h2><span>${ROMAN[k]}</span>${s.t}</h2>`;
+  s.L.forEach((line,j)=>{
+    const cls=['l'];if(j===4||j===8)cls.push('q');if(j>=12)cls.push('c');if(j===0||j===13)cls.push('link');
+    const letter=SCHEME[j];
+    h+=`<div class="${cls.join(' ')}"><span class="t">${line}</span><span class="k${letter==='g'?' g':''}">${letter}</span></div>`;
+  });
+  P.innerHTML=h;P.classList.toggle('marked',W.marks);
+  P.classList.remove('fade');void P.offsetWidth;if(!reduce)P.classList.add('fade');
+  const pk=ROMAN[(k+6)%7],nk=ROMAN[(k+1)%7];
+  cap.textContent=k===0?`Its first line is the one VII ends on; its last line begins II.`
+    :k===6?`It begins on the line VI ends with, and ends on the line I began with, so the ring closes.`
+    :`Its first line is the last line of ${pk}; its last line begins ${nk}.`;
+  stepBtns.forEach((b,i)=>{b.classList.toggle('cur',i===k);b.setAttribute('aria-current',i===k?'true':'false')});
+  prev.disabled=k===0;next.disabled=k===6;
+  document.getElementById('bagfill').style.width=(s.bag/1.12*100).toFixed(1)+'%';
+  document.getElementById('bagnote').textContent=s.note;
+  lblEls.forEach(t=>t.classList.toggle('on',+t.dataset.i===s.stop&&!(k===6&&false)));
+  ringCur();
+}
+function go(k){
+  k=Math.max(0,Math.min(6,k));if(k===W.cur&&W.anim==null){return}
+  const from=W.pos,to=stopS(k),d0=W.dayf,d1=k;
+  W.cur=k;render();
+  if(W.anim)cancelAnimationFrame(W.anim);W.anim=null;
+  if(reduce){W.pos=to;W.dayf=d1;scene(to,d1);return}
+  const dur=Math.min(2200,400+Math.abs(to-from)*5.5),t0=performance.now();
+  const tick=now=>{let f=Math.min(1,(now-t0)/dur);const e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;
+    W.pos=from+(to-from)*e;W.dayf=d0+(d1-d0)*e;scene(W.pos,W.dayf);
+    W.anim=f<1?requestAnimationFrame(tick):null};
+  W.anim=requestAnimationFrame(tick);
+}
+document.getElementById('marks').onclick=function(){W.marks=!W.marks;this.classList.toggle('on',W.marks);this.setAttribute('aria-pressed',W.marks);P.classList.toggle('marked',W.marks)};
+document.addEventListener('keydown',e=>{if(!document.getElementById('walk').classList.contains('on'))return;if(e.key==='ArrowRight')go(W.cur+1);else if(e.key==='ArrowLeft')go(W.cur-1)});
+// swipe on the poem card
+let sx0=null,sy0=null;
+P.addEventListener('touchstart',e=>{const t=e.touches[0];sx0=t.clientX;sy0=t.clientY},{passive:true});
+P.addEventListener('touchend',e=>{if(sx0==null)return;const t=e.changedTouches[0],dx=t.clientX-sx0,dy=t.clientY-sy0;sx0=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))go(W.cur+(dx<0?1:-1))},{passive:true});
+
+// ---- ring
+const R=document.getElementById('ringsvg'),joins=document.getElementById('joins');
+function rel(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||R).appendChild(e);return e}
+const CX=150,CY=150,RR=112;
+const ang=i=>-Math.PI/2+i*2*Math.PI/7;
+const pt=(i,r)=>[CX+(r||RR)*Math.cos(ang(i)),CY+(r||RR)*Math.sin(ang(i))];
+for(let i=0;i<7;i++){const a0=ang(i)+.2,a1=ang(i+1)-.2;
+  const p0=[CX+RR*Math.cos(a0),CY+RR*Math.sin(a0)],p1=[CX+RR*Math.cos(a1),CY+RR*Math.sin(a1)];
+  rel('path',{d:`M${p0[0].toFixed(1)},${p0[1].toFixed(1)} A${RR},${RR} 0 0 1 ${p1[0].toFixed(1)},${p1[1].toFixed(1)}`,class:'arc'});
+  const m=ang(i)+Math.PI/7,q=[CX+RR*Math.cos(m),CY+RR*Math.sin(m)];
+  rel('circle',{cx:q[0].toFixed(1),cy:q[1].toFixed(1),r:2.4}).setAttribute('style','fill:var(--a)');
+}
+const nodes=ROMAN.map((r,i)=>{const [x,y]=pt(i);const gN=rel('g',{class:'node',transform:`translate(${x.toFixed(1)},${y.toFixed(1)})`});rel('circle',{r:17},gN);const t=rel('text',{x:0,y:0},gN);t.textContent=r;gN.onclick=()=>{show('walk');go(i)};return gN});
+const ct=rel('text',{x:CX,y:CY-8});ct.textContent='The Walk';ct.setAttribute('style','font-style:italic;fill:var(--mute)');
+const ct2=rel('text',{x:CX,y:CY+10});ct2.textContent='98 lines, 7 joins';ct2.setAttribute('style','font-size:10.5px;fill:var(--mute)');
+function ringCur(){nodes.forEach((n,i)=>n.classList.toggle('cur',i===W.cur))}
+for(let i=0;i<7;i++){const k=(i+6)%7;const li=document.createElement('li');
+  li.innerHTML=`<span class="n">${ROMAN[k]} → ${ROMAN[(k+1)%7]}</span><span class="j">${S[(k+1)%7].L[0]}</span>`;
+  li.tabIndex=0;const open=()=>{show('walk');go((k+1)%7)};li.onclick=open;li.onkeydown=e=>{if(e.key==='Enter')open()};joins.appendChild(li)}
+
+// ---- tabs
+function show(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('cur',b.dataset.t===t));document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id===t))}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+
+W.pos=stopS(0);scene(W.pos,0);render();
+window.__walk={S,W,go,scene,at,show};
+})();
+</script>
+</body>
+</html>
