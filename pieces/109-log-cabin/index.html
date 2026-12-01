@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log Cabin</title>
+<style>
+:root{--bg:#ebe6dc;--fg:#1f1c18;--mute:#6e675d;--line:#cbc2b3;--hi:#9b3a22;--table:#d9d1c2}
+@media (prefers-color-scheme:dark){:root{--bg:#131210;--fg:#e8e2d8;--mute:#9b9488;--line:#34302a;--hi:#e08a5e;--table:#1d1b18}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:15px/1.5 Georgia,"Iowan Old Style",serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:14px 12px 72px}
+main{width:100%;max-width:620px}
+h1{font-size:22px;font-weight:normal;margin:0 4px;letter-spacing:.02em}
+.sub{color:var(--mute);margin:2px 4px 10px;font-style:italic}
+#wrap{background:var(--table);border-radius:4px;padding:12px;display:flex;justify-content:center}
+canvas{display:block;touch-action:manipulation;cursor:pointer;max-width:100%}
+canvas:focus-visible{outline:2px solid var(--hi);outline-offset:4px}
+#cap{min-height:4.6em;margin:10px 4px 4px}
+#cap b{font-weight:normal;font-style:italic}
+.row{display:flex;gap:7px;flex-wrap:wrap;margin:8px 4px 0;align-items:center}
+.row .lab{color:var(--mute);font-size:13px;margin-right:2px;min-width:4.2em}
+button.b{font:inherit;font-size:14px;color:var(--fg);background:none;border:1px solid var(--line);border-radius:4px;padding:3px 10px;cursor:pointer}
+button.b[aria-pressed="true"]{border-color:var(--hi);color:var(--hi)}
+button.b:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+details{margin:18px 4px 0;color:var(--mute);font-size:14px}
+summary{cursor:pointer}
+details p{margin:.6em 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Log Cabin</h1>
+  <p class="sub">Sixty-four blocks, each half light and half dark. Turn them and the quilt changes its name.</p>
+  <div id="wrap"><canvas id="cv" tabindex="0" aria-label="A log cabin quilt of eight by eight blocks. Tap a block to turn it a quarter turn."></canvas></div>
+  <p id="cap" aria-live="polite">&nbsp;</p>
+  <div class="row" id="sets"><span class="lab">setting</span></div>
+  <div class="row" id="pals"><span class="lab">fabrics</span></div>
+  <div class="row"><span class="lab">blocks</span>
+    <button class="b" id="rounds">four rounds</button>
+    <button class="b" id="scraps">new scraps</button>
+    <button class="b" id="stitch" aria-pressed="true">quilted</button>
+  </div>
+  <details>
+    <summary>How it works</summary>
+    <p>Every block is the same. It starts from a small centre square and is built outward, a strip (a "log") at a time, each strip sewn along the whole side of what is there so far, going round and round. Two sides of each round are cut from light cloth and two from dark, so the finished block is split corner to corner into a light half and a dark half.</p>
+    <p>Nothing else decides the pattern. Which way each block's dark corner points is the whole design, and the buttons above only turn blocks. Tap any block to turn it yourself; with the keyboard, the arrow keys move a box around the quilt and Enter or space turns the block in it.</p>
+  </details>
+  <details>
+    <summary>About the quilt</summary>
+    <p>Log cabin quilts were made in great numbers in Britain and North America from the middle of the nineteenth century, often from scraps: the strips are narrow, so almost any leftover will do, and a scrap bag sorted into lights and darks is all the planning a quilt needs. The same block is found on older coverlets, and the names for its settings vary from place to place and family to family; the ones here are among the commonest.</p>
+    <p>The centre square was often red, and is sometimes said to stand for the hearth of the cabin, or yellow, for a lamp in the window. Many log cabin quilts have no wadding and are tied or simply backed rather than quilted; the stitching here is "in the ditch", along the seams.</p>
+  </details>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+const N=8;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- seeded rng ----------
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+let SEED=1851;
+
+// ---------- fabrics ----------
+// each fabric: [base, ink, print]; print: solid, dots, calico, stripe, check, sprig, shirting
+const PALS={
+  shirting:{name:'indigo & shirting',
+    light:[['#efe8d6','#8a7f6a','shirting'],['#f2ecdf','#3f4f78','dots'],['#e8dfc8','#9a5a3a','sprig'],['#f4efe4','#59657d','stripe'],['#e6dcc4','#7a6e58','calico']],
+    dark:[['#263555','#d8d0bb','dots'],['#1f2b47','#6b7ca6','calico'],['#33405f','#cfc6ad','stripe'],['#2b2f3d','#8890a6','check'],['#3b4a70','#e6dfcc','sprig']],
+    centre:[['#a8322a','#e0b4a0','solid']]},
+  scrap:{name:'scrap bag',
+    light:[['#f3ebd8','#b07a58','sprig'],['#f1e2da','#b87070','dots'],['#efe8cc','#8a9668','calico'],['#f5efe0','#9a8a70','shirting'],['#ece2ca','#a8805a','stripe'],['#f0e7e2','#9a7f98','check']],
+    dark:[['#4e2a1e','#c98e66','calico'],['#334223','#a9a36e','sprig'],['#5e2220','#cf9a84','dots'],['#2a2d45','#9a95bb','stripe'],['#3f3022','#b08f62','check'],['#203636','#86ab9e','calico']],
+    centre:[['#b8862e','#7a5418','solid']]},
+  amish:{name:'Amish solids',
+    light:[['#c23a5c','','solid'],['#3a6fb5','','solid'],['#d26a2a','','solid'],['#6a9a3a','','solid'],['#8a4aa8','','solid']],
+    dark:[['#16151a','','solid'],['#1d1f33','','solid'],['#26162a','','solid'],['#142624','','solid']],
+    centre:[['#c23a2a','','solid']]},
+  turkey:{name:'Turkey red',
+    light:[['#f3efe6','#b8322a','dots'],['#f6f2ea','#b8322a','sprig'],['#efe9dc','#7a2a24','shirting'],['#f1ece2','#b8322a','stripe']],
+    dark:[['#a92a22','#f0d8c8','dots'],['#b8322a','#f3e4d6','sprig'],['#9a241e','#e8c3b0','check'],['#8e2520','#d8a890','calico']],
+    centre:[['#1e2d4a','#c9c0a8','solid']]}
+};
+const PAL_ORDER=['shirting','scrap','amish','turkey'];
+let pal='shirting';
+
+// ---------- settings ----------
+// dark corner as [cx,cy] in screen coords (y down). r=0 means dark bottom-left.
+const CORNERS=[[-1,1],[-1,-1],[1,-1],[1,1]];
+const rOf=(cx,cy)=>CORNERS.findIndex(c=>c[0]===cx&&c[1]===cy);
+const SETS={
+  barn:{name:'Barn Raising',text:'<b>Barn Raising.</b> Every block in a quarter faces the middle, ring after ring flipping, so light and dark go round the quilt in concentric diamonds, like the frames of a barn going up.',
+    f:(i,j)=>{const dx=i-(N-1)/2,dy=j-(N-1)/2,sx=Math.sign(dx),sy=Math.sign(dy),k=Math.round(Math.abs(dx)+Math.abs(dy))-1;return k%2===0?[-sx,-sy]:[sx,sy]}},
+  furrow:{name:'Straight Furrow',text:'<b>Straight Furrow.</b> Each block faces the one diagonally beside it, so the dark halves join into broad stripes across the quilt, like a field ploughed on the slant.',
+    f:(i,j)=>(i+j)%2===0?[1,1]:[-1,-1]},
+  fields:{name:'Fields and Furrows',text:'<b>Fields and Furrows.</b> Straight furrows again, but the field is cut into four and each quarter is ploughed the other way, so the stripes meet in points.',
+    f:(i,j)=>{const g=(Math.floor(i/4)+Math.floor(j/4))%2;return (i+j)%2===0?(g?[-1,1]:[1,1]):(g?[1,-1]:[-1,-1])}},
+  light:{name:'Light and Dark',text:'<b>Light and Dark</b>, or Sunshine and Shadow. Blocks are turned in fours with their dark corners together, so dark diamonds stand on light ones across the whole quilt.',
+    f:(i,j)=>[i%2===0?1:-1,j%2===0?1:-1]},
+  lightning:{name:'Streak of Lightning',text:'<b>Streak of Lightning.</b> Down every column the blocks flip back and forth, so the edge between light and dark runs in a zigzag, column after column.',
+    f:(i,j)=>[1,j%2===0?1:-1]},
+  scramble:{name:'Scramble',text:'<b>Scrambled.</b> Every block turned at random, the way a pile of finished blocks looks on the floor before anyone has decided anything.',f:null}
+};
+const SET_ORDER=['barn','furrow','fields','light','lightning','scramble'];
+let setting='barn';
+
+// ---------- state ----------
+let R=4; // rounds of logs
+const rot=[],ang=[],target=[]; // per block: integer rotation target, current displayed angle (in quarter turns)
+for(let k=0;k<N*N;k++){rot[k]=0;ang[k]=0;target[k]=0}
+let cache=[]; // offscreen canvases per block
+let focusI=-1,focusJ=-1,stitched=true;
+
+// ---------- layout ----------
+let BS=60,DPR=1,W=480;
+function layout(){
+  const avail=Math.min(cv.parentElement.clientWidth-24,596);
+  DPR=Math.min(window.devicePixelRatio||1,3);
+  const bind=Math.max(5,Math.round(avail*0.016));
+  BS=Math.floor((avail-2*bind)/N);
+  W=BS*N+2*bind;
+  cv.width=Math.round(W*DPR);cv.height=Math.round(W*DPR);
+  cv.style.width=W+'px';cv.style.height=W+'px';
+  layout.bind=bind;
+  buildCache();
+}
+
+// ---------- printing a fabric on a rect ----------
+function printFab(c,fab,x,y,w,h,horiz,rnd,scale){
+  const [base,ink,kind]=fab;
+  c.fillStyle=base;c.fillRect(x,y,w,h);
+  if(kind==='solid'||!ink)return;
+  c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+  c.fillStyle=ink;c.strokeStyle=ink;
+  const u=Math.max(1.2,scale); // print unit in device px
+  const ox=x+rnd()*u*3,oy=y+rnd()*u*3;
+  if(kind==='dots'){
+    const s=u*2.6;c.globalAlpha=.85;
+    for(let yy=oy-s;yy<y+h+s;yy+=s)for(let xx=ox-s+((Math.round((yy-oy)/s)%2)?s/2:0);xx<x+w+s;xx+=s){c.beginPath();c.arc(xx,yy,u*.42,0,7);c.fill()}
+  }else if(kind==='calico'){
+    c.globalAlpha=.7;const n=Math.ceil(w*h/(u*u*3.2));
+    for(let k=0;k<n;k++){const xx=x+rnd()*w,yy=y+rnd()*h;c.beginPath();c.arc(xx,yy,u*(.25+rnd()*.3),0,7);c.fill()}
+  }else if(kind==='stripe'){
+    c.globalAlpha=.55;c.lineWidth=Math.max(.6,u*.32);const s=u*1.9;c.beginPath();
+    if(horiz){for(let yy=oy;yy<y+h;yy+=s){c.moveTo(x,yy);c.lineTo(x+w,yy)}}
+    else{for(let xx=ox;xx<x+w;xx+=s){c.moveTo(xx,y);c.lineTo(xx,y+h)}}
+    c.stroke();
+  }else if(kind==='check'){
+    c.globalAlpha=.28;const s=u*2.4;
+    for(let yy=oy-s;yy<y+h;yy+=s*2)c.fillRect(x,yy,w,s);
+    for(let xx=ox-s;xx<x+w;xx+=s*2)c.fillRect(xx,y,s,h);
+  }else if(kind==='sprig'){
+    const s=u*4.2;c.globalAlpha=.8;
+    for(let yy=oy-s;yy<y+h+s;yy+=s)for(let xx=ox-s+((Math.round((yy-oy)/s)%2)?s/2:0);xx<x+w+s;xx+=s){
+      const jx=xx+(rnd()-.5)*u,jy=yy+(rnd()-.5)*u;
+      for(let p=0;p<3;p++){const a=p*2.1+rnd();c.beginPath();c.arc(jx+Math.cos(a)*u*.55,jy+Math.sin(a)*u*.55,u*.36,0,7);c.fill()}
+    }
+  }else if(kind==='shirting'){
+    c.globalAlpha=.6;const s=u*3.4;
+    for(let yy=oy-s;yy<y+h+s;yy+=s)for(let xx=ox-s;xx<x+w+s;xx+=s){
+      const jx=xx+(rnd()-.5)*u*1.5,jy=yy+(rnd()-.5)*u*1.5;c.beginPath();c.moveTo(jx-u*.5,jy+u*.3);c.lineTo(jx+u*.5,jy-u*.3);c.lineWidth=Math.max(.6,u*.22);c.stroke();
+    }
+  }
+  c.restore();
+}
+
+// ---------- one block, in its r=0 orientation ----------
+// logs go top, right (light), bottom, left (dark), round after round: dark corner bottom-left.
+function blockGeom(){
+  const S=BS*DPR,w=S/(2*R+2),c0=2*w; // centre square two logs wide
+  return {S,w,c0};
+}
+function drawBlock(k){
+  const {S,w,c0}=blockGeom();
+  const oc=document.createElement('canvas');oc.width=oc.height=Math.ceil(S);
+  const c=oc.getContext('2d');
+  const P=PALS[pal],rnd=rng(SEED*7919+k*104729+R*31);
+  const scale=Math.max(1.1,w/7);
+  // fabric choices: scrappy, but the same fabric never twice running on one side
+  const pick=(arr,prev)=>{let f;for(let t=0;t<5;t++){f=arr[Math.floor(rnd()*arr.length)];if(f!==prev)break}return f};
+  let x0=S/2-c0/2,y0=S/2-c0/2,x1=S/2+c0/2,y1=S/2+c0/2;
+  const seams=[];
+  printFab(c,P.centre[0],x0,y0,c0,c0,true,rnd,scale);
+  let pl=null,pd=null;
+  for(let r=0;r<R;r++){
+    const fl=pick(P.light,pl),fd=pick(P.dark,pd);pl=fl;pd=fd;
+    // top (light)
+    printFab(c,fl,x0,y0-w,x1-x0,w,true,rnd,scale);seams.push([x0,y0,x1,y0]);y0-=w;
+    // right (light)
+    printFab(c,fl,x1,y0,w,y1-y0,false,rnd,scale);seams.push([x1,y0,x1,y1]);x1+=w;
+    // bottom (dark)
+    printFab(c,fd,x0,y1,x1-x0,w,true,rnd,scale);seams.push([x0,y1,x1,y1]);y1+=w;
+    // left (dark)
+    printFab(c,fd,x0-w,y0,w,y1-y0,false,rnd,scale);seams.push([x0,y0,x0,y1]);x0-=w;
+  }
+  // seams: a faint shadow line, then quilting in the ditch
+  c.lineWidth=Math.max(1,DPR*.7);c.strokeStyle='rgba(0,0,0,.22)';c.beginPath();
+  for(const s of seams){c.moveTo(s[0],s[1]);c.lineTo(s[2],s[3])}
+  c.stroke();
+  if(stitched){
+    c.save();c.setLineDash([DPR*2.2,DPR*1.8]);c.lineWidth=Math.max(.8,DPR*.6);
+    c.strokeStyle=pal==='amish'?'rgba(20,20,30,.55)':'rgba(250,246,236,.55)';
+    c.beginPath();for(const s of seams){const o=DPR*.9;c.moveTo(s[0]+(s[1]===s[3]?0:o),s[1]+(s[1]===s[3]?o:0));c.lineTo(s[2]+(s[1]===s[3]?0:o),s[3]+(s[1]===s[3]?o:0))}c.stroke();
+    c.restore();
+  }
+  // block edge
+  c.strokeStyle='rgba(0,0,0,.28)';c.lineWidth=Math.max(1,DPR*.8);c.strokeRect(.5,.5,S-1,S-1);
+  return oc;
+}
+function buildCache(){cache=[];for(let k=0;k<N*N;k++)cache[k]=drawBlock(k);draw()}
+
+// ---------- drawing ----------
+function draw(){
+  const b=layout.bind*DPR,S=BS*DPR;
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,cv.width,cv.height);
+  // binding
+  const P=PALS[pal],bf=P.dark[0];
+  ctx.fillStyle=bf[0];ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.fillStyle='rgba(255,255,255,.07)';ctx.fillRect(0,0,cv.width,b*.45);ctx.fillRect(0,0,b*.45,cv.height);
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(0,cv.height-b*.45,cv.width,b*.45);ctx.fillRect(cv.width-b*.45,0,b*.45,cv.height);
+  // blocks
+  const still=[],moving=[];
+  for(let k=0;k<N*N;k++)(Math.abs(ang[k]-target[k])>1e-3?moving:still).push(k);
+  for(const k of still.concat(moving)){
+    const i=k%N,j=Math.floor(k/N);
+    const cx=b+(i+.5)*S,cy=b+(j+.5)*S;
+    const span=target[k]-(fromA[k]??target[k]);
+    const a=ang[k]*Math.PI/2,lift=Math.abs(ang[k]-target[k])>1e-3&&span>0?Math.sin(Math.PI*Math.min(1,Math.max(0,(ang[k]-fromA[k])/span))):0;
+    ctx.setTransform(1,0,0,1,cx,cy);ctx.rotate(a);
+    if(lift>0.01){const sc=1+lift*.06;ctx.scale(sc,sc);ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=lift*10*DPR;ctx.shadowOffsetY=lift*3*DPR}
+    ctx.drawImage(cache[k],-S/2,-S/2,S,S);
+    ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+  }
+  ctx.setTransform(1,0,0,1,0,0);
+  if(focusI>=0&&document.activeElement===cv){
+    ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--hi')||'#c33';
+    ctx.lineWidth=2.5*DPR;ctx.strokeRect(b+focusI*S+DPR*2,b+focusJ*S+DPR*2,S-DPR*4,S-DPR*4);
+  }
+}
+
+// ---------- animation ----------
+let anim=0,startT=[],fromA=[];
+const DUR=380;
+function turnTo(k,r,delay){
+  // r is a target rotation 0..3; always turn clockwise, by the least number of quarter turns
+  const cur=target[k];let d=((r-cur)%4+4)%4;
+  if(d===0)return;
+  fromA[k]=ang[k];target[k]=cur+d;startT[k]=performance.now()+(delay||0);
+  if(reduce){ang[k]=target[k]}
+  kick();
+}
+function kick(){if(!anim)anim=requestAnimationFrame(step)}
+function step(t){
+  anim=0;let busy=false;
+  for(let k=0;k<N*N;k++){
+    if(Math.abs(ang[k]-target[k])<1e-4){ang[k]=target[k];continue}
+    const u=Math.min(1,Math.max(0,(t-startT[k])/(DUR*Math.max(1,target[k]-fromA[k])**.5)));
+    const e=u<.5?2*u*u:1-2*(1-u)*(1-u);
+    ang[k]=fromA[k]+(target[k]-fromA[k])*e;
+    if(u>=1)ang[k]=target[k];else busy=true;
+  }
+  draw();
+  if(busy)kick();
+}
+
+// ---------- applying a setting ----------
+function apply(name,animate){
+  setting=name;
+  const S=SETS[name],rr=rng(SEED+Date.now()%100000);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+    const k=j*N+i;let r;
+    if(S.f){const c=S.f(i,j);r=rOf(c[0],c[1])}else r=Math.floor(rr()*4);
+    if(animate){
+      const dx=i-(N-1)/2,dy=j-(N-1)/2,delay=reduce?0:Math.hypot(dx,dy)*55;
+      turnTo(k,r,delay);
+    }else{target[k]=ang[k]=r}
+  }
+  for(const b of document.querySelectorAll('#sets button'))b.setAttribute('aria-pressed',b.dataset.k===name);
+  $('cap').innerHTML=S.text;
+  if(!animate)draw();
+}
+function matchName(){
+  // after a hand turn, does the quilt still match a named setting?
+  for(const n of SET_ORDER){const S=SETS[n];if(!S.f)continue;let ok=true;
+    for(let j=0;j<N&&ok;j++)for(let i=0;i<N;i++){const c=S.f(i,j);if(((target[j*N+i]%4)+4)%4!==rOf(c[0],c[1])){ok=false;break}}
+    if(ok)return n}
+  return null;
+}
+let turned=0;
+function afterHand(){
+  turned++;
+  const n=matchName();
+  for(const b of document.querySelectorAll('#sets button'))b.setAttribute('aria-pressed',b.dataset.k===n);
+  if(n){setting=n;$('cap').innerHTML=SETS[n].text}
+  else $('cap').innerHTML='<b>Your own setting.</b> '+(turned===1?'One block turned a quarter: its dark corner now points somewhere else, and the pattern around it has changed its mind.':'Turned by hand, '+turned+' quarter turns so far. Turn a block four times and it comes back where it started.');
+}
+
+// ---------- input ----------
+function blockAt(ev){
+  const r=cv.getBoundingClientRect(),x=ev.clientX-r.left-layout.bind,y=ev.clientY-r.top-layout.bind;
+  const i=Math.floor(x/BS),j=Math.floor(y/BS);
+  if(i<0||j<0||i>=N||j>=N)return null;return [i,j];
+}
+cv.addEventListener('click',ev=>{
+  const p=blockAt(ev);if(!p)return;
+  const k=p[1]*N+p[0];
+  fromA[k]=ang[k];target[k]=target[k]+1;startT[k]=performance.now();
+  if(reduce)ang[k]=target[k];
+  focusI=p[0];focusJ=p[1];
+  kick();afterHand();if(reduce)draw();
+});
+cv.addEventListener('keydown',ev=>{
+  if(focusI<0){focusI=0;focusJ=0}
+  const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[ev.key];
+  if(m){focusI=(focusI+m[0]+N)%N;focusJ=(focusJ+m[1]+N)%N;ev.preventDefault();draw();return}
+  if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();const k=focusJ*N+focusI;fromA[k]=ang[k];target[k]++;startT[k]=performance.now();if(reduce)ang[k]=target[k];kick();afterHand();draw()}
+});
+cv.addEventListener('focus',()=>{if(focusI<0){focusI=0;focusJ=0}draw()});
+cv.addEventListener('blur',draw);
+
+// ---------- controls ----------
+for(const n of SET_ORDER){const b=document.createElement('button');b.className='b';b.textContent=SETS[n].name;b.dataset.k=n;
+  b.onclick=()=>{turned=0;apply(n,true)};$('sets').appendChild(b)}
+for(const n of PAL_ORDER){const b=document.createElement('button');b.className='b';b.textContent=PALS[n].name;b.dataset.k=n;
+  b.onclick=()=>{pal=n;for(const x of document.querySelectorAll('#pals button'))x.setAttribute('aria-pressed',x.dataset.k===n);buildCache()};$('pals').appendChild(b)}
+document.querySelector('#pals button').setAttribute('aria-pressed','true');
+const RN=['','one round','two rounds','three rounds','four rounds','five rounds','six rounds'];
+$('rounds').onclick=()=>{R=R>=6?3:R+1;$('rounds').textContent=RN[R];buildCache()};
+$('scraps').onclick=()=>{SEED=(SEED*48271+12345)%2147483647;buildCache()};
+$('stitch').onclick=()=>{stitched=!stitched;$('stitch').setAttribute('aria-pressed',stitched);buildCache()};
+
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(layout,120)});
+layout();
+apply('barn',false);
+window.__cabin={SETS,PALS,target,ang,apply,draw,matchName,rOf,get R(){return R},set R(v){R=v;buildCache()},setPal(n){pal=n;buildCache()}};
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # State
 
-_Last updated: 2026-12-01, run 119._
+_Last updated: 2026-12-01, run 120._
 
 ## Where things are
 
@@ -743,3 +743,11 @@ _Last updated: 2026-12-01, run 119._
   blank: hide earlier nodes instead and call setYear(). Entry dates checked to be weekdays; national dates checked
   (1897 jubilee, 1911/1953 coronations, 1927 eclipse, 1916 Somme, 1947/1963 snow). Next: something visual or a game; not
   writing.
+- 109 (Log Cabin, run 120; kin to Drawdown/Sett, textiles): blocks drawn once per block to offscreen canvases (cache) in the
+  r=0 orientation (logs top, right light; bottom, left dark → dark corner bottom-left), then drawn rotated. CORNERS maps r to
+  the dark corner [cx,cy] (y down; r turns clockwise). SETS[n].f(i,j) returns the wanted corner; apply() animates by quarter
+  turns clockwise only, staggered from the centre. target[] accumulates (mod 4 for matching); matchName() spots a named
+  setting after hand turns. printFab() draws solid/dots/calico/stripe/check/sprig/shirting with a seeded rng. A Pinwheel
+  setting was dropped (read as chevrons). `window.__cabin` exposes SETS/PALS/target/ang/apply/draw/matchName/R/setPal.
+  Headless: inject a script before </body> (python replace; '#' breaks sed) and use --virtual-time-budget. Possible
+  sequels: Courthouse Steps or Pineapple blocks; a crazy quilt. Next: writing or a game; not a textile.
