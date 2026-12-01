@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chandler Row</title>
+<style>
+:root{--bg:#f3efe7;--fg:#211e1a;--mute:#6f675c;--line:rgba(33,30,26,.15);--accent:#9a3b26;--card:#ebe5da}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1013;--fg:#e8e3da;--mute:#9a938a;--line:rgba(232,227,218,.14);--accent:#e3946f;--card:#191a1e}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:16px/1.6 Georgia,"Iowan Old Style",serif;padding:20px 16px 84px;max-width:860px;margin:0 auto}
+h1{font-weight:normal;font-size:28px;margin:0 0 2px;letter-spacing:.01em}
+.sub{color:var(--mute);margin:0 0 14px}
+.mono,button{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+#sceneWrap{border-radius:6px;overflow:hidden;background:#0c1422;line-height:0}
+svg{display:block;width:100%;height:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.win{cursor:pointer;outline:none}
+.win:focus-visible .frame{stroke:#ffd27a;stroke-width:3}
+.win.locked{cursor:not-allowed}
+.win.today .ring{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.15}50%{opacity:.9}}
+.win.sel .frame{stroke:#ffd27a;stroke-width:2.5}
+.cut .litglass{opacity:.5;animation:flick 1.7s steps(6) infinite}
+.cut .lampglow{opacity:0}
+.cut #lamphead{fill:#3a3f48}
+@keyframes flick{0%{opacity:.46}30%{opacity:.56}55%{opacity:.42}80%{opacity:.52}100%{opacity:.47}}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.win.today .ring{animation:none;opacity:.6}.cut .litglass{animation:none}}
+#panel{margin-top:16px;min-height:300px;border-top:1px solid var(--line);padding-top:14px}
+#when{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--mute);margin:0 0 2px}
+#where{font-size:20px;margin:0 0 12px}
+#poem{margin:0 0 16px;max-width:34em}
+#poem p{margin:0;padding-left:1.4em;text-indent:-1.4em}
+#poem .gap{height:.7em}
+#intro p{max-width:36em;margin:0 0 10px}
+#nav{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
+button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:7px 12px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+#note{color:var(--accent);font-family:ui-monospace,Menlo,monospace;font-size:13px;min-height:1.4em;margin:8px 0 0}
+#foot{margin-top:26px;color:var(--mute);font-size:14px;max-width:38em}
+#foot a{color:inherit}
+.fade{animation:fade .5s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<h1>Chandler Row</h1>
+<p class="sub">Four houses, twenty-four windows, one for each day of December until Christmas Eve.</p>
+
+<div id="sceneWrap"><svg id="s" viewBox="0 0 800 620" role="group" aria-label="Four terraced houses at night; each window is a door of the calendar"></svg></div>
+
+<div id="panel" aria-live="polite">
+  <div id="intro">
+    <p>Numbers two, four, six and eight, a short terrace on a hill. A window opens each day of December, by your own clock, and stays lit once you've opened it. Behind each one is a room, an evening, and a few lines about who is in it.</p>
+    <p id="todayline" class="mono"></p>
+  </div>
+  <div id="reading" hidden>
+    <p id="when"></p>
+    <h2 id="where"></h2>
+    <div id="poem"></div>
+  </div>
+  <div id="nav">
+    <button id="prev" type="button">← earlier</button>
+    <button id="next" type="button">later →</button>
+  </div>
+  <p id="note"></p>
+</div>
+
+<p id="foot">Read them a day at a time if you can; that's how they were written to be read. If you can't wait, <a href="#" id="all">open every window now</a>.</p>
+
+<script>
+(function(){
+"use strict";
+var POEMS=[
+[2,"G","the front room",
+"The lamp with the pleated shade,|the clock that gains, her chair|turned a little from the set|because she never liked the news.|Something grey on the sill outside|taps once at the glass, then again.|He gets up and draws the curtain|and says, not unkindly, Not tonight."],
+[6,"2L","Grace's room",
+"Grace has eighteen days|and one bar she can't get through.|In the bleak, and the bow goes right;|midwinter, and her third finger|lands a hair short of the F sharp|every single time.|Downstairs her mother calls up, Again,|which means I'm listening. Which means again."],
+[8,"G","the front room",
+"Nobody lives at number eight.|The board outside has said SOLD|in red since October.|On the mat, a drift of letters|for someone called Occupier.|At five the streetlamp comes on|and lays a window on the bare boards,|four orange panes, the only furniture."],
+[4,"1L","the nursery",
+"The tin says Hush. Tom says|it's grey, Asha says it's blue,|and they've done two coats arguing.|The cot is still flat in its box.|She sits on it, which you're not meant to,|a hand on the high curve of herself.|It kicks when the radio's on, she says.|Then leave it on, he says. They do."],
+[2,"1R","the sewing room",
+"He doesn't go in. He opens the door|and the cold comes out to meet him|like a dog that's been shut in all day.|The machine under its quilted cover.|On the table, pinned, a red felt stocking|she was making in March, white letters|tacked on as far as S, M and half an O.|He shuts the door. He goes down to the warm."],
+[6,"A","Sam's room",
+"Sam's room is kept the way Sam left it,|which is to say a mess, dusted.|On the wall a map of the world|and a pin his mother moves each morning|from the ship-tracking page on her phone:|off Lisbon now. Then Biscay. Then the Channel.|Home the twenty-third, God and the weather willing.|She has never once said it without the God."],
+[8,"1L","the first floor",
+"In the house where nobody lives|there's a pane gone in the back kitchen|just wide enough for a cat.|It comes up the bare stairs like a landlord,|inspects the rooms, finds them wanting,|and sleeps on the radiator, which is cold,|out of habit, because a radiator|is where warm used to be."],
+[4,"G","the kitchen",
+"Asha's list: nappies (newborn), muslins,|vests, the car seat Tom keeps not fitting.|At the back door a grey cat|sits like a teapot, and waits.|She gives it the end of the ham.|That's somebody's cat, Tom says.|Everybody's somebody's, she says.|She calls it Mister. It answers to that too."],
+[6,"1L","the ironing",
+"Twenty-six years a midwife,|and Mrs Okafor still irons her uniform|the night before, as if the babies would mind.|She has caught, by her own count,|three thousand and some.|The radio says snow by the weekend.|Snow, she thinks, and the hill,|and stands the iron on its heel to cool."],
+[2,"A","the attic",
+"He came up for the box of decorations.|It's there, in her capitals:|XMAS · GLASS · NOT TO BE LIFTED BY HIM.|Beside it, the basket,|grey hairs still in the blanket.|He stands with his head bent under the slope|for longer than it takes to fetch anything,|and comes down empty-handed."],
+[8,"2L","the top floor",
+"Snow came in the afternoon,|and the empty house is full of it:|not the snow but its light,|thrown up off the street onto the ceilings,|so that every room is lit from below|as though the floor were the window|and someone had set the lamp down on it|for whoever comes next."],
+[6,"G","the kitchen",
+"That cat's got four homes, Grace says,|watching it walk the yard walls in the snow.|Her mother doesn't look up from the onions.|It was Ruth's. Mrs Pell's, at number two.|He won't have it in since she went.|He can't look at it, is the thing.|Grace watches it go on,|a grey stitch along the white top of the wall."],
+[4,"1R","the landing",
+"Two in the morning and Tom awake.|The bag is packed by the bedroom door.|The leaflet says what happens, in order,|with drawings. He has read it nine times.|Outside, the snow has made the street|one colour, kerb and car and road,|as if nothing had edges any more.|That's what frightens him. He doesn't say so."],
+[8,"1R","the first floor",
+"The van backs up in the snow at noon:|a man, a girl of seven or so,|and more boxes than seem right for two.|The sofa won't go round the stair.|They leave it in the front room, on end,|like a whale someone has stood on its tail.|The girl has found the cat already.|Of course she has. It was waiting."],
+[2,"2L","the top front room",
+"From the top of the house you can see the street,|and he has come up to look at the new people|the way his mother would have, and his wife.|The girl is in the road, in the snow,|with the grey cat in her arms like washing,|its legs hanging down, content.|He watches a long time.|He finds he minds less than he thought."],
+[8,"A","Ellie's room",
+"Ellie's first night. Mattress on the floor,|a bulb with no shade, the boxes marked ELLIE|in her dad's writing, and one in hers.|The cat came up the stairs behind her|and hasn't gone. She calls it Pudding.|Dad says it'll belong to someone.|I'll ask them, she says, in the morning.|She's asleep before he's out of the room. So is the cat."],
+[4,"2L","the bedroom",
+"Then the lights go out, all of them,|every house, the lamp in the street,|the fridge's hum, the clock on the oven,|and in the dark Asha says, quite calmly, Tom.|The phone still works. The phone says hours:|the hill, the snow, so many calls tonight.|Tom is down the stairs and out in his socks,|hammering on the door of number six."],
+[8,"2R","the new front room",
+"Dan at his new window with a candle,|not yet knowing anybody's name,|sees the old man come out of number two|with a paraffin lamp and a kettle|and cross the snow as steady as a ferry,|as if he'd been waiting all year|for someone to need a thing he had.|Dan goes to find his boots."],
+[4,"2R","the back bedroom",
+"Ten past three. A girl.|Mrs Okafor's hands, which have done this|three thousand times and now once more,|by paraffin, and a phone's torch held up|by a man she met the day before yesterday.|And then, as if they'd waited to be sure,|the lights come on in every house at once,|the whole street, and somewhere the fridge."],
+[6,"1R","the back room",
+"The concert's at seven. At four|Grace takes the violin into the back room,|because that wall is the wall of number four|and on the other side of it, asleep,|is someone one day old. She plays it softly.|In the bleak. Midwinter.|The F sharp, exactly. Bar nine, clean.|She plays it again to be sure it wasn't luck."],
+[2,"2R","the landing",
+"The longest night, and he brings the box down.|Glass birds, the angel with one wing,|the lights that never worked and never will.|At the bottom, in an envelope, her hand:|For when you do this without me.|The cat is called Smoke. Let it in.|Don't be stupid about it. I love you.|He sits on the landing floor a long while."],
+[4,"A","the attic",
+"Four in the morning, Asha and the baby|up under the roof where it's quietest.|Snow at the edges of the skylight.|Across the slates, the old man's light,|on all night, as it's been all month.|Yesterday they asked him her name|and he said it as if he hadn't, aloud, since April.|It's on the card now. Hope Ruth."],
+[6,"2R","the stairs",
+"Ten at night, a knock, though he has a key.|Sam, salt in his beard, snow on his kitbag,|taller, or she is shorter.|His mother takes the pin out of the map|and pushes it, hard, into the door frame.|Upstairs Grace plays the first bar|to tell him she's heard him,|and doesn't stop until it's done."],
+[2,"1L","the bedroom",
+"Tonight he sleeps upstairs, in their bed,|the back door left off the latch,|the kitchen light on, the heating up,|the stocking hung, finished at last, crooked,|in his own stitches: SMOKE.|Some time after midnight a weight|arrives at the foot of the bed and turns twice.|There you are, he says. There you are."]
+];
+var HOUSES=[2,4,6,8];
+var W=196,X0=8;
+var WIN={A:[76,52,44,46],"2L":[30,140,48,68],"2R":[118,140,48,68],"1L":[30,246,48,88],"1R":[118,246,48,88],G:[22,402,78,86]};
+var GLOW=["#f7cd7e","#f3b56c","#f6dca6","#efc28d","#f1aa6b","#f8d48e"];
+var CURT=["#8a3b2e","#3f5a6b","#6d6a3a","#7a4a6a","#2f5640","#9b6a2c"];
+var BRICK=["#5b3a30","#4e3a35","#5f4334","#4a3a3a"];
+var NS="http://www.w3.org/2000/svg";
+var svg=document.getElementById("s");
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+
+var KEY="nightshift-chandler-row-v1",store={opened:[],all:false};
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&Array.isArray(o.opened))store=o}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+var opened={};store.opened.forEach(function(d){opened[d]=1});
+
+var now=new Date();
+var dec=now.getMonth()===11;
+function upto(){return store.all||!dec?24:Math.min(24,now.getDate())}
+var today=dec&&now.getDate()<=24?now.getDate():0;
+
+/* ---------- scene ---------- */
+var defs=el("defs",{},svg);
+var g1=el("linearGradient",{id:"sky",x1:0,y1:0,x2:0,y2:1},defs);
+el("stop",{offset:0,"stop-color":"#0a1020"},g1);el("stop",{offset:.7,"stop-color":"#1b2a44"},g1);el("stop",{offset:1,"stop-color":"#2a3a55"},g1);
+var rg=el("radialGradient",{id:"lampg"},defs);
+el("stop",{offset:0,"stop-color":"#ffcf86","stop-opacity":.55},rg);el("stop",{offset:1,"stop-color":"#ffcf86","stop-opacity":0},rg);
+var gg=el("linearGradient",{id:"darkglass",x1:0,y1:0,x2:1,y2:1},defs);
+el("stop",{offset:0,"stop-color":"#22304a"},gg);el("stop",{offset:.45,"stop-color":"#141c2c"},gg);el("stop",{offset:1,"stop-color":"#0d1320"},gg);
+GLOW.forEach(function(c,i){var lg=el("radialGradient",{id:"glow"+i,cx:.5,cy:.55,r:.75},defs);el("stop",{offset:0,"stop-color":"#fff2cf"},lg);el("stop",{offset:.55,"stop-color":c},lg);el("stop",{offset:1,"stop-color":"#a8562c"},lg)});
+
+el("rect",{x:0,y:0,width:800,height:620,fill:"url(#sky)"},svg);
+el("circle",{cx:700,cy:34,r:13,fill:"#e9e4d0",opacity:.85},svg);
+var stars=el("g",{fill:"#dfe6f5"},svg);
+for(var i=0;i<40;i++){el("circle",{cx:(i*137.5)%800,cy:4+((i*53)%40),r:i%5?0.7:1.1,opacity:.35+.4*((i*7)%5)/5},stars)}
+
+var houseG=el("g",{},svg);
+var snowStatic=el("g",{fill:"#eef2f7"},svg);
+var winEls={};
+HOUSES.forEach(function(no,hi){
+  var x=X0+hi*W,h=el("g",{},houseG);
+  // chimney on left party wall
+  el("rect",{x:x-6,y:20,width:26,height:40,fill:"#3f2b26"},h);
+  el("rect",{x:x-8,y:16,width:30,height:6,fill:"#56413a"},h);
+  [x+0,x+10].forEach(function(px){el("rect",{x:px-1,y:6,width:8,height:12,fill:"#7a4f3b"},h)});
+  // roof
+  el("path",{d:"M"+x+" 112 L"+(x+W)+" 112 L"+(x+W-12)+" 58 L"+(x+12)+" 58 Z",fill:"#232a36"},h);
+  // dormer
+  el("path",{d:"M"+(x+66)+" 106 V48 L"+(x+98)+" 30 L"+(x+130)+" 48 V106 Z",fill:"#2b3240"},h);
+  el("path",{d:"M"+(x+62)+" 50 L"+(x+98)+" 28 L"+(x+134)+" 50",stroke:"#3c4556","stroke-width":4,fill:"none"},h);
+  // facade
+  el("rect",{x:x,y:112,width:W,height:420,fill:BRICK[hi]},h);
+  // brick coursing
+  var bc=el("g",{stroke:"#000",opacity:.12,"stroke-width":1},h);
+  for(var yy=120;yy<532;yy+=9){el("line",{x1:x,y1:yy,x2:x+W,y2:yy},bc)}
+  el("rect",{x:x,y:112,width:W,height:8,fill:"#cfc6b4",opacity:.85},h);
+  el("rect",{x:x,y:226,width:W,height:5,fill:"#cfc6b4",opacity:.5},h);
+  el("rect",{x:x,y:362,width:W,height:5,fill:"#cfc6b4",opacity:.5},h);
+  // party wall
+  el("rect",{x:x+W-1.5,y:112,width:3,height:420,fill:"#000",opacity:.25},h);
+  // door
+  el("rect",{x:x+122,y:392,width:52,height:140,fill:"#d9d1c0"},h);
+  el("path",{d:"M"+(x+126)+" 532 V418 A22 22 0 0 1 "+(x+170)+" 418 V532 Z",fill:["#1f3a32","#5a1f22","#1e2c4a","#2c2c2c"][hi]},h);
+  el("path",{d:"M"+(x+128)+" 416 A20 20 0 0 1 "+(x+168)+" 416 Z",fill:"#2a3348",class:"fan"},h);
+  var nt=el("text",{x:x+148,y:470,"text-anchor":"middle","font-family":"Georgia,serif","font-size":18,fill:"#e8d9a8"},h);nt.textContent=no;
+  el("circle",{cx:x+162,cy:488,r:2.5,fill:"#c8a45a"},h);
+  el("rect",{x:x+118,y:528,width:60,height:6,fill:"#bdb5a5"},h);
+  ["A","2L","2R","1L","1R","G"].forEach(function(k){
+    var r=WIN[k],gx=x+r[0],gy=r[1],ww=r[2],hh=r[3];
+    var day=0;POEMS.forEach(function(p,j){if(p[0]===no&&p[1]===k)day=j+1});
+    var wg=el("g",{class:"win",tabindex:0,role:"button","data-day":day},h);
+    el("rect",{x:gx-5,y:gy-5,width:ww+10,height:hh+10,fill:"#e0d8c6"},wg);
+    el("rect",{x:gx-8,y:gy+hh+3,width:ww+16,height:6,fill:"#d3cab6"},wg);
+    var glass=el("rect",{x:gx,y:gy,width:ww,height:hh,fill:"url(#darkglass)"},wg);
+    var lit=el("g",{},wg);
+    var bars=el("g",{stroke:"#e0d8c6","stroke-width":2.5},wg);
+    el("line",{x1:gx,y1:gy+hh/2,x2:gx+ww,y2:gy+hh/2},bars);
+    el("line",{x1:gx+ww/2,y1:gy,x2:gx+ww/2,y2:gy+hh},bars);
+    var frame=el("rect",{class:"frame",x:gx-5,y:gy-5,width:ww+10,height:hh+10,fill:"none",stroke:"transparent"},wg);
+    var ring=el("rect",{class:"ring",x:gx-9,y:gy-9,width:ww+18,height:hh+18,fill:"none",stroke:"#ffd27a","stroke-width":2,opacity:0,rx:3},wg);
+    var lab=el("g",{},wg);
+    el("rect",{x:gx+ww/2-13,y:gy+hh/2-13,width:26,height:26,rx:13,fill:"#efe6cf"},lab);
+    var t=el("text",{x:gx+ww/2,y:gy+hh/2+6,"text-anchor":"middle","font-family":"Georgia,serif","font-size":16,fill:"#3a2a20"},lab);t.textContent=day;
+    var tt=el("title",{},wg);
+    winEls[day]={g:wg,glass:glass,lit:lit,lab:lab,ring:ring,x:gx,y:gy,w:ww,h:hh,ci:(day*7)%6,cu:(day*5)%6,tt:tt};
+  });
+});
+// pavement and road
+el("rect",{x:0,y:532,width:800,height:24,fill:"#5d6470"},svg);
+el("rect",{x:0,y:532,width:800,height:2,fill:"#8a909a"},svg);
+el("rect",{x:0,y:556,width:800,height:64,fill:"#20252e"},svg);
+var snowGround=el("g",{},svg);
+// street lamp between 4 and 6
+var lamp=el("g",{},svg);
+el("circle",{class:"lampglow",cx:400,cy:430,r:120,fill:"url(#lampg)"},lamp);
+el("rect",{x:397,y:420,width:6,height:116,fill:"#20242a"},lamp);
+el("path",{d:"M390 420 H410 L406 404 H394 Z",fill:"#20242a"},lamp);
+el("rect",{id:"lamphead",x:393,y:406,width:14,height:13,fill:"#ffd690"},lamp);
+el("path",{d:"M390 404 L400 396 L410 404 Z",fill:"#20242a"},lamp);
+var catG=el("g",{},svg);
+var flakes=el("g",{fill:"#f3f6fb"},svg);
+
+function catShape(x,y,s,col){
+  var c=el("g",{transform:"translate("+x+" "+y+") scale("+s+")",fill:col},catG);
+  el("ellipse",{cx:0,cy:-9,rx:8,ry:10},c);
+  el("circle",{cx:-1,cy:-22,r:6},c);
+  el("path",{d:"M-7 -25 L-6 -33 L-2 -27 Z M4 -25 L4 -33 L0 -27 Z"},c);
+  el("path",{d:"M6 -2 C16 0 16 -10 12 -16",fill:"none",stroke:col,"stroke-width":3,"stroke-linecap":"round"},c);
+  return c;
+}
+
+var sel=0;
+var CAT={1:["out",2,"G"],7:["in",8,"1L"],8:["out",4,"G"],12:["walk",6],14:["road",8],15:["road",8],16:["in",8,"A"],20:["walk",4],24:["in",2,"1L"]};
+var CATDAYS=Object.keys(CAT).map(Number);
+
+function drawCat(){
+  while(catG.firstChild)catG.removeChild(catG.firstChild);
+  var d=0;CATDAYS.forEach(function(c){if(c<=(sel||0))d=c});
+  if(!d)return;
+  var c=CAT[d];
+  if(c[0]==="out"||c[0]==="in"){
+    var hi=HOUSES.indexOf(c[1]),r=WIN[c[2]],x=X0+hi*W+r[0],y=r[1];
+    if(c[0]==="out")catShape(x+r[2]-14,y+r[3]+3,.75,"#6d737d");
+    else {
+      var lit=opened[d]||d===sel;
+      if(lit)catShape(x+r[2]*.3,y+r[3]-2,c[2]==="A"?.55:.7,"#1a1612");
+    }
+  } else if(c[0]==="road"){
+    catShape(X0+HOUSES.indexOf(c[1])*W+70,578,.8,"#6d737d");
+  } else {
+    catShape(X0+HOUSES.indexOf(c[1])*W+60,546,.7,"#6d737d");
+  }
+}
+
+var flakeList=[],snowing=false,rm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+function setSnow(on){
+  if(on===snowing)return;snowing=on;
+  while(snowStatic.firstChild)snowStatic.removeChild(snowStatic.firstChild);
+  while(snowGround.firstChild)snowGround.removeChild(snowGround.firstChild);
+  while(flakes.firstChild)flakes.removeChild(flakes.firstChild);flakeList=[];
+  if(!on)return;
+  HOUSES.forEach(function(no,hi){
+    var x=X0+hi*W;
+    el("path",{d:"M"+(x+12)+" 58 L"+(x+W-12)+" 58 L"+(x+W-9)+" 66 L"+(x+9)+" 66 Z"},snowStatic);
+    el("path",{d:"M"+(x+60)+" 50 L"+(x+98)+" 27 L"+(x+136)+" 50 L"+(x+130)+" 53 L"+(x+98)+" 34 L"+(x+66)+" 53 Z"},snowStatic);
+    el("rect",{x:x-8,y:14,width:30,height:4},snowStatic);
+    for(var k in WIN){var r=WIN[k];el("rect",{x:x+r[0]-8,y:r[1]+r[3]+1,width:r[2]+16,height:3,rx:1.5},snowStatic)}
+  });
+  el("rect",{x:0,y:530,width:800,height:6,fill:"#e8edf3"},snowGround);
+  el("path",{d:"M0 556 H800 V566 C600 562 300 570 0 564 Z",fill:"#d7dee8",opacity:.7},snowGround);
+  el("path",{d:"M0 600 C200 596 500 604 800 598 V620 H0 Z",fill:"#cfd7e2",opacity:.45},snowGround);
+  var n=rm?40:90;
+  for(var i=0;i<n;i++){var f={x:Math.random()*800,y:Math.random()*620,r:.8+Math.random()*1.8,v:.25+Math.random()*.6,p:Math.random()*6.28};f.e=el("circle",{cx:f.x,cy:f.y,r:f.r,opacity:.75},flakes);flakeList.push(f)}
+}
+function tick(){
+  if(snowing&&!rm&&!document.hidden){
+    flakeList.forEach(function(f){f.y+=f.v;f.p+=.012;var x=f.x+Math.sin(f.p)*6;if(f.y>622){f.y=-4;f.x=Math.random()*800}f.e.setAttribute("cx",x.toFixed(1));f.e.setAttribute("cy",f.y.toFixed(1))});
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+function render(){
+  var u=upto();
+  for(var d=1;d<=24;d++){
+    var w=winEls[d],isOpen=!!opened[d],locked=d>u;
+    w.g.setAttribute("class","win"+(locked?" locked":"")+(d===today&&!isOpen?" today":"")+(d===sel?" sel":""));
+    w.g.setAttribute("aria-label",(isOpen?"Open window ":"Window ")+d+(locked?", opens on the "+ord(d)+" of December":""));
+    w.tt.textContent=locked?"opens on the "+ord(d):"the "+ord(d);
+    while(w.lit.firstChild)w.lit.removeChild(w.lit.firstChild);
+    if(isOpen){
+      w.lab.setAttribute("display","none");
+      el("rect",{class:"litglass",x:w.x,y:w.y,width:w.w,height:w.h,fill:"url(#glow"+w.ci+")"},w.lit);
+      var cc=CURT[w.cu],q=w.w*.28;
+      el("path",{d:"M"+w.x+" "+w.y+" h"+q+" q-"+q*.7+" "+w.h*.45+" -"+q*.1+" "+w.h+" h-"+q*.9+" Z",fill:cc,opacity:.92},w.lit);
+      el("path",{d:"M"+(w.x+w.w)+" "+w.y+" h-"+q+" q"+q*.7+" "+w.h*.45+" "+q*.1+" "+w.h+" h"+q*.9+" Z",fill:cc,opacity:.92},w.lit);
+      el("rect",{x:w.x,y:w.y,width:w.w,height:3,fill:"#3b2a1e",opacity:.6},w.lit);
+    } else {
+      w.lab.removeAttribute("display");
+      w.lab.setAttribute("opacity",locked?.6:1);
+    }
+  }
+  var s=sel||Math.max.apply(null,[0].concat(Object.keys(opened).map(Number)));
+  setSnow(s>=11);
+  svg.setAttribute("class",sel===17||sel===18?"cut":"");
+  drawCat();
+  document.getElementById("prev").disabled=!(sel>1);
+  document.getElementById("next").disabled=!(sel<u);
+}
+function ord(n){var s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
+
+function show(d){
+  sel=d;opened[d]=1;
+  store.opened=Object.keys(opened).map(Number).sort(function(a,b){return a-b});save();
+  var p=POEMS[d-1];
+  document.getElementById("intro").hidden=true;
+  var rd=document.getElementById("reading");rd.hidden=false;
+  rd.classList.remove("fade");void rd.offsetWidth;rd.classList.add("fade");
+  document.getElementById("when").textContent=ord(d)+" December";
+  document.getElementById("where").textContent="No. "+p[0]+", "+p[2];
+  var po=document.getElementById("poem");po.innerHTML="";
+  p[3].split("|").forEach(function(line){var e=document.createElement("p");e.textContent=line;po.appendChild(e)});
+  document.getElementById("note").textContent="";
+  render();
+}
+function tryOpen(d){
+  if(d>upto()){
+    var w=winEls[d].g;w.classList.remove("shake");void w.getBoundingClientRect();w.classList.add("shake");
+    document.getElementById("note").textContent="Not yet. Window "+d+" opens on the "+ord(d)+".";
+    return;
+  }
+  show(d);
+}
+svg.addEventListener("click",function(e){var g=e.target.closest&&e.target.closest(".win");if(g)tryOpen(+g.getAttribute("data-day"))});
+svg.addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var g=e.target.closest&&e.target.closest(".win");if(g){e.preventDefault();tryOpen(+g.getAttribute("data-day"))}});
+document.getElementById("prev").addEventListener("click",function(){if(sel>1)show(sel-1)});
+document.getElementById("next").addEventListener("click",function(){if(!sel){show(1)}else if(sel<upto())show(sel+1)});
+document.getElementById("all").addEventListener("click",function(e){e.preventDefault();store.all=true;save();document.getElementById("note").textContent="Every window can be opened now.";document.getElementById("foot").hidden=true;render()});
+if(store.all||!dec)document.getElementById("foot").hidden=true;
+
+var tl=document.getElementById("todayline");
+if(today)tl.textContent=(opened[today]?"Today's window, the "+ord(today)+", is open. ":"Today is the "+ord(today)+": find window "+today+".");
+else if(dec)tl.textContent="It's after Christmas Eve, so every window opens.";
+else tl.textContent="It isn't December, so every window opens. Start with 1.";
+render();
+document.getElementById("next").disabled=false;
+})();
+</script>
+</body>
+</html>

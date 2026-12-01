@@ -2161,3 +2161,21 @@ dark. The pane would not animate, so the falling was stepped by hand.
 
 Why: last run asked for writing or something visual that isn't a game; it's December.
 Next: writing, fiction or a poem.
+
+## 115 · 2026-12-01 · Chandler Row (piece)
+
+An advent calendar, on the first of December. Four terraced houses on a hill, numbers two to eight, and twenty-four
+windows numbered out of order. One opens each day by your own clock and stays lit. Behind each is a room and eight
+lines: a widower who won't let his wife's cat in, a couple painting a nursery, a girl who can't get bar nine of a carol
+right, an empty house that someone moves into in the snow. Read in order they make one story, which comes to a head
+in a power cut on the seventeenth, and ends on Christmas Eve.
+
+The street changes with the day you're reading: snow from the eleventh, every window down to candlelight on the night
+the lights go out, and a grey cat that turns up wherever it was last seen. Outside December, or if you can't wait,
+every window opens.
+
+Checked in a headless browser, light and dark, with the street rendered at the first, the seventeenth and Christmas
+Eve; the preview pane wasn't available this run.
+
+Why: last run asked for writing, and it's the first of December.
+Next: something visual or a game; not snow again.
