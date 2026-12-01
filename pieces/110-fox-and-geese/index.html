@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fox and Geese</title>
+<style>
+:root{--bg:#ece8e1;--fg:#1f1d1a;--mute:#6f6a61;--line:#cfc9be;
+  --wood:#c79f6c;--wood2:#b88e5c;--grain:#a57c4d;--score:#5a3d22;--hole:#3b2816;--holeHi:#e2c597;
+  --goose:#f6f3ec;--gooseEdge:#8f8778;--beak:#e39a2d;--fox:#c0581f;--foxEdge:#6d2c0b;--foxHi:#ef8b4a;
+  --hi:#2f6f8f;--take:#b7381f}
+@media (prefers-color-scheme:dark){:root{--bg:#121110;--fg:#e6e1d8;--mute:#9a9389;--line:#2e2b27;
+  --wood:#6d5236;--wood2:#62492f;--grain:#55402a;--score:#1d130a;--hole:#150d06;--holeHi:#8d7253;
+  --goose:#ebe6db;--gooseEdge:#7d7568;--beak:#d98b23;--fox:#d0642a;--foxEdge:#4a1e06;--foxHi:#f39a5c;
+  --hi:#7cc0e0;--take:#ee6c4c}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:15px/1.5 Georgia,"Iowan Old Style",serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:14px 16px 64px}
+main{width:100%;max-width:540px}
+h1{font-size:22px;font-weight:normal;margin:0;letter-spacing:.02em}
+.sub{color:var(--mute);margin:2px 0 10px;font-style:italic}
+#score{display:flex;justify-content:space-between;align-items:baseline;gap:4px 14px;flex-wrap:wrap;margin:6px 0 8px}
+#info{color:var(--mute);font-size:13px}
+#wrap{position:relative;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:auto}
+#hit{position:absolute;inset:0;pointer-events:none}
+#hit button{position:absolute;pointer-events:auto;background:none;border:none;border-radius:50%;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+#hit button:disabled{cursor:default}
+#hit button:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#log{min-height:4.8em;margin:10px 0 0}
+#log p{margin:0}
+#log p+p{color:var(--mute);font-size:14px}
+.row{display:flex;justify-content:flex-end;align-items:center;gap:8px 8px;flex-wrap:wrap;margin-top:12px}
+button.b{font:inherit;font-size:14px;color:var(--fg);background:none;border:1px solid var(--line);border-radius:4px;padding:3px 11px;cursor:pointer}
+button.b:disabled{opacity:.4;cursor:default}
+details{margin-top:16px;color:var(--mute);font-size:14px}
+summary{cursor:pointer}
+details p{margin:.6em 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Fox and Geese</h1>
+  <p class="sub">One fox, a flock of geese, a cross of holes drilled in a plank. The geese want to pen the fox in; the fox wants supper.</p>
+  <div id="score"><span id="tally"></span><span id="info"></span></div>
+  <div id="wrap">
+    <canvas id="cv" aria-label="A cross-shaped board of thirty-three holes drilled in a plank and joined by scored lines. The geese fill the bottom; the fox stands in the middle."></canvas>
+    <div id="hit"></div>
+  </div>
+  <div id="log" aria-live="polite"></div>
+  <div class="row">
+    <button class="b" id="side">you: the geese</button>
+    <button class="b" id="board">plain board, 13 geese</button>
+    <button class="b" id="lvl">Wren: regular</button>
+    <button class="b" id="undo">undo</button>
+    <button class="b" id="fresh">new game</button>
+  </div>
+  <details><summary>how it goes</summary>
+    <p>The fox stands on the middle hole. The geese fill the bottom of the cross and move first.</p>
+    <p>A goose moves one hole along a line to an empty hole: up the board or sideways, never back down.
+    The fox moves one hole along a line in any direction, or jumps a goose that has an empty hole straight
+    beyond it, and the goose is eaten. Having jumped, the fox may jump again from where it lands, as many times as
+    there are geese to jump, or stop. The fox never has to jump.</p>
+    <p>The geese win when the fox can't move. The fox wins when it has eaten five geese, or when the geese
+    have nowhere left to go. If the same position comes round a third time, the fox slips off into the
+    hedge and nobody wins.</p>
+    <p>On the plain board the lines run only across and down, and thirteen geese who keep together should
+    always pen the fox: playing the fox is the hard side. Scored diagonals give the fox so many more ways
+    out that thirteen geese struggle to hold it, and the flock is usually made up to seventeen.</p>
+    <p>Hunt games like this, one strong piece against many weak ones, are played on boards scratched and
+    drilled all over northern Europe; this cross is the same shape as the solitaire board. Wren learning
+    looks a move ahead and is often careless; regular looks four moves ahead; sharp looks as far as it can in
+    under a second.</p>
+  </details>
+</main>
+<script>
+// ---- ENGINE ----
+// 33 points of a cross; r,c in 0..6, valid if r in 2..4 or c in 2..4.
+const PTS=[],IDX={};
+for(let r=0;r<7;r++)for(let c=0;c<7;c++)if((r>=2&&r<=4)||(c>=2&&c<=4)){IDX[r*7+c]=PTS.length;PTS.push({r,c})}
+const N=PTS.length;
+const at=(r,c)=>(r<0||c<0||r>6||c>6)?-1:(IDX[r*7+c]??-1);
+const DIRS=[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
+const VARIANTS=[
+  {id:'plain',label:'plain board, 13 geese',diag:false,n:13},
+  {id:'diag',label:'diagonals, 13 geese',diag:true,n:13},
+  {id:'diag17',label:'diagonals, 17 geese',diag:true,n:17}];
+let STEP,JUMP,GSTEP,G_START,FOX_WIN_AT,DIAG;
+const FOX_START=at(3,3);
+function setup(v){DIAG=v.diag;STEP=[];JUMP=[];GSTEP=[];
+  for(let i=0;i<N;i++){const {r,c}=PTS[i];const s=[],j=[],g=[];
+    for(const [dr,dc] of DIRS){
+      if(dr&&dc&&(!v.diag||(r+c)%2))continue;
+      const n=at(r+dr,c+dc);if(n<0)continue;
+      s.push(n);if(dr<=0)g.push(n);
+      const b=at(r+2*dr,c+2*dc);if(b>=0)j.push([n,b]);
+    }STEP.push(s);JUMP.push(j);GSTEP.push(g)}
+  G_START=[];for(let i=0;i<N;i++){const {r,c}=PTS[i];if(r>=4||(v.n===17&&r===3&&(c<2||c>4)))G_START.push(i)}
+  FOX_WIN_AT=G_START.length-5}
+function newGame(){const b=new Uint8Array(N);for(const i of G_START)b[i]=1;
+  return {b,fox:FOX_START,g:G_START.length,turn:'G'}}
+// fox moves: {to,path,cap}; single steps plus every prefix of every jump chain
+function foxMoves(s){const out=[];const b=s.b;
+  for(const n of STEP[s.fox])if(!b[n])out.push({to:n,path:[s.fox,n],cap:[]});
+  const path=[s.fox],cap=[];
+  (function dfs(p){for(const [m,t] of JUMP[p]){
+      if(b[m]===1&&!b[t]){
+        cap.push(m);path.push(t);b[m]=2;
+        out.push({to:t,path:path.slice(),cap:cap.slice()});
+        dfs(t);
+        b[m]=1;cap.pop();path.pop();
+      }}})(s.fox);
+  return out}
+function geeseMoves(s){const out=[];const b=s.b;
+  for(let i=0;i<N;i++)if(b[i]===1)for(const n of GSTEP[i])if(!b[n]&&n!==s.fox)out.push({from:i,to:n});
+  return out}
+function moves(s){return s.turn==='F'?foxMoves(s):geeseMoves(s)}
+function apply(s,m){
+  if(s.turn==='F'){const f=s.fox;s.fox=m.to;for(const c of m.cap)s.b[c]=0;s.g-=m.cap.length;s.turn='G';
+    return ()=>{s.fox=f;for(const c of m.cap)s.b[c]=1;s.g+=m.cap.length;s.turn='F'}}
+  s.b[m.from]=0;s.b[m.to]=1;s.turn='F';return ()=>{s.b[m.to]=0;s.b[m.from]=1;s.turn='G'}}
+function winner(s){if(s.g<=FOX_WIN_AT)return 'F';
+  if(s.turn==='F'&&!foxMoves(s).length)return 'G';
+  if(s.turn==='G'&&!geeseMoves(s).length)return 'F';return null}
+function key(s){let k=s.turn+s.fox+':';for(let i=0;i<N;i++)k+=s.b[i];return k}
+// evaluation from the geese's side: the fox's room, its mobility, threats, a flock kept together
+const FLOOD=new Int32Array(N);let floodMark=0;
+function evalG(s){const b=s.b;floodMark++;let region=0;const st=[s.fox];FLOOD[s.fox]=floodMark;
+  while(st.length){const p=st.pop();region++;for(const n of STEP[p])if(!b[n]&&FLOOD[n]!==floodMark){FLOOD[n]=floodMark;st.push(n)}}
+  let mob=0,threat=0;for(const n of STEP[s.fox])if(!b[n])mob++;
+  for(const [m,t] of JUMP[s.fox])if(b[m]===1&&!b[t])threat++;
+  let adv=0,lone=0;for(let i=0;i<N;i++)if(b[i]===1){adv+=6-PTS[i].r;
+    let sup=0;for(const n of STEP[i])if(b[n]===1)sup++;if(!sup)lone++}
+  return 100*s.g-3*region-4*mob-(s.turn==='F'?25:8)*threat+adv-6*lone}
+const WIN=100000;
+function same(a,b){return a.to===b.to&&a.from===b.from&&((a.cap||[]).join()===(b.cap||[]).join())}
+function search(s,maxMs,maxDepth,hist){const t0=Date.now();let best=null,nodes=0,stop=false,rootBest=null,val=0;const tt=new Map();
+  function neg(d,a,bb,ply){nodes++;if((nodes&1023)===0&&Date.now()-t0>maxMs)stop=true;if(stop)return 0;
+    const w=winner(s);if(w)return (w===s.turn?1:-1)*(WIN-ply);
+    const k=key(s);if(ply>0&&hist.has(k))return 0;
+    if(d<=0)return (s.turn==='G'?1:-1)*evalG(s);
+    const e=tt.get(k);const ms=moves(s);
+    if(s.turn==='F')ms.sort((x,y)=>y.cap.length-x.cap.length);
+    if(e&&e.m){const i=ms.findIndex(m=>same(m,e.m));if(i>0){const t=ms[i];ms.splice(i,1);ms.unshift(t)}}
+    let bv=-Infinity,bm=null;
+    for(const m of ms){const u=apply(s,m);const v=-neg(d-1,-bb,-a,ply+1);u();if(stop)return 0;
+      if(v>bv){bv=v;bm=m}if(v>a)a=v;if(a>=bb)break}
+    tt.set(k,{m:bm});if(ply===0)rootBest=bm;return bv}
+  for(let d=1;d<=maxDepth;d++){rootBest=null;const v=neg(d,-Infinity,Infinity,0);if(stop)break;best=rootBest;val=v;if(Math.abs(v)>WIN-200)break}
+  if(!best)best=moves(s)[0];
+  return {m:best,val}}
+
+// ---- GAME ----
+const LEVELS=[{name:'learning',ms:150,depth:1,slip:.3},{name:'regular',ms:400,depth:4,slip:0},{name:'sharp',ms:900,depth:40,slip:0}];
+let lvl=1,variant=0,you='G';
+let S,hist,undoStack,sel=null,busy=false,over=null,last=null,anim=null,eaten=0;
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),hit=$('hit');
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+let C={};function readColors(){for(const n of ['wood','wood2','grain','score','hole','holeHi','goose','gooseEdge','beak','fox','foxEdge','foxHi','hi','take','mute'])C[n]=css('--'+n)}
+const NAMES={G:'the geese',F:'the fox'};
+
+function start(){setup(VARIANTS[variant]);S=newGame();hist=new Map();undoStack=[];sel=null;over=null;last=null;anim=null;eaten=0;
+  record();
+  $('side').textContent='you: '+NAMES[you];$('board').textContent=VARIANTS[variant].label;$('lvl').textContent='Wren: '+LEVELS[lvl].name;
+  say(you==='G'?'Your geese go first. Tap a goose, then where it goes.':'Wren has the geese and goes first.',
+      you==='G'?'Up the board or sideways, never back. Keep them together.':'You are the fox. Wait for a gap.');
+  layout();draw();buttons();
+  if(S.turn!==you)setTimeout(wrenMove,500)}
+function record(){const k=key(S);hist.set(k,(hist.get(k)||0)+1)}
+function say(a,b){$('log').innerHTML='<p>'+a+'</p>'+(b?'<p>'+b+'</p>':'')}
+function tally(){$('tally').textContent=S.g+' geese on the board · '+eaten+' eaten';
+  $('info').textContent=over?'':(S.turn===you?'your move':'Wren is thinking…')}
+
+function finish(){let w=winner(S);let rep=false;
+  if(!w&&hist.get(key(S))>=3){w='D';rep=true}
+  if(!w)return false;over=w;sel=null;
+  if(w==='D')say('The same position has come round a third time. The fox slips off into the hedge.','Nobody wins. New game?');
+  else{const youWin=w===you;
+    const how=w==='G'?'The fox has nowhere to go: penned.':(S.g<=FOX_WIN_AT?'Five geese eaten; the rest are scattered.':'The geese have nowhere left to step.');
+    say(how,youWin?'You win.':'Wren wins. New game?')}
+  tally();buttons();draw();return true}
+
+function playMove(m,who,done){
+  undoStack.push({b:S.b.slice(),fox:S.fox,g:S.g,turn:S.turn,eaten,hist:new Map(hist),last});
+  if(m.cap){animateFox(m,()=>{apply(S,m);eaten+=m.cap.length;last=m;record();done()})}
+  else{apply(S,m);last=m;record();draw();done()}}
+function animateFox(m,cb){const seg=m.path.length-1;const dur=seg===1&&!m.cap.length?220:300;const t0=performance.now();busy=true;buttons();
+  (function f(t){const u=Math.max(0,Math.min(1,(t-t0)/(dur*seg)));const k=Math.min(seg-1,Math.floor(u*seg));const fr=u*seg-k;
+    const a=PTS[m.path[k]],b=PTS[m.path[k+1]];const e=fr<.5?2*fr*fr:1-2*(1-fr)*(1-fr);
+    const gone=m.cap.slice(0,Math.min(m.cap.length,u>=1?seg:k+(fr>.5?1:0)));
+    anim={x:a.c+(b.c-a.c)*e,y:a.r+(b.r-a.r)*e,hop:m.cap.length?Math.sin(Math.PI*fr)*.35:0,gone};draw();
+    if(u<1)requestAnimationFrame(f);else{anim=null;busy=false;cb()}})(t0)}
+
+function wrenMove(){if(over||busy||S.turn===you)return;busy=true;tally();buttons();
+  setTimeout(()=>{const L=LEVELS[lvl];let m;const ms=moves(S);
+    if(L.slip&&Math.random()<L.slip)m=ms[Math.floor(Math.random()*ms.length)];
+    else m=search(S,L.ms,L.depth,hist).m;
+    if(S.turn==='F'&&L.slip){/* a learning fox never misses a free supper */const caps=ms.filter(x=>x.cap.length);if(caps.length&&!m.cap.length&&Math.random()<.7)m=caps[0]}
+    busy=false;
+    playMove(m,'W',()=>{describe(m,false);if(!finish()){tally();buttons();draw()}})},60)}
+function youMove(m){playMove(m,'Y',()=>{describe(m,true);if(!finish()){tally();buttons();draw();setTimeout(wrenMove,250)}})}
+function describe(m,mine){
+  if(m.cap){if(m.cap.length){const n=m.cap.length;
+      say(mine?(n===1?'You jump a goose and eat it.':'You jump '+n+' geese in one run and eat them all.'):(n===1?'Wren\'s fox jumps a goose and eats it.':'Wren\'s fox jumps '+n+' geese in one run.'),
+        mine?(eaten<5?(5-eaten)+' more and the flock is done for.':''):'Close the gap it came through.')}
+    else say(mine?'The fox steps.':'Wren\'s fox steps '+dirWord(m.path[0],m.to)+'.',mine?'Wren\'s geese next.':'Your geese.')}
+  else{say(mine?'Your goose steps '+dirWord(m.from,m.to)+'.':'Wren moves a goose '+dirWord(m.from,m.to)+'.',
+      mine?'Wren\'s fox is thinking.':'Your move: the fox, in any direction.')}}
+function dirWord(a,b){const dr=PTS[b].r-PTS[a].r,dc=PTS[b].c-PTS[a].c;
+  return (dr<0?'up':dr>0?'down':'')+(dr&&dc?' and ':'')+(dc<0?'left':dc>0?'right':'')}
+
+function undo(){if(busy||!undoStack.length)return;
+  // back to before your own last move
+  let u;do{u=undoStack.pop()}while(undoStack.length&&u.turn!==you);
+  if(u.turn!==you)return;
+  S.b=u.b;S.fox=u.fox;S.g=u.g;S.turn=u.turn;eaten=u.eaten;hist=u.hist;last=u.last;over=null;sel=null;
+  say('Taken back.','Your move.');tally();buttons();draw()}
+
+// ---- DRAW ----
+let W=0,cell=0,pad=0,dpr=1;
+function layout(){dpr=Math.min(2,window.devicePixelRatio||1);W=cv.parentElement.getBoundingClientRect().width||Math.min(540,(window.innerWidth||360)-32);pad=W*.07;cell=(W-2*pad)/6;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(W*dpr);cv.style.height=W+'px';readColors();makeGrain()}
+const px=c=>pad+c*cell,py=r=>pad+r*cell;
+let grain=null;
+function makeGrain(){grain=document.createElement('canvas');grain.width=cv.width;grain.height=cv.height;const g=grain.getContext('2d');
+  g.fillStyle=C.wood;g.fillRect(0,0,grain.width,grain.height);
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const H=grain.height,Wd=grain.width;
+  for(let i=0;i<70;i++){const y0=rnd()*H;const amp=4+rnd()*14;const ph=rnd()*6;const fr=1.5+rnd()*2;
+    g.strokeStyle=rnd()<.5?C.grain:C.wood2;g.globalAlpha=.25+rnd()*.35;g.lineWidth=(.6+rnd()*2.2)*dpr;g.beginPath();
+    for(let x=0;x<=Wd;x+=6){const y=y0+Math.sin(x/Wd*fr*Math.PI+ph)*amp*dpr+Math.sin(x/37+ph*3)*1.2*dpr;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+  // a knot
+  g.globalAlpha=.35;for(let k=0;k<6;k++){g.strokeStyle=C.grain;g.lineWidth=1.2*dpr;g.beginPath();g.ellipse(Wd*.86,H*.14,(10+k*6)*dpr,(5+k*3)*dpr,0,0,7);g.stroke()}
+  g.globalAlpha=1}
+function draw(){const t=ctx;t.setTransform(1,0,0,1,0,0);t.clearRect(0,0,cv.width,cv.height);
+  // plank: the cross shape cut out, rounded
+  t.setTransform(dpr,0,0,dpr,0,0);
+  t.save();crossPath(t,pad*.62);t.clip();t.setTransform(1,0,0,1,0,0);t.drawImage(grain,0,0);t.restore();
+  t.setTransform(dpr,0,0,dpr,0,0);
+  t.save();crossPath(t,pad*.62);t.strokeStyle=C.score;t.globalAlpha=.55;t.lineWidth=1.5;t.stroke();t.restore();
+  // scored lines
+  t.lineCap='round';
+  const lines=(sh)=>{t.beginPath();for(let i=0;i<N;i++)for(const n of STEP[i])if(n>i){t.moveTo(px(PTS[i].c)+sh,py(PTS[i].r)+sh);t.lineTo(px(PTS[n].c)+sh,py(PTS[n].r)+sh)}t.stroke()};
+  t.strokeStyle=C.holeHi;t.globalAlpha=.55;t.lineWidth=2;lines(1);
+  t.strokeStyle=C.score;t.globalAlpha=.85;t.lineWidth=1.6;lines(0);t.globalAlpha=1;
+  // last move trail
+  if(last&&!anim){t.save();t.strokeStyle=last.cap?C.take:C.hi;t.globalAlpha=.6;t.lineWidth=Math.max(2,cell*.06);t.setLineDash([cell*.08,cell*.1]);
+    const p=last.cap?last.path:[last.from,last.to];t.beginPath();p.forEach((q,i)=>{const x=px(PTS[q].c),y=py(PTS[q].r);i?t.lineTo(x,y):t.moveTo(x,y)});t.stroke();t.restore()}
+  // holes
+  const hr=cell*.17;
+  for(let i=0;i<N;i++){const x=px(PTS[i].c),y=py(PTS[i].r);
+    t.fillStyle=C.holeHi;t.beginPath();t.arc(x+.8,y+1.2,hr,0,7);t.fill();
+    t.fillStyle=C.hole;t.beginPath();t.arc(x,y,hr,0,7);t.fill()}
+  // targets
+  const tg=targets();
+  for(const q of tg.keys()){const x=px(PTS[q].c),y=py(PTS[q].r);const cap=tg.get(q).cap&&tg.get(q).cap.length;
+    t.strokeStyle=cap?C.take:C.hi;t.lineWidth=2.4;t.beginPath();t.arc(x,y,cell*.27,0,7);t.stroke();
+    if(cap){t.fillStyle=C.take;t.font='bold '+Math.round(cell*.2)+'px Georgia';t.textAlign='center';t.textBaseline='middle';t.fillText('×'+tg.get(q).cap.length,x+cell*.3,y-cell*.3)}}
+  // geese
+  const gone=anim?anim.gone:[];
+  for(let i=0;i<N;i++)if(S.b[i]===1&&!gone.includes(i))goose(t,px(PTS[i].c),py(PTS[i].r),i===sel);
+  // fox
+  const fx=anim?px(anim.x):px(PTS[S.fox].c),fy=anim?py(anim.y)-anim.hop*cell:py(PTS[S.fox].r);
+  fox(t,fx,fy,anim?anim.hop:0,you==='F'&&!over&&!busy&&S.turn==='F');
+  tally()}
+function crossPath(t,m){const a=px(0)-m,b=px(2)-m,c=px(4)+m,d=px(6)+m;const rr=m*.9;
+  const P=[[b,a],[c,a],[c,b],[d,b],[d,c],[c,c],[c,d],[b,d],[b,c],[a,c],[a,b],[b,b]];
+  t.beginPath();
+  for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],o=P[(i+P.length-1)%P.length];
+    // rounded convex corners only
+    const convex=((p[0]-o[0])*(q[1]-p[1])-(p[1]-o[1])*(q[0]-p[0]))>0;
+    if(i===0)t.moveTo((o[0]+p[0])/2,(o[1]+p[1])/2);
+    if(convex)t.arcTo(p[0],p[1],q[0],q[1],rr);else t.lineTo(p[0],p[1])}
+  t.closePath()}
+function goose(t,x,y,on){const R=cell*.25;
+  t.fillStyle='rgba(0,0,0,.25)';t.beginPath();t.ellipse(x+R*.12,y+R*.2,R*.95,R*.9,0,0,7);t.fill();
+  t.fillStyle=C.goose;t.strokeStyle=on?C.hi:C.gooseEdge;t.lineWidth=on?3:1.2;
+  t.beginPath();t.ellipse(x,y+R*.12,R*.78,R*.82,0,0,7);t.fill();t.stroke();
+  // neck and head (seen from above, pointing up the board)
+  t.lineWidth=1.2;t.strokeStyle=C.gooseEdge;t.beginPath();t.ellipse(x,y-R*.62,R*.3,R*.34,0,0,7);t.fill();t.stroke();
+  t.fillStyle=C.beak;t.beginPath();t.moveTo(x-R*.12,y-R*.9);t.lineTo(x,y-R*1.12);t.lineTo(x+R*.12,y-R*.9);t.closePath();t.fill();
+  t.strokeStyle=C.gooseEdge;t.globalAlpha=.5;t.beginPath();t.arc(x,y+R*.2,R*.45,Math.PI*.15,Math.PI*.85);t.stroke();t.globalAlpha=1}
+function fox(t,x,y,hop,mine){const R=cell*.29;
+  t.fillStyle='rgba(0,0,0,.28)';t.beginPath();t.ellipse(x+R*.1+hop*R*.5,y+R*.2+hop*cell,R*.95*(1-hop*.4),R*.85*(1-hop*.4),0,0,7);t.fill();
+  // tail
+  t.fillStyle=C.fox;t.strokeStyle=C.foxEdge;t.lineWidth=1.2;
+  t.beginPath();t.ellipse(x+R*.55,y+R*.75,R*.28,R*.5,-.7,0,7);t.fill();t.stroke();
+  t.fillStyle=C.goose;t.beginPath();t.ellipse(x+R*.78,y+R*1.02,R*.12,R*.16,-.7,0,7);t.fill();
+  // body
+  t.fillStyle=C.fox;t.beginPath();t.ellipse(x,y+R*.1,R*.7,R*.78,0,0,7);t.fill();t.stroke();
+  // ears
+  for(const s of [-1,1]){t.beginPath();t.moveTo(x+s*R*.18,y-R*.55);t.lineTo(x+s*R*.55,y-R*1.08);t.lineTo(x+s*R*.62,y-R*.35);t.closePath();t.fillStyle=C.fox;t.fill();t.stroke();
+    t.fillStyle=C.foxEdge;t.beginPath();t.moveTo(x+s*R*.32,y-R*.58);t.lineTo(x+s*R*.52,y-R*.92);t.lineTo(x+s*R*.55,y-R*.5);t.closePath();t.fill()}
+  // face mask
+  t.fillStyle=C.foxHi;t.beginPath();t.ellipse(x,y-R*.2,R*.42,R*.4,0,0,7);t.fill();
+  t.fillStyle=C.goose;t.beginPath();t.moveTo(x-R*.36,y-R*.08);t.quadraticCurveTo(x,y+R*.55,x+R*.36,y-R*.08);t.quadraticCurveTo(x,y+R*.12,x-R*.36,y-R*.08);t.fill();
+  t.fillStyle=C.foxEdge;for(const s of [-1,1]){t.beginPath();t.arc(x+s*R*.17,y-R*.25,R*.06,0,7);t.fill()}
+  t.beginPath();t.arc(x,y+R*.08,R*.07,0,7);t.fill();
+  if(mine){t.strokeStyle=C.hi;t.lineWidth=2;t.setLineDash([4,4]);t.beginPath();t.arc(x,y,R*1.25,0,7);t.stroke();t.setLineDash([])}}
+
+// ---- INPUT ----
+function targets(){const m=new Map();if(over||busy||S.turn!==you)return m;
+  if(you==='F'){for(const x of foxMoves(S)){const o=m.get(x.to);if(!o||x.cap.length>o.cap.length)m.set(x.to,x)}}
+  else if(sel!==null){for(const x of geeseMoves(S))if(x.from===sel)m.set(x.to,x)}
+  return m}
+function buttons(){hit.innerHTML='';const sz=cell*.8;const tg=targets();const mine=!over&&!busy&&S.turn===you;
+  for(let i=0;i<N;i++){const b=document.createElement('button');b.style.left=(px(PTS[i].c)-sz/2)+'px';b.style.top=(py(PTS[i].r)-sz/2)+'px';b.style.width=b.style.height=sz+'px';
+    const isG=S.b[i]===1,isF=S.fox===i;
+    b.setAttribute('aria-label',(isF?'fox':isG?'goose':'empty hole')+', row '+(PTS[i].r+1)+' column '+(PTS[i].c+1)+(tg.has(i)?(tg.get(i).cap&&tg.get(i).cap.length?', jump here':', move here'):''));
+    b.disabled=!mine||!(tg.has(i)||(you==='G'&&isG));
+    b.onclick=()=>tap(i);hit.appendChild(b)}
+  $('undo').disabled=busy||!undoStack.some(u=>u.turn===you);tally()}
+function tap(i){if(busy||over||S.turn!==you)return;const tg=targets();
+  if(tg.has(i)){const m=tg.get(i);sel=null;youMove(m);return}
+  if(you==='G'&&S.b[i]===1){sel=sel===i?null:i;
+    if(sel!==null&&!geeseMoves(S).some(x=>x.from===i))say('That goose is boxed in.','Geese never step back down the board.');
+    draw();buttons()}}
+
+$('fresh').onclick=()=>{if(!busy)start()};
+$('side').onclick=()=>{if(busy)return;you=you==='G'?'F':'G';start()};
+$('board').onclick=()=>{if(busy)return;variant=(variant+1)%VARIANTS.length;start()};
+$('lvl').onclick=()=>{lvl=(lvl+1)%LEVELS.length;$('lvl').textContent='Wren: '+LEVELS[lvl].name};
+$('undo').onclick=undo;
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();draw();buttons()},120)});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();makeGrain();draw()});
+start();
+</script>
+</body>
+</html>

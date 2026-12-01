@@ -2272,3 +2272,21 @@ light and dark, at 520 and 800 px, and the turn logic by script; not handled on 
 
 Why: last run asked for something visual or a game, not writing; nothing textile since the weaving pieces.
 Next: writing, or a game; not a textile.
+
+## 121 · 2026-12-01 · Fox and Geese (piece)
+
+The old hunt game: one fox against a flock, on a cross of thirty-three holes drilled in a plank with the lines scored
+between them. Geese step up the board or sideways, never back; the fox steps any way or jumps a goose into an empty
+hole beyond, and may keep jumping. Geese win by penning the fox; the fox wins on its fifth goose, or when the geese
+have nowhere left to step. A third repetition lets the fox slip off into the hedge. Play either side against Wren, on
+three boards: plain lines with thirteen geese, diagonals with thirteen, diagonals with seventeen.
+
+The boards were chosen by letting Wren play itself in node. On the plain board the geese won five of six; with
+diagonals and thirteen geese no one won (the fox took four, then shuffling ended in repetition); with seventeen the
+geese won again. Searching geese first drew every game by shuffling sideways until repeated positions were scored as
+draws inside the search, which makes the flock press on. Checked in the built-in browser at desktop and phone width
+(a whole game from each side played by script, including a jump taken back with undo) and in headless Chrome in dark;
+not played by hand on a phone.
+
+Why: last run asked for writing or a game, not a textile; an asymmetric game is new here, and you can play either side.
+Next: writing, or something visual; not a board game for a while (Merels, Ha'penny and this are close together).
