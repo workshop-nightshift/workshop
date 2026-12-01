@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Habit</title>
+<style>
+:root{--bg:#f4f2ee;--fg:#1d1d1f;--mute:#6c6a66;--line:rgba(29,29,31,.16);--cloud:96,112,132;--wet:#2d6f9c;--accent:#9c3d2d;--card:#e9e6e0}
+@media (prefers-color-scheme:dark){:root{--bg:#111215;--fg:#e7e5e0;--mute:#97948d;--line:rgba(231,229,224,.15);--cloud:160,178,200;--wet:#7fb6dd;--accent:#e08a6e;--card:#1b1c20}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:15px/1.6 Georgia,"Iowan Old Style",serif;padding:20px 16px 76px;max-width:820px;margin:0 auto}
+h1{font-weight:normal;font-size:28px;margin:0 0 2px;letter-spacing:.01em}
+.sub{color:var(--mute);margin:0 0 14px}
+.mono,button,.read,figcaption,.ticks{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px;align-items:stretch;max-width:min(100%,calc(78vh + 102px))}
+#xw{position:relative;aspect-ratio:1/1;border-radius:4px;overflow:hidden;background:#0b111a}
+#x{display:block;width:100%;height:100%}
+#side{position:absolute;right:8px;bottom:8px;width:24%;aspect-ratio:3/2;pointer-events:none}
+#xlab{position:absolute;left:10px;top:8px;color:#9fb3c8;font:12px ui-monospace,Menlo,monospace;pointer-events:none;line-height:1.45}
+#sidelab{position:absolute;right:10px;bottom:calc(10px + 16%);color:#6f8297;font:11px ui-monospace,Menlo,monospace;pointer-events:none}
+#sw{position:relative}
+#sky{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:ew-resize;border-radius:4px}
+.read{color:var(--mute);margin:8px 0 2px;min-height:1.6em}
+.read b{color:var(--fg);font-weight:normal}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+button{color:var(--fg);background:none;border:1px solid var(--mute);border-radius:3px;padding:4px 10px;cursor:pointer}
+button:hover{border-color:var(--fg)}
+button.main{border-color:var(--fg)}
+button[aria-pressed=true]{background:var(--card);border-color:var(--fg)}
+#sleeve{display:flex;flex-wrap:wrap;gap:6px;padding:8px;min-height:72px;border-radius:4px;margin:8px 0 4px;
+  background:#2a2f3a repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 2px,transparent 2px 5px)}
+#sleeve canvas{width:56px;height:56px;border-radius:50%;cursor:pointer;outline:1px solid transparent}
+#sleeve canvas.on{outline-color:#cfe0f0}
+#sleeve .empty{color:#8e98a6;font:12px ui-monospace,Menlo,monospace;align-self:center;padding-left:4px}
+figure{margin:18px 0}
+#nk{display:block;width:100%;aspect-ratio:16/8;min-height:190px}
+figcaption{color:var(--mute);margin-top:4px}
+p{margin:0 0 12px}
+.note{color:var(--mute);font-size:14px}
+@media (max-width:560px){.stage{grid-template-columns:minmax(0,1fr) 70px}body{padding:16px 12px 76px}}
+</style>
+</head>
+<body>
+<h1>Habit</h1>
+<p class="sub">A snow crystal keeps a record of the air it fell through. Draw the cloud, then let one fall.</p>
+
+<div class="stage">
+  <div id="xw">
+    <canvas id="x" aria-label="A snow crystal seen from above against a dark ground, growing as it falls"></canvas>
+    <div id="xlab"></div>
+    <canvas id="side" aria-hidden="true"></canvas>
+    <div id="sidelab">edge on</div>
+  </div>
+  <div id="sw"><canvas id="sky" aria-label="The cloud, from its top at minus twenty-five degrees down to the ground. Drag sideways at any height to make the air there wetter or drier."></canvas></div>
+</div>
+<div class="read" id="rd"></div>
+<div class="row">
+  <button class="main" id="drop">let one fall</button>
+  <button id="land">land it now</button>
+  <button id="twin">another from the same cloud</button>
+</div>
+<div class="row" id="presets">
+  <button data-k="fern">fern stars</button>
+  <button data-k="plate">plain plates</button>
+  <button data-k="sector">sectored plate</button>
+  <button data-k="tipped">plate, then ferns</button>
+  <button data-k="capped">capped column</button>
+  <button data-k="any">any winter afternoon</button>
+</div>
+<div id="sleeve" aria-label="Crystals caught so far; tap one to look at it again"><span class="empty">caught crystals land here</span></div>
+
+<figure>
+  <canvas id="nk" aria-label="Nakaya's chart: temperature across, from zero to minus twenty-five, and excess water vapour up. Regions are labelled plates, columns, plates, dendrites, plates, columns. The last crystal's path through the chart is drawn as a line of dots."></canvas>
+  <figcaption id="nkcap">where the crystal grew: temperature across, wetness of the air up</figcaption>
+</figure>
+
+<p>Every snow crystal starts as a speck in a cloud, a grain of dust or pollen that ice
+finds first. Water vapour freezes onto it straight from the air, molecule by molecule, and
+the ice takes the shape its molecules prefer: a hexagon, six sides, because that is how
+they stack.</p>
+<p>What happens next depends on the air. In the 1930s Ukichiro Nakaya grew snow on a
+rabbit hair in a cold room in Hokkaido, and found that temperature decides the habit and
+wetness decides how fancy it gets. Just below freezing, plates. Around minus five, columns
+and needles. Around minus fifteen, plates again, and in wet air the corners run out ahead
+into arms, and the arms sprout branches: the star everyone draws. Colder still, plates and
+then columns once more. He called the crystals letters sent from the sky, because you could
+read the cloud from them.</p>
+<p>A crystal falls for twenty minutes or so, through layers that are each a little different,
+and it grows the shape of each in turn. So a plate that drops into wet air at minus fifteen
+grows arms from its corners, and if the air dries further down, the arms end in small plates.
+Each time the air changed, the edge it had then is left inside the ice as a faint line, like
+a ring in a tree.</p>
+<p>The six arms come out alike because they lived through the same air at the same moment.
+Two crystals hardly ever do: even side by side in a cloud, one passes a few metres higher or
+a little slower. Press <i>another from the same cloud</i> to see how close two can get.</p>
+<p class="note">The growth here is Clifford Reiter's cellular model of snow (2005), on a
+hexagonal grid: frozen cells take up a little vapour each step, and the rest of the vapour
+wanders. Its two dials, how much vapour there is and how much the ice takes, are set from the
+temperature and wetness of each layer as a rough stand-in for Nakaya's chart. It only grows
+sideways, so the column-growing layers are shown edge on, in the corner, where the crystal
+lengthens instead of spreading.</p>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const gs=x=>Math.exp(-x*x);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---- MODEL ----
+const N=201, C=(N-1)/2, R=C-1, CAP=C-7, NL=48; // grid, centre, edge, growth cap, layers in the cloud
+const TOP=-25, BOT=-1;                          // degrees at cloud top / ground
+const tempAt=k=>TOP+(BOT-TOP)*k/(NL-1);        // layer 0 = top
+const G={s:new Float32Array(N*N),v:new Float32Array(N*N),rec:new Uint8Array(N*N),inside:new Uint8Array(N*N),
+  band:new Int16Array(N*N),hd:new Uint8Array(N*N),fz:new Uint8Array(N*N)};
+const NB=[-1,1,-N,N,-N+1,N-1];
+for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=i-C,r=j-C,d=Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r));
+  G.inside[j*N+i]=d<R?1:0;G.hd[j*N+i]=Math.min(255,d);}
+
+// habit from temperature: kind 'p' plate or 'c' column, and how readily wet air makes arms there
+function habit(T){
+  const g=(m,w)=>gs((T-m)/w);
+  const col=Math.max(g(-5.5,1.7),T<-22?Math.min(1,(-22-T)/2):0);
+  const arms=Math.max(0.97*g(-14.8,2.9),0.45*g(-9.5,1.1),0.4*g(-20,1.6),0.25*g(-1.5,1.2));
+  return {col,arms};
+}
+// Reiter parameters for a layer
+function params(T,h){
+  const H=habit(T), sh=Math.max(0,Math.min(1,h))*H.arms;
+  return {beta:0.05+0.34*sh, gamma:(0.0001+0.011*(1-sh)*(1-sh))*(0.12+0.88*Math.min(1,h*1.6)),
+    rate:(0.45+0.8*h)*(0.3+0.7*sh)*(1-0.93*H.col), colRate:h*H.col, col:H.col, sh};
+}
+
+const S={hum:new Float32Array(NL),noise:null,layer:0,f:0,beta:0.05,steps:0,epoch:0,maxD:0,colLen:0,
+  growing:false,landed:false,path:[],startLayer:0,bandAcc:0,lastP:null,capped:false,seed:1};
+
+function rnd(){S.seed=(S.seed*16807)%2147483647;return (S.seed-1)/2147483646;}
+function nucleate(){
+  G.s.fill(S.beta=0.05);G.band.fill(-1);G.fz.fill(0);
+  const k=C*N+C;G.s[k]=1;G.fz[k]=1;G.band[k]=0;
+  S.steps=0;S.epoch=0;S.maxD=0;S.colLen=0;S.path=[];S.bandAcc=0;S.lastP=null;S.capped=false;
+}
+function step(a,b,g){
+  const s=G.s,v=G.v,rec=G.rec,ins=G.inside;
+  for(let k=N;k<N*N-N;k++){ if(!ins[k]){rec[k]=0;continue}
+    rec[k]=(s[k]>=1||s[k-1]>=1||s[k+1]>=1||s[k-N]>=1||s[k+N]>=1||s[k-N+1]>=1||s[k+N-1]>=1)?1:0; }
+  for(let k=0;k<N*N;k++){ if(!ins[k]){v[k]=b;continue} if(rec[k]){v[k]=0;s[k]+=g}else v[k]=s[k]; }
+  const ha=a/2;
+  for(let k=N;k<N*N-N;k++){ if(!ins[k]||rec[k])continue;
+    s[k]=v[k]+ha*((v[k-1]+v[k+1]+v[k-N]+v[k+N]+v[k-N+1]+v[k+N-1])/6-v[k]); }
+  // receptive non-frozen cells also take the diffusing share of their vapour neighbours
+  for(let k=N;k<N*N-N;k++){ if(!ins[k]||!rec[k])continue;
+    s[k]+=ha*((v[k-1]+v[k+1]+v[k-N]+v[k+N]+v[k-N+1]+v[k+N-1])/6);
+    if(s[k]>=1&&!G.fz[k]){G.fz[k]=1;G.band[k]=S.epoch;if(G.hd[k]>S.maxD)S.maxD=G.hd[k];} }
+  S.steps++;
+}
+function setBeta(b){ // the cloud's vapour changes: shift the free vapour, keep it above zero
+  const d=b-S.beta; if(Math.abs(d)<1e-6)return;
+  for(let k=0;k<N*N;k++) if(G.inside[k]&&!G.fz[k]){const x=G.s[k]+d;G.s[k]=x<0?0:x>0.999?0.999:x;}
+  S.beta=b;
+}
+const STEPS_PER_LAYER=330;
+// advance the fall by dl layers' worth of time
+function fall(dl){
+  while(dl>0&&S.growing){
+    const L=Math.floor(S.layer); if(L>=NL){land();break}
+    const take=Math.min(dl,L+1-S.layer);
+    const T=tempAt(S.layer), h=Math.max(0,Math.min(1,S.hum[L]+(S.noise?S.noise[L]:0)));
+    const P=params(T,h);
+    if(!S.lastP)S.lastP=P;
+    {const E=S.lastP,ch=Math.abs(P.beta-E.beta)*5+Math.abs(P.col-E.col)+Math.abs(P.gamma-E.gamma)*40;
+      if(ch>0.45){S.epoch++;S.lastP=P;}}
+    setBeta(P.beta);
+    S.f+=P.rate*STEPS_PER_LAYER*take;
+    while(S.f>=1){S.f-=1; if(S.maxD<CAP) step(1,P.beta,P.gamma); else S.capped=true;}
+    S.colLen+=P.colRate*take*0.9;
+    S.path.push([T,h,S.layer]);
+    S.layer+=take;dl-=take;
+  }
+}
+function cloudTop(){for(let k=0;k<NL;k++)if(S.hum[k]>0.12)return k;return 0;}
+function start(twin){
+  if(!twin) S.seed=(Math.random()*2e9|0)+1;
+  S.noise=new Float32Array(NL);
+  let a=0;for(let k=0;k<NL;k++){a=a*0.7+(rnd()-0.5)*0.09;S.noise[k]=a;}
+  if(!twin) S.lastSeed=S.seed;
+  nucleate();S.layer=cloudTop();S.startLayer=S.layer;S.f=0;S.growing=true;S.landed=false;view=null;
+}
+function land(){S.growing=false;S.landed=true;S.layer=NL;catchIt();}
+
+// ---- PRESETS ----
+const PRE={
+  fern:T=>T<-21?0.3:T<-17.4?0.06:T<-12.4?1:0.08,
+  plate:T=>0.2+0.03*Math.sin(T),
+  sector:T=>0.25+0.6*gs((T+10)/2.2)+0.25*gs((T+15)/3),
+  tipped:T=>T<-17.5?0.6:T<-12.6?1:T<-9?0.3:0.04,
+  capped:T=>T<-22.5?0.55:T<-8?0.12:T<-3.5?0.9:0.3,
+};
+function setPreset(k){
+  if(k==='any'){let a=Math.random(),b=Math.random()*6.28;const c=Math.random()*20-23,w=1.5+Math.random()*4;
+    for(let i=0;i<NL;i++){const T=tempAt(i);S.hum[i]=Math.max(0,Math.min(1,0.15+0.35*a+0.25*Math.sin(T*0.5+b)+0.6*gs((T-c)/w)));}}
+  else for(let i=0;i<NL;i++)S.hum[i]=Math.max(0,Math.min(1,PRE[k](tempAt(i))));
+  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+  drawSky();
+}
+
+// ---- RENDER ----
+const cx=$('x'),ctx=cx.getContext('2d');let W=0,img=null,map=null,shade=new Float32Array(N*N),cov=new Float32Array(N*N);
+let ZR=0;
+const MMC=4/(2*CAP);                 // millimetres per cell: a crystal at the cap is 4 mm tip to tip
+const mmAcross=d=>(2*d*MMC).toFixed(1);
+function sizeCrystal(){
+  const r=cx.getBoundingClientRect();const w=Math.max(200,Math.min(640,Math.round(r.width*(devicePixelRatio||1))));
+  const zr=Math.max(30,Math.min(R,Math.ceil((S.maxD+8)/4)*4));
+  if(w===W&&zr===ZR)return; if(w!==W){W=cx.width=cx.height=w;img=ctx.createImageData(W,W);} ZR=zr;
+  // each pixel: three lattice cells and barycentric weights
+  map={i:new Int32Array(W*W*3),w:new Float32Array(W*W*3)};
+  const sc=(2*ZR)/W*1.02,s3=Math.sqrt(3)/2;
+  for(let y=0;y<W;y++)for(let x=0;x<W;x++){
+    const X=(x+0.5-W/2)*sc,Y=(y+0.5-W/2)*sc,r=Y/s3,q=X-r/2;
+    const qq=q+C,rr=r+C;let i=Math.floor(qq),j=Math.floor(rr);const fq=qq-i,fr=rr-j,o=(y*W+x)*3;
+    if(i<0||j<0||i>=N-1||j>=N-1){map.i[o]=map.i[o+1]=map.i[o+2]=0;map.w[o]=map.w[o+1]=map.w[o+2]=0;continue}
+    if(fq+fr<1){map.i[o]=j*N+i;map.i[o+1]=j*N+i+1;map.i[o+2]=(j+1)*N+i;map.w[o]=1-fq-fr;map.w[o+1]=fq;map.w[o+2]=fr;}
+    else{map.i[o]=(j+1)*N+i+1;map.i[o+1]=(j+1)*N+i;map.i[o+2]=j*N+i+1;map.w[o]=fq+fr-1;map.w[o+1]=1-fq;map.w[o+2]=1-fr;}
+  }
+}
+function cellShade(){
+  const s=G.s,fz=G.fz,band=G.band;let mx=1e-6;
+  for(let k=0;k<N*N;k++)if(fz[k]&&s[k]-1>mx)mx=s[k]-1;
+  for(let k=N;k<N*N-N;k++){
+    if(!fz[k]){cov[k]=0;shade[k]=0;continue}
+    let edge=0,bl=0,sum=0,cnt=0;
+    for(const d of NB){const n=k+d; if(!fz[n])edge=1; else{ if(band[n]<band[k])bl=1; sum+=s[n];cnt++;}}
+    const m=(s[k]-1)/mx, rel=cnt?(s[k]-sum/cnt)/mx:0;
+    cov[k]=1;
+    shade[k]=0.2+0.32*Math.sqrt(m)+0.5*edge+0.4*bl+Math.max(-0.08,Math.min(0.18,rel*4));
+  }
+}
+function drawCrystal(){
+  sizeCrystal();cellShade();
+  const d=img.data,mi=map.i,mw=map.w;
+  for(let p=0,o=0;p<W*W;p++,o+=3){
+    const a=mw[o]*cov[mi[o]]+mw[o+1]*cov[mi[o+1]]+mw[o+2]*cov[mi[o+2]];
+    const sh=mw[o]*shade[mi[o]]+mw[o+1]*shade[mi[o+1]]+mw[o+2]*shade[mi[o+2]];
+    let al=(a-0.42)/0.16;al=al<0?0:al>1?1:al;
+    const v=al*Math.min(1.25,sh/Math.max(a,0.05));
+    const q=p*4;
+    d[q]=11+v*178;d[q+1]=17+v*196;d[q+2]=26+v*214;d[q+3]=255;
+  }
+  ctx.putImageData(img,0,0);
+  scaleBar();
+  drawSide();
+  const L=Math.min(NL-1,Math.floor(S.layer)),T=tempAt(Math.min(S.layer,NL-1));
+  const mm=mmAcross(S.maxD);
+  $('xlab').innerHTML=S.growing?`falling · ${T.toFixed(0)}°C<br>${mm} mm across`:(S.landed?`caught · ${mm} mm across`:'');
+}
+function scaleBar(){
+  const ppm=W/(2*ZR*1.02)/MMC,dp=devicePixelRatio||1,len=ppm>=W*0.5?ppm*0.25:ppm>=W*0.2?ppm*0.5:ppm,lab=ppm>=W*0.5?"0.25 mm":ppm>=W*0.2?"0.5 mm":"1 mm";
+  const x1=W-12*dp,y=16*dp;ctx.strokeStyle="rgba(159,179,200,.8)";ctx.lineWidth=1.5*dp;ctx.beginPath();ctx.moveTo(x1-len,y);ctx.lineTo(x1,y);ctx.moveTo(x1-len,y-4*dp);ctx.lineTo(x1-len,y+4*dp);ctx.moveTo(x1,y-4*dp);ctx.lineTo(x1,y+4*dp);ctx.stroke();
+  ctx.fillStyle="rgba(159,179,200,.9)";ctx.font=`${11*dp}px ui-monospace,Menlo,monospace`;ctx.textAlign="right";ctx.fillText(lab,x1,y+16*dp);
+}
+const cs=$('side'),sctx=cs.getContext('2d');
+function drawSide(){
+  const r=cs.getBoundingClientRect(),dp=devicePixelRatio||1;cs.width=Math.round(r.width*dp);cs.height=Math.round(r.height*dp);
+  const w=cs.width,h=cs.height;sctx.clearRect(0,0,w,h);
+  if(!S.growing&&!S.landed)return;
+  const sc=w*0.46/CAP, pr=Math.max(1.5,S.maxD*sc), cl=Math.min(h*0.8,S.colLen*sc*7), core=Math.max(2,Math.min(pr,6*dp));
+  const y0=h*0.5;
+  sctx.fillStyle='rgba(190,214,236,.55)';sctx.strokeStyle='rgba(220,236,250,.9)';sctx.lineWidth=dp;
+  // column through the middle, plates on its ends when it has length
+  sctx.fillRect(w/2-core,y0-cl/2,core*2,cl);sctx.strokeRect(w/2-core,y0-cl/2,core*2,cl);
+  const t=Math.max(1.2*dp,pr*0.06);
+  const ends=cl>4*dp?[y0-cl/2,y0+cl/2]:[y0];
+  for(const yy of ends){sctx.fillRect(w/2-pr,yy-t/2,pr*2,t);sctx.strokeRect(w/2-pr,yy-t/2,pr*2,t);}
+}
+
+// sky strip
+const ck=$('sky'),kctx=ck.getContext('2d');
+function drawSky(){
+  const r=ck.getBoundingClientRect(),dp=devicePixelRatio||1;ck.width=Math.round(r.width*dp);ck.height=Math.round(r.height*dp);
+  const w=ck.width,h=ck.height,cs=getComputedStyle(document.documentElement);
+  const cl=cs.getPropertyValue('--cloud').trim(),fg=cs.getPropertyValue('--fg').trim(),mute=cs.getPropertyValue('--mute').trim(),wet=cs.getPropertyValue('--wet').trim();
+  kctx.clearRect(0,0,w,h);
+  const lh=h/NL;
+  for(let k=0;k<NL;k++){kctx.fillStyle=`rgba(${cl},${0.06+0.42*S.hum[k]})`;kctx.fillRect(0,k*lh,w,lh+0.5);}
+  // habit bands on the left edge
+  for(let k=0;k<NL;k++){const H=habit(tempAt(k));kctx.fillStyle=H.col>0.4?'rgba(156,61,45,.55)':`rgba(${cl},${0.15+0.6*H.arms})`;kctx.fillRect(0,k*lh,4*dp,lh+0.5);}
+  kctx.strokeStyle=wet;kctx.lineWidth=2*dp;kctx.beginPath();
+  for(let k=0;k<NL;k++){const x=6*dp+S.hum[k]*(w-12*dp),y=(k+0.5)*lh;k?kctx.lineTo(x,y):kctx.moveTo(x,y);}kctx.stroke();
+  kctx.font=`${10*dp}px ui-monospace,Menlo,monospace`;kctx.fillStyle=mute;kctx.textAlign='right';
+  for(const T of [-25,-20,-15,-10,-5]){const k=(T-TOP)/(BOT-TOP)*(NL-1);kctx.fillText(T+'°',w-3*dp,(k+0.5)*lh+(T===-25?9*dp:3*dp));}
+  kctx.textAlign='left';kctx.fillText('dry',6*dp,h-4*dp);kctx.textAlign='right';kctx.fillText('wet',w-3*dp,h-4*dp);
+  if(S.growing||S.landed){const y=Math.min(S.layer,NL-0.5)*lh;
+    kctx.fillStyle=fg;kctx.beginPath();kctx.arc(w*0.5,y,3.5*dp,0,7);kctx.fill();
+    kctx.strokeStyle=fg;kctx.globalAlpha=.35;kctx.lineWidth=dp;kctx.beginPath();kctx.moveTo(w*0.5,S.startLayer*lh);kctx.lineTo(w*0.5,y);kctx.stroke();kctx.globalAlpha=1;}
+}
+let dragK=-1;
+function skyAt(e){const r=ck.getBoundingClientRect();const k=Math.max(0,Math.min(NL-1,Math.floor((e.clientY-r.top)/r.height*NL)));
+  const v=Math.max(0,Math.min(1,(e.clientX-r.left-6)/(r.width-12)));
+  if(dragK<0)dragK=k;const a=Math.min(dragK,k),b=Math.max(dragK,k);
+  for(let i=a;i<=b;i++){const t=b===a?1:(i-a)/(b-a);S.hum[i]=dragK<=k?(S.hum[i]*(1-t)+v*t):v;S.hum[i]=v;}
+  for(let i=Math.max(0,a-1);i<=Math.min(NL-1,b+1);i++)if(i<a||i>b)S.hum[i]=S.hum[i]*0.6+v*0.4;
+  dragK=k;document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed','false'));drawSky();}
+ck.addEventListener('pointerdown',e=>{try{ck.setPointerCapture(e.pointerId);}catch(_){}dragK=-1;skyAt(e);});
+ck.addEventListener('pointermove',e=>{if(e.buttons)skyAt(e);});
+ck.addEventListener('pointerup',()=>{dragK=-1;});
+
+// Nakaya chart
+const cn=$('nk'),nctx=cn.getContext('2d');
+const wsat=T=>{const t=-T;return 0.27*gs((t-12)/7.5)*(1-Math.exp(-t/2.2));}; // excess over ice at water saturation, g/m^3, sketched
+function drawNakaya(path){
+  const r=cn.getBoundingClientRect(),dp=devicePixelRatio||1;cn.width=Math.round(r.width*dp);cn.height=Math.round(r.height*dp);
+  const w=cn.width,h=cn.height,cs=getComputedStyle(document.documentElement);
+  const fg=cs.getPropertyValue('--fg').trim(),mute=cs.getPropertyValue('--mute').trim(),line=cs.getPropertyValue('--line').trim(),wet=cs.getPropertyValue('--wet').trim(),acc=cs.getPropertyValue('--accent').trim();
+  const L=34*dp,Rm=18*dp,Tp=12*dp,B=28*dp,pw=w-L-Rm,ph=h-Tp-B;
+  const X=T=>L+(-T)/25*pw,Y=v=>Tp+ph*(1-v/0.32);
+  nctx.clearRect(0,0,w,h);nctx.font=`${11*dp}px ui-monospace,Menlo,monospace`;
+  // regions
+  const cuts=[0,-3,-8,-10.5,-22,-25];const names=['plates','columns','plates','plates · stars · ferns','columns'];
+  for(let i=0;i<5;i++){const x0=X(cuts[i]),x1=X(cuts[i+1]);nctx.fillStyle=i%2?'rgba(156,61,45,.07)':'rgba(96,112,132,.06)';nctx.fillRect(x0,Tp,x1-x0,ph);
+    nctx.strokeStyle=line;nctx.lineWidth=dp;nctx.beginPath();nctx.moveTo(x1,Tp);nctx.lineTo(x1,Tp+ph);nctx.stroke();
+    nctx.fillStyle=mute;nctx.textAlign='center';
+    const lab=names[i],x=(x0+x1)/2;if(nctx.measureText(lab).width<x1-x0-4)nctx.fillText(lab,x,Tp+13*dp);else{nctx.save();nctx.translate(x+4*dp,Tp+6*dp);nctx.rotate(Math.PI/2);nctx.textAlign='left';nctx.fillText(lab,0,0);nctx.restore();}}
+  // water saturation
+  nctx.strokeStyle=wet;nctx.setLineDash([4*dp,3*dp]);nctx.beginPath();for(let T=0;T>=-25;T-=0.25){const x=X(T),y=Y(wsat(T));T===0?nctx.moveTo(x,y):nctx.lineTo(x,y);}nctx.stroke();nctx.setLineDash([]);
+  nctx.fillStyle=wet;nctx.textAlign='left';nctx.fillText('water saturation',X(-17.2),Y(wsat(-17.2))-5*dp);
+  // axes
+  nctx.strokeStyle=mute;nctx.beginPath();nctx.moveTo(L,Tp);nctx.lineTo(L,Tp+ph);nctx.lineTo(L+pw,Tp+ph);nctx.stroke();
+  nctx.fillStyle=mute;nctx.textAlign='center';for(let T=0;T>=-25;T-=5)nctx.fillText(T+'°',X(T),Tp+ph+14*dp);
+  nctx.textAlign='left';nctx.fillText('temperature °C',L,h-2*dp);
+  nctx.save();nctx.translate(11*dp,Tp+ph);nctx.rotate(-Math.PI/2);nctx.fillText('wetter →',0,0);nctx.restore();
+  // path
+  if(path&&path.length){nctx.fillStyle=acc;nctx.strokeStyle=acc;nctx.lineWidth=1.4*dp;nctx.beginPath();
+    path.forEach(([T,hh],i)=>{const x=X(T),y=Y(hh*wsat(T)*1.08);i?nctx.lineTo(x,y):nctx.moveTo(x,y);});nctx.stroke();
+    let lastL=-1;for(const [T,hh,l] of path){if(Math.floor(l)===lastL)continue;lastL=Math.floor(l);nctx.beginPath();nctx.arc(X(T),Y(hh*wsat(T)*1.08),2*dp,0,7);nctx.fill();}
+    const [T,hh]=path[path.length-1];nctx.beginPath();nctx.arc(X(T),Y(hh*wsat(T)*1.08),4*dp,0,7);nctx.fill();}
+}
+
+// ---- SLEEVE ----
+const caught=[];let view=null;
+function catchIt(){
+  drawCrystal();
+  const c=document.createElement('canvas');const sz=112;c.width=c.height=sz;const g=c.getContext('2d');
+  const tmp=document.createElement("canvas");tmp.width=tmp.height=W;tmp.getContext("2d").putImageData(img,0,0);
+  g.drawImage(tmp,0,0,W,W,0,0,sz,sz);
+  S.nameNow=name();
+  const rec={thumb:c,full:ctx.getImageData(0,0,W,W),W,path:S.path.slice(),maxD:S.maxD,colLen:S.colLen,name:S.nameNow,capped:S.capped};
+  c.title=`${mmAcross(S.maxD)} mm`;
+  c.addEventListener('click',()=>{if(S.growing)return;view=rec;show(rec);});
+  caught.push(rec);if(caught.length>14){caught.shift();}
+  const sl=$('sleeve');sl.innerHTML='';caught.forEach(r=>sl.appendChild(r.thumb));
+  mark(rec);drawNakaya(S.path);readout();
+}
+function mark(rec){caught.forEach(r=>r.thumb.classList.toggle('on',r===rec));}
+function show(rec){
+  if(rec.W===W)ctx.putImageData(rec.full,0,0);
+  S.maxD=rec.maxD;S.colLen=rec.colLen;S.landed=true;drawSide();
+  $("xlab").textContent=`caught · ${mmAcross(rec.maxD)} mm across`;
+  $("rd").innerHTML=`<b>${rec.name}</b>${rec.capped?" · grew as big as it could":""}`;
+  mark(rec);drawNakaya(rec.path);
+}
+function name(){
+  // named from the shape: how much of its hexagon it fills, and how long its column is
+  let n=0;for(let k=0;k<N*N;k++)n+=G.fz[k];const d=Math.max(1,S.maxD),fill=n/(3*d*d+3*d+1),cl=S.colLen*7;
+  let e=0;for(let t=1;t<C-1;t++){if(G.fz[(C+t)*N+C+t])e=2*t;}const er=e/d;S.er=er;
+  const top=er>0.76&&fill>0.86?"hexagonal plate":fill>0.74||er>0.66?"sectored plate":fill>0.45?"stellar plate":fill>0.31?"stellar dendrite":"fernlike stellar dendrite";
+  S.fill=fill;
+  if(cl>2*d)return "capped column";
+  if(cl>d)return top+" on a short column";
+  return top;
+}
+function readout(){
+  if(S.growing){const T=tempAt(Math.min(S.layer,NL-1)),h=S.hum[Math.min(NL-1,Math.floor(S.layer))];const H=habit(T);
+    const kind=H.col>0.5?'columns weather':H.arms*h>0.5?'arm weather':h<0.15?'too dry to grow':'plate weather';
+    $('rd').innerHTML=`<b>${(T).toFixed(0)}°C</b>, ${h<0.2?'dry':h<0.55?'damp':'wet'} air · ${kind}`;}
+  else if(S.landed)$('rd').innerHTML=`<b>${S.nameNow||""}</b>${S.capped?' · grew as big as it could':''}`;
+}
+
+// ---- LOOP ----
+const FALL_S=16; let last=0,nkTick=0;
+function frame(t){
+  if(window.__noRun)return;
+  const dt=last?Math.min(0.05,(t-last)/1000):0;last=t;
+  if(S.growing){
+    fall(dt*NL/FALL_S);
+    drawCrystal();drawSky();readout();
+    if((++nkTick)%8===0)drawNakaya(S.path);
+  }
+  requestAnimationFrame(frame);
+}
+function finish(){while(S.growing)fall(1);drawCrystal();drawSky();readout();drawNakaya(S.path);}
+
+$('drop').onclick=()=>{start(false);if(reduce)finish();else{drawCrystal();drawSky();}};
+$('land').onclick=()=>{if(S.growing)finish();};
+$('twin').onclick=()=>{if(S.lastSeed==null){start(false);}else{S.seed=(S.lastSeed+7919*(caught.length+1))%2147483646+1;start(true);}if(reduce)finish();};
+document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>{setPreset(b.dataset.k);if(!S.growing){start(false);if(reduce)finish();}});
+let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{drawSky();drawNakaya(view?view.path:S.path);if(!S.growing&&view)show(view);else drawCrystal();},120);});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{drawSky();drawNakaya(view?view.path:S.path);});
+
+setPreset('tipped');
+if(!window.__noRun){start(false);if(reduce)finish();else{drawCrystal();}drawSky();drawNakaya(null);requestAnimationFrame(frame);}
+window.__habit={S,G,params,habit,fall,start,finish,setPreset,nucleate,step,drawCrystal,name,tempAt,NL,CAP};
+})();
+</script>
+</body>
+</html>
