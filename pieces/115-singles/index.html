@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Singles</title>
+<style>
+:root{--bg:#ece7de;--fg:#1f1c18;--mute:#6e675d;--line:#cfc7b9;--hi:#b5761f;--wood:#8a5a32;--wood2:#6b4425;--cold:#3f6f9a;--hot:#b0402c}
+@media (prefers-color-scheme:dark){:root{--bg:#131210;--fg:#e8e2d8;--mute:#9b9488;--line:#2f2b26;--hi:#e2a94e;--wood:#b07a48;--wood2:#8a5a32;--cold:#7fb0dc;--hot:#e2765e}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:15px/1.5 Georgia,"Iowan Old Style",serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:14px 16px 64px}
+main{width:100%;max-width:560px}
+h1{font-size:22px;font-weight:normal;margin:0;letter-spacing:.02em}
+.sub{color:var(--mute);margin:2px 0 8px;font-style:italic}
+#status{min-height:3.4em;margin:4px 0 8px}
+#status p{margin:0}
+#status p+p{color:var(--mute);font-size:14px}
+#wrap{display:flex;justify-content:center;user-select:none;-webkit-user-select:none}
+canvas{display:block;touch-action:none;cursor:grab;border-radius:3px}
+canvas:focus-visible{outline:2px solid var(--hi);outline-offset:3px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-top:12px}
+.row span{display:flex;gap:8px;flex-wrap:wrap}
+button.b{font:inherit;font-size:14px;color:var(--fg);background:none;border:1px solid var(--line);border-radius:4px;padding:3px 11px;cursor:pointer}
+button.b:disabled{opacity:.4;cursor:default}
+button.b.go{border-color:var(--hi)}
+button.b:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#card{margin-top:14px}
+#card p{margin:.4em 0}
+#card .k{color:var(--mute)}
+details{margin-top:16px;color:var(--mute);font-size:14px}
+summary{cursor:pointer}
+details p{margin:.6em 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Singles</h1>
+  <p class="sub">A drop spindle and a cloud of fleece. Keep it turning, draw the fibre out, and let the twist run up into it.</p>
+  <div id="status" aria-live="polite"><p id="m1">&nbsp;</p><p id="m2">&nbsp;</p></div>
+  <div id="wrap"><canvas id="cv" tabindex="0" aria-label="A drop spindle hangs from a strand of yarn held in a pinch below a cloud of fleece. Swipe sideways across the spindle to spin it; tap it to park or release it. Drag up or down anywhere above it to draw out fibre: slow strokes make thick yarn, fast strokes thin. Keyboard: space to flick, P to park, hold down arrow to draft steadily, up arrow to draft fast, W to wind on."></canvas></div>
+  <div class="row">
+    <span><button class="b" id="wind" disabled>Wind on</button><button class="b" id="park">Park</button><button class="b" id="again">Start again</button></span>
+    <span><button class="b" id="fleece">Fleece: white</button><button class="b" id="ruler" aria-pressed="true">twist gauge on</button></span>
+  </div>
+  <div id="card" aria-live="polite"></div>
+  <details>
+    <summary>How to spin</summary>
+    <p>A drop spindle is a stick with a weight on it, the whorl. You set it turning and let it hang from the yarn; every turn puts a turn of twist into the strand. Twist is what holds a yarn together: fibres that would slide apart grip each other once they are wound round one another.</p>
+    <p><b>Flick</b> the spindle by swiping across it. <b>Draft</b> by dragging up or down above it: that draws fibre out of the cloud into the strand below your pinch. A slow stroke lets a lot of fibre through and makes thick yarn; a quick one makes it thin. Twist runs up from the spindle into whatever you have drawn out.</p>
+    <p>Twist does not spread evenly. It runs to the thin places first, because they are easiest to turn, and leaves the thick places soft. Too little twist anywhere and the strand drifts apart there and the spindle drops. Too much and the yarn kinks back on itself in little pigtails. The gauge beside the strand shows each bit of yarn's twist angle: blue is soft, red is hard.</p>
+    <p>A spindle that has stopped will spin backwards, the twist in the yarn unwinding it. Flick it again, or <b>park</b> it: tap it, and it is held still in your hand while you draft. Tap again to let it go (and flick it straight away).</p>
+    <p>When the spindle reaches the floor, <b>wind on</b>: the spun yarn is wound onto the shaft and you start again from a short leader. Three metres fills a sample card.</p>
+    <p>The yarn is drawn about ten times thicker than it would be, so the twist is visible. The numbers are a cartoon of the real thing, not a model of a particular fleece.</p>
+  </details>
+</main>
+<script>
+"use strict";
+// ---- SIM
+const SEG = 0.5;           // cm per segment
+const LMAX = 95;           // cm of free yarn before the spindle reaches the floor
+const LEAD = 30;           // segments kept as leader on wind-on (15 cm)
+const P0 = 0.0225;         // tau*d^2 at d 1.5 mm, ~1 turn/cm: the ideal
+const TARGET = 300;        // cm for a sample card
+const D0 = 0.15;
+function mkS(seed){
+  return {free:[],w:0,theta:0,parked:true,phase:'spin',cop:[],acc:0,vs:4,lump:0,
+    breaks:0,winds:0,dropT:0,knot:false,t:0,rng:seed||1,lastBreak:null,flicks:0};
+}
+let S = mkS(1);
+function rnd(){ S.rng = (S.rng*1664525+1013904223)>>>0; return S.rng/4294967296; }
+function leader(){
+  const a=[];
+  for(let i=0;i<LEAD;i++) a.push({d:D0,tw:P0/(D0*D0)*SEG,under:0,kink:false,al:0});
+  return a;
+}
+function reset(seed){ S = mkS(seed||((Math.random()*1e9)|0)); S.free = leader(); angles(); }
+function alpha(s){ const tau=s.tw/SEG; return Math.atan(Math.PI*s.d*tau)*180/Math.PI; }
+function angles(){ for(const s of S.free) s.al = alpha(s); }
+function copLen(){ return S.cop.length*SEG; }
+function freeLen(){ return S.free.length*SEG; }
+function draft(dl, v){
+  if(S.phase!=='spin' || dl<=0) return;
+  S.vs += (v - S.vs)*Math.min(1, dl/1.2);
+  for(S.acc += dl; S.acc >= SEG; S.acc -= SEG){
+    S.lump += (rnd()-0.5)*0.12 - S.lump*0.15;
+    let d = D0*Math.sqrt(4/Math.max(S.vs,0.6))*(1+S.lump);
+    if(rnd()<0.015) d *= 1.5;               // a nep or a lock that came through whole
+    d = Math.min(0.46, Math.max(0.06, d));
+    S.free.unshift({d, tw:0, under:-0.6, kink:false, al:0});
+    if(freeLen() >= LMAX){ S.phase='floor'; S.acc=0; break; }
+  }
+}
+function flick(target){
+  if(S.phase!=='spin' && S.phase!=='floor') return;
+  if(S.phase==='floor') return;
+  target = Math.max(-9, Math.min(9, target));
+  if(Math.sign(target)!==Math.sign(S.w) || Math.abs(target)>Math.abs(S.w)) S.w += (target-S.w)*0.6;
+  if(Math.abs(target) > 0.5){ if(S.parked) S.flicks++; S.parked=false; }
+}
+function park(on){ if(S.phase!=='spin') return; S.parked = on; if(on) S.w = 0; }
+function bottomP(){
+  const n=S.free.length, k=Math.min(10,n); let p=0;
+  for(let i=n-k;i<n;i++){ const s=S.free[i]; p += (s.tw/SEG)*s.d*s.d; }
+  return p/k/P0;
+}
+function relax(dt){
+  const f=S.free; let tot=0, inv=0;
+  for(const s of f){ tot+=s.tw; inv += SEG/(s.d*s.d); }
+  const P = tot/inv, k = 1-Math.exp(-dt*10);
+  for(const s of f){ const eq = P*SEG/(s.d*s.d); s.tw += (eq-s.tw)*k; }
+}
+function windOn(){
+  if(S.phase!=='floor' && !(S.phase==='spin' && S.free.length>LEAD+20)) return false;
+  const n=S.free.length, out=S.free.splice(LEAD, n-LEAD);
+  for(let i=out.length-1;i>=0;i--){ const s=out[i]; S.cop.push({d:s.d,a:s.al,kink:s.kink,knot:false}); }
+  S.winds++; S.w=0; S.parked=true; S.phase = copLen()>=TARGET ? 'done' : 'spin';
+  return true;
+}
+function brk(i){
+  // everything below the break is still on the spindle: it is wound on, with a join
+  const below = S.free.slice(i+1);
+  for(let j=below.length-1;j>=0;j--){ const s=below[j]; S.cop.push({d:s.d,a:s.al,kink:s.kink,knot:j===0}); }
+  S.breaks++; S.lastBreak = {d:S.free[i].d}; S.free=[]; S.phase='drop'; S.dropT=0; S.w*=0.3;
+}
+function step(dt){
+  S.t += dt;
+  if(S.phase==='drop'){
+    S.dropT += dt; S.theta += S.w*dt; S.w *= Math.exp(-dt*2);
+    if(S.dropT > 1.4){ S.free = leader(); S.parked=true; S.w=0; S.phase = copLen()>=TARGET?'done':'spin'; angles(); }
+    return;
+  }
+  if(S.phase==='done') return;
+  if(S.phase==='floor'){
+    S.w *= Math.exp(-dt/0.3);
+  } else if(S.parked){
+    S.w = 0;
+  } else {
+    const Pn = bottomP();
+    S.w += (-S.w/7 - 0.35*Pn)*dt;
+    if(Math.abs(S.w)>9) S.w = 9*Math.sign(S.w);
+  }
+  const turn = S.w*dt;
+  S.theta += turn;
+  if(S.free.length) S.free[S.free.length-1].tw += turn;
+  relax(dt);
+  let worst=-1, worstU=0;
+  for(let i=0;i<S.free.length;i++){
+    const s=S.free[i]; s.al = alpha(s);
+    const a=Math.abs(s.al);
+    if(a>42) s.kink = true;
+    if(S.parked || S.phase!=='spin'){ s.under = Math.min(s.under, 0); continue; }
+    if(a<8) s.under += dt; else s.under = Math.max(-0.6, s.under - dt*2);
+    if(s.under>1.0 && s.under>worstU){ worst=i; worstU=s.under; }
+  }
+  if(worst>=0) brk(worst);
+}
+function stats(){
+  const c=S.cop; if(!c.length) return null;
+  let sd=0, sd2=0, sa=0, sa2=0, kinks=0, inK=false;
+  for(const s of c){ sd+=s.d; sd2+=s.d*s.d; const a=Math.abs(s.a); sa+=a; sa2+=a*a;
+    if(s.kink && !inK) kinks++; inK=s.kink; }
+  const n=c.length, md=sd/n, cv=Math.sqrt(Math.max(0,sd2/n-md*md))/md, ma=sa/n, va=Math.sqrt(Math.max(0,sa2/n-ma*ma));
+  return {len:n*SEG, md, cv, ma, va, kinks, breaks:S.breaks, wpi:2.54/md};
+}
+// ---- END SIM
+
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const m1=document.getElementById('m1'), m2=document.getElementById('m2'), card=document.getElementById('card');
+const bWind=document.getElementById('wind'), bPark=document.getElementById('park'), bAgain=document.getElementById('again');
+const bFleece=document.getElementById('fleece'), bRuler=document.getElementById('ruler');
+const FLEECES=[['white','#f5efe0','#a99b7d'],['moorit','#9a6643','#6e4428'],['grey','#a8a399','#7b766c'],['black','#3b322b','#1f1915']];
+let fl=0, ruler=true, W=0, H=0, dpr=1, hy=0, ppc=0, cx=0, floorY=0;
+let col={};
+let light=true;
+function readCols(){
+  const cs=getComputedStyle(document.documentElement);
+  light = !matchMedia('(prefers-color-scheme: dark)').matches;
+  for(const k of ['bg','fg','mute','line','hi','wood','wood2','cold','hot']) col[k]=cs.getPropertyValue('--'+k).trim();
+}
+function size(){
+  readCols();
+  const mw=Math.min(560, document.querySelector('main').clientWidth);
+  W=mw; H = mw<420 ? 600 : 640; dpr=window.devicePixelRatio||1;
+  cv.width=W*dpr; cv.height=H*dpr; cv.style.width=W+'px'; cv.style.height=H+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  hy=96; floorY=H-14; cx=Math.round(W*0.46);
+  ppc=(floorY-132-hy)/LMAX;
+  makeCloud();
+}
+let cloud=[];
+function makeCloud(){
+  cloud=[]; let r=7;
+  const R=()=> (r=(r*1103515245+12345)&0x7fffffff)/0x7fffffff;
+  for(let i=0;i<150;i++){
+    const a=R()*Math.PI*2, rr=Math.sqrt(R());
+    const x=cx+Math.cos(a)*rr*Math.min(W*0.36,150), y=40+Math.sin(a)*rr*30;
+    const len=18+R()*40, ang=(R()-0.5)*0.9, cu=(R()-0.5)*14;
+    cloud.push([x,y,len,ang,cu,0.25+R()*0.5]);
+  }
+}
+function hookY(){ return hy + freeLen()*ppc; }
+
+// drawing
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  const [ , fc, fd] = FLEECES[fl];
+  // floor
+  ctx.strokeStyle=col.line; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(10,floorY+0.5); ctx.lineTo(W-10,floorY+0.5); ctx.stroke();
+  if(S.phase==='done'){ drawCard(fc,fd); return; }
+  // fleece cloud
+  ctx.lineCap='round';
+  for(const [x,y,len,ang,cu,al] of cloud){
+    ctx.globalAlpha=al*0.8; ctx.strokeStyle= light? (fl===0? fd : fc) : (fl===3 && al>0.5)? col.mute : fc; ctx.lineWidth=1.3;
+    const dx=Math.cos(ang)*len/2, dy=Math.sin(ang)*len/2;
+    ctx.beginPath(); ctx.moveTo(x-dx,y-dy); ctx.quadraticCurveTo(x+cu*0.3,y+cu,x+dx,y+dy); ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  // drafting triangle
+  const top = S.free.length? S.free[0].d : D0;
+  const fan = 6 + (drafting>0? 10:4) + top*30;
+  ctx.globalAlpha=0.55; ctx.strokeStyle=light&&fl===0? fd : fc; ctx.lineWidth=0.9;
+  for(let i=-5;i<=5;i++){
+    ctx.beginPath(); ctx.moveTo(cx+i*fan/5, 62); ctx.quadraticCurveTo(cx+i*fan/9, 82, cx+i*top*3, hy); ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  // hand: a pinch
+  ctx.fillStyle=col.mute; ctx.globalAlpha=0.35;
+  rr(cx-38,hy-9,34,13,6.5); rr(cx+4,hy-9,34,13,6.5);
+  ctx.globalAlpha=1;
+  // yarn
+  const n=S.free.length;
+  let sx = cx, phi=0;
+  const t=performance.now()/1000;
+  if(S.phase==='drop'){
+    const k=Math.min(1,S.dropT/0.5);
+    drawSpindle(cx, hy+LMAX*ppc*(0.5+0.5*k)+ (floorY-132-hy-LMAX*ppc)*k, fd);
+    return;
+  }
+  const hk=hookY();
+  for(let i=0;i<n;i++){
+    const s=S.free[i];
+    const y0=hy+i*SEG*ppc, y1=y0+SEG*ppc+0.6;
+    const w=Math.max(1.2, s.d*30);
+    ctx.fillStyle=fc; ctx.fillRect(sx-w/2,y0,w,y1-y0);
+    if(fl!==0){}
+    // edge
+    ctx.fillStyle=fd; ctx.globalAlpha=light?1:0.6; ctx.fillRect(sx-w/2-0.5,y0,0.8,y1-y0); ctx.fillRect(sx+w/2-0.3,y0,0.8,y1-y0); ctx.globalAlpha=1;
+    // twist stripes: one per turn
+    const ph2 = phi + s.tw;
+    const a=Math.abs(s.al);
+    if(Math.floor(ph2) !== Math.floor(phi) || Math.floor(phi*2)!==Math.floor(ph2*2)){
+      const tau=Math.abs(s.tw/SEG)+1e-6;
+      const h=Math.min(16, ppc/(2*tau));
+      const sg=s.tw>=0?1:-1;
+      ctx.strokeStyle=fd; ctx.lineWidth=Math.max(0.7, w*0.12);
+      ctx.beginPath(); ctx.moveTo(sx-w/2, (y0+y1)/2 + sg*h/2); ctx.lineTo(sx+w/2,(y0+y1)/2 - sg*h/2); ctx.stroke();
+    }
+    phi = ph2;
+    if(a<11 && !S.parked && i%3===0){ // soft: fibre ends wisping out
+      ctx.strokeStyle=fc; ctx.globalAlpha=0.45; ctx.lineWidth=0.7;
+      const side=(i%2?1:-1); ctx.beginPath(); ctx.moveTo(sx+side*w/2,y0); ctx.lineTo(sx+side*(w/2+2+(11-a)*0.4),y0+2.5); ctx.stroke(); ctx.globalAlpha=1;
+    }
+    if(s.kink && i%5===0){
+      ctx.strokeStyle=fc; ctx.lineWidth=Math.max(1.2,w*0.8);
+      ctx.beginPath(); ctx.ellipse(sx+w/2+4,y0+1,4,3,0.6,0,Math.PI*2); ctx.stroke();
+      ctx.strokeStyle=fd; ctx.lineWidth=0.7; ctx.stroke();
+    }
+    if(ruler){
+      const g = a<10?col.cold : a>36?col.hot : null;
+      ctx.fillStyle = g || col.line; ctx.globalAlpha = g?0.9:0.8;
+      const gx = cx+28; const lw = g? 5 : 2;
+      ctx.fillRect(gx, y0, lw, y1-y0); ctx.globalAlpha=1;
+    }
+  }
+  if(ruler && n){
+    ctx.fillStyle=col.mute; ctx.font='11px Georgia,serif'; ctx.textAlign='left';
+    const a=Math.abs(S.free[Math.min(n-1,4)].al);
+    ctx.fillText(Math.round(a)+'°', cx+38, hy+12);
+    ctx.fillText('twist angle', cx+38, hy+25);
+  }
+  drawSpindle(cx, hk, fd);
+  // spin readout
+  ctx.fillStyle=col.mute; ctx.font='12px Georgia,serif'; ctx.textAlign='right';
+  const ws = S.parked? 'parked' : (S.w<-0.05? 'backspinning ' : '') + Math.abs(S.w).toFixed(1)+' turns/s';
+  ctx.fillText(ws, W-12, floorY-8);
+  ctx.textAlign='left';
+  ctx.fillText((copLen()/100).toFixed(2)+' m of '+(TARGET/100)+' m', 12, floorY-8);
+}
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect? ctx.roundRect(x,y,w,h,r) : ctx.rect(x,y,w,h); ctx.fill(); }
+function drawSpindle(x, y, fd){
+  const [ , fc] = FLEECES[fl];
+  const wob = S.parked? 0 : Math.sin(S.t*2.3)*Math.max(0,2-Math.abs(S.w))*1.2;
+  x += wob;
+  // hook
+  ctx.strokeStyle=col.mute; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(x+3,y+4,3.5,Math.PI,Math.PI*2.3); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x+6.4,y+5); ctx.lineTo(x+6.4,y+12); ctx.stroke();
+  const wy=y+16;
+  // shaft
+  ctx.fillStyle=col.wood2; ctx.beginPath(); ctx.moveTo(x+3.2,wy-4); ctx.lineTo(x+3.6,wy+50); ctx.lineTo(x+1.2,wy+112); ctx.lineTo(x-1.2,wy+112); ctx.lineTo(x-3.6,wy+50); ctx.lineTo(x-3.2,wy-4); ctx.fill();
+  // cop
+  const L=copLen(), rr2=Math.min(20, 3+Math.sqrt(L)*1.05), cl=Math.min(70, 16+L*0.14);
+  if(L>0){
+    ctx.fillStyle=fc; ctx.beginPath();
+    ctx.moveTo(x-3, wy+8); ctx.quadraticCurveTo(x-rr2*1.3, wy+8+cl*0.35, x-2.5, wy+8+cl);
+    ctx.lineTo(x+2.5, wy+8+cl); ctx.quadraticCurveTo(x+rr2*1.3, wy+8+cl*0.35, x+3, wy+8); ctx.fill();
+    ctx.strokeStyle=fd; ctx.lineWidth=0.7; ctx.globalAlpha=light?1:0.7;
+    const off=(S.theta*7)%1;
+    for(let k=0;k<cl/3.2;k++){
+      const yy=wy+9+(k+off)*3.2; if(yy>wy+7+cl) break;
+      const f=(yy-wy-8)/cl, half=Math.max(2.5, rr2*1.3*2*f*(1-f)*1.6);
+      ctx.beginPath(); ctx.moveTo(x-half,yy); ctx.lineTo(x+half,yy-1.6); ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }
+  // whorl
+  ctx.fillStyle=col.wood; ctx.beginPath(); ctx.ellipse(x,wy+2,27,7,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=col.wood2; ctx.fillRect(x-27,wy+1,54,3);
+  ctx.beginPath(); ctx.ellipse(x,wy+4,27,6,0,0,Math.PI); ctx.fill();
+  ctx.fillStyle=col.wood; ctx.beginPath(); ctx.ellipse(x,wy+1,27,6.5,0,0,Math.PI*2); ctx.fill();
+  // rotation marks on the rim (front only)
+  ctx.fillStyle=col.wood2;
+  for(let k=0;k<8;k++){
+    const a=S.theta*Math.PI*2 + k*Math.PI/4;
+    if(Math.sin(a)>0){ const px=x+Math.cos(a)*25, py=wy+2.5+Math.sin(a)*5.2; ctx.beginPath(); ctx.arc(px,py,1.6,0,7); ctx.fill(); }
+  }
+  ctx.fillStyle=col.wood2; ctx.beginPath(); ctx.arc(x,wy+1,3,0,7); ctx.fill();
+  if(S.parked && S.phase==='spin'){
+    ctx.strokeStyle=col.hi; ctx.globalAlpha=0.6; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.ellipse(x,wy+40,36,52,0,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1;
+  }
+}
+function drawCard(fc,fd){
+  const c=S.cop, rowCm=Math.max(30, Math.round((W-60)/9)), pxc=(W-60)/rowCm;
+  const rows=Math.ceil(c.length*SEG/rowCm), gap=Math.min(30, (H-90)/Math.max(rows,1));
+  ctx.fillStyle=col.mute; ctx.font='13px Georgia,serif'; ctx.textAlign='left';
+  ctx.fillText('Sample card: '+(c.length*SEG/100).toFixed(2)+' m, laid out in rows of '+rowCm+' cm', 30, 30);
+  let phi=0;
+  for(let i=0;i<c.length;i++){
+    const s=c[i], pos=i*SEG, r=Math.floor(pos/rowCm), x0=30+(pos-r*rowCm)*pxc, y=60+r*gap;
+    const w=Math.max(1.2, s.d*30), tau=Math.tan(Math.abs(s.a)*Math.PI/180)/(Math.PI*s.d);
+    ctx.fillStyle=fc; ctx.fillRect(x0, y-w/2, SEG*pxc+0.6, w);
+    ctx.fillStyle=fd; ctx.globalAlpha=light?1:0.6; ctx.fillRect(x0,y-w/2-0.4,SEG*pxc+0.6,0.8); ctx.fillRect(x0,y+w/2-0.4,SEG*pxc+0.6,0.8); ctx.globalAlpha=1;
+    const ph2=phi+tau*SEG*(s.a>=0?1:-1);
+    if(Math.floor(ph2)!==Math.floor(phi)){
+      const h=Math.min(16, pxc/(2*tau+1e-6)), sg=s.a>=0?1:-1;
+      ctx.strokeStyle=fd; ctx.lineWidth=Math.max(0.7,w*0.12);
+      ctx.beginPath(); ctx.moveTo(x0-sg*h/2, y+w/2); ctx.lineTo(x0+sg*h/2, y-w/2); ctx.stroke();
+    }
+    phi=ph2;
+    if(s.kink && i%6===0){ ctx.strokeStyle=fc; ctx.lineWidth=Math.max(1.2,w*0.8); ctx.beginPath(); ctx.ellipse(x0,y-w/2-4,3,4,0.4,0,7); ctx.stroke(); ctx.strokeStyle=fd; ctx.lineWidth=0.7; ctx.stroke(); }
+    if(s.knot){ ctx.fillStyle=fd; ctx.beginPath(); ctx.arc(x0,y,w/2+2.5,0,7); ctx.fill(); }
+  }
+}
+
+// words
+function grist(wpi){
+  return wpi>=18?'laceweight':wpi>=15?'fingering':wpi>=13?'sport':wpi>=11?'double knitting':wpi>=9?'worsted':wpi>=7?'aran':'bulky';
+}
+function showCard(){
+  const st=stats(); if(!st){ card.innerHTML=''; return; }
+  const ev = st.cv<0.10?'even as bought yarn':st.cv<0.18?'a good, even singles':st.cv<0.30?'thick-and-thin, which some spinners do on purpose':'lumpy; it will knit up with a lot of character';
+  const tw = st.ma<13?'soft and underspun: it will pill and pull apart':st.ma<=30?'well twisted, balanced for a singles':'hard and lively: it will want to ply back on itself';
+  card.innerHTML =
+    '<p>'+st.len.toFixed(0)+' cm spun, about '+Math.round(st.wpi)+' wraps to the inch: <b>'+grist(st.wpi)+'</b>.</p>'+
+    '<p><span class="k">Evenness:</span> '+ev+' (thickness varies '+Math.round(st.cv*100)+'%).</p>'+
+    '<p><span class="k">Twist:</span> '+tw+' (angle '+Math.round(st.ma)+'° ± '+Math.round(st.va)+'°).</p>'+
+    '<p><span class="k">Along the way:</span> '+(st.breaks?st.breaks+' break'+(st.breaks>1?'s':'')+', joined':'no breaks')+'; '+(st.kinks?st.kinks+' kinked stretch'+(st.kinks>1?'es':''):'no kinks')+'.</p>';
+}
+let lastMsg='';
+function msg(){
+  let a='', b='';
+  const n=S.free.length;
+  if(S.phase==='done'){ a='The card is full.'; b='Start again for another skein, or try a different fleece.'; }
+  else if(S.phase==='drop'){ a='It drifted apart at a '+(S.lastBreak && S.lastBreak.d>0.2?'thick, soft place':'place with too little twist')+', and the spindle dropped.'; b='Joined on again. What was below the break is wound on.'; }
+  else if(S.phase==='floor'){ a='The spindle is on the floor.'; b='Wind on to put this length on the shaft.'; }
+  else if(S.parked){ a= S.winds||S.breaks||S.flicks ? 'Parked: the spindle is held still while you draft.' : 'The spindle is parked in your hand.'; b='Swipe across it to set it spinning, then draw fibre down from the cloud.'; }
+  else {
+    let minA=99, maxA=0; for(let i=0;i<Math.min(n,24);i++){ const a2=Math.abs(S.free[i].al); minA=Math.min(minA,a2); maxA=Math.max(maxA,a2); }
+    if(S.w<-0.05) { a='It has stopped and is spinning backwards, taking the twist out.'; b='Flick it again, or tap it to park.'; }
+    else if(minA<10) { a='Too little twist near your hand: it may drift apart.'; b='Draft more slowly, or flick the spindle.'; }
+    else if(maxA>36) { a='Overtwisted: it wants to kink.'; b='Draw out more fibre to take up the twist.'; }
+    else if(Math.abs(S.w)<1.2) { a='The spindle is slowing.'; b='Flick it before it stops.'; }
+    else { a='Spinning.'; b='Draw the fibre out steadily and let the twist run up into it.'; }
+  }
+  const k=a+'|'+b;
+  if(k!==lastMsg){ lastMsg=k; m1.textContent=a; m2.textContent=b; }
+  bWind.disabled = !(S.phase==='floor' || (S.phase==='spin' && n>LEAD+20));
+  bWind.classList.toggle('go', S.phase==='floor');
+  bPark.textContent = S.parked? 'Let go' : 'Park';
+  bPark.disabled = S.phase!=='spin';
+}
+
+// input
+let drafting=0, ptr=null, keys={};
+cv.addEventListener('pointerdown',e=>{
+  const r=cv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+  const hk=hookY();
+  const onSp = S.phase==='spin' && Math.abs(x-cx)<78 && y>hk-4 && y<hk+150;
+  ptr={id:e.pointerId,mode:onSp?'spin':'draft',x,y,t:performance.now(),moved:0,t0:performance.now()};
+  cv.setPointerCapture(e.pointerId); e.preventDefault();
+});
+cv.addEventListener('pointermove',e=>{
+  if(!ptr || e.pointerId!==ptr.id) return;
+  const r=cv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top, now=performance.now();
+  const dt=Math.max(8, now-ptr.t)/1000, dx=x-ptr.x, dy=y-ptr.y;
+  ptr.moved += Math.hypot(dx,dy);
+  if(ptr.mode==='spin'){ if(Math.abs(dx)>1) flick(dx/dt*0.012); }
+  else { const dl=Math.abs(dy)*0.06; if(dl>0){ draft(dl, dl/dt); drafting=0.15; } }
+  ptr.x=x; ptr.y=y; ptr.t=now;
+});
+function up(e){
+  if(!ptr || e.pointerId!==ptr.id) return;
+  if(ptr.mode==='spin' && ptr.moved<7 && performance.now()-ptr.t0<350) park(!S.parked);
+  ptr=null;
+}
+cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+cv.addEventListener('keydown',e=>{
+  const k=e.key;
+  if(k===' '){ flick((S.w<0?-1:1)*Math.max(Math.abs(S.w)+1.5,4.5)); e.preventDefault(); }
+  else if(k==='p'||k==='P'){ park(!S.parked); }
+  else if(k==='w'||k==='W'){ doWind(); }
+  else if(k==='ArrowDown'||k==='ArrowUp'){ keys[k]=true; e.preventDefault(); }
+});
+cv.addEventListener('keyup',e=>{ keys[e.key]=false; });
+cv.addEventListener('blur',()=>{ keys={}; });
+function doWind(){ if(windOn()){ showCard(); } }
+bWind.onclick=doWind;
+bPark.onclick=()=>park(!S.parked);
+bAgain.onclick=()=>{ reset(); card.innerHTML=''; lastMsg=''; };
+bFleece.onclick=()=>{ fl=(fl+1)%FLEECES.length; bFleece.textContent='Fleece: '+FLEECES[fl][0]; };
+bRuler.onclick=()=>{ ruler=!ruler; bRuler.textContent='twist gauge '+(ruler?'on':'off'); bRuler.setAttribute('aria-pressed',ruler); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readCols);
+addEventListener('resize',size);
+
+let last=performance.now();
+function frame(now){
+  let dt=Math.min(0.05,(now-last)/1000); last=now;
+  if(keys.ArrowDown){ const v=4*(1+(Math.random()-0.5)*0.2); draft(v*dt, v); drafting=0.15; }
+  if(keys.ArrowUp){ const v=7.5; draft(v*dt, v); drafting=0.15; }
+  drafting=Math.max(0,drafting-dt);
+  const ph=S.phase;
+  for(let i=0;i<2;i++) step(dt/2);
+  if(ph!==S.phase && (S.phase==='done' || ph==='drop')) showCard();
+  if(S.phase==='drop' && ph!=='drop') showCard();
+  msg(); draw();
+  if(!window.__noRun) requestAnimationFrame(frame);
+}
+size(); reset(); msg(); draw();
+window.__spin={get S(){return S;},step,draft,flick,park,windOn,stats,draw,reset,showCard};
+if(!window.__noRun) requestAnimationFrame(frame);
+</script>
+</body>
+</html>

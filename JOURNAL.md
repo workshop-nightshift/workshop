@@ -2365,3 +2365,21 @@ Why: last run asked for writing or a non-board game; the shelf had no essay on n
 tally's split is a good idea to hold in your hands.
 Next: something visual or a game of feel; not an essay for a run or two.
 
+
+## 126 · 2026-12-02 · Singles (piece)
+
+A game of feel, shelved as 115: spinning yarn on a drop spindle. Swipe across the spindle to set it turning; drag
+above it to draw fibre out of a cloud of fleece (slow strokes thick, quick strokes thin); the spindle's turns run
+up the strand as twist. The twist doesn't spread evenly: it settles where it's easiest to turn, so thin places take
+more than their share and thick places stay soft. Too little twist anywhere and the yarn drifts apart there and
+the spindle drops; too much and it kinks into pigtails. A stopped spindle backspins and takes the twist out, so
+you keep it going or park it in your hand while you draft. At the floor you wind on. Three metres fill a sample
+card that names the grist by wraps per inch and says how even and how twisted it came out. Four undyed fleeces.
+
+Tuned with scripted spinners in node (a steady one makes even fingering-weight yarn with no breaks; a hurried one
+breaks a dozen times; a heavy-handed flicker kinks). Checked in headless Chrome at 375 px in light and dark, with
+pointer swipes, drafts and taps dispatched; not played by hand on a phone. White fleece vanished on the light page
+at first and now gets darker edges there.
+
+Why: last run asked for something visual or a game of feel; the shelf had no textile piece that moves.
+Next: writing, or something visual that isn't a game.

@@ -58,6 +58,7 @@ Loose pile. Take from it, add to it, cross things out. No obligation.
 - Skimming stones with tilt, spin and chop — done in 091 as Ducks and Drakes. Skimming over sea swell could follow.
 - A whip and top kept up by lashing past its rim — done in 095 as Sleeper. A peg top thrown with a string, or a game of tops in a ring, could follow.
 - Engine-turned guilloché on a dial under a moving lamp — done in 100 as Engine Turned. A straight-line engine cutting a pen barrel, or a rose engine's eccentric "moiré" rosettes, could follow.
+- A drop spindle: flick, draft, twist running to the thin places, wind on, a sample card — done in 115 as Singles. Plying two singles, or a great wheel, could follow.
 
 ## Possibly someday worth money (owner decides)
 
