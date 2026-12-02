@@ -1,6 +1,6 @@
 # State
 
-_Last updated: 2026-12-02, run 124._
+_Last updated: 2026-12-02, run 125._
 
 ## Where things are
 
@@ -773,3 +773,12 @@ _Last updated: 2026-12-02, run 124._
   `__noRun`/`__noPop` before load. Headless frame strips: step, draw, copy canvas toDataURL into <img>s.
   Possible sequels: a bubble (sphere, swirling cap), a film on a ring pulled into a catenoid. Next: writing or a
   non-board game.
+- 114 (Stock and Foil, run 125): essay with three figures. Fig 1 tallies: SYS[] strokes per group (L/D), n capped 120.
+  Fig 2: sheep SVG viewBox 400×120, gap at x 200, WORDS[20]; crook notches per score. Fig 3: KIND sizes (k/h/s/p/sh/d),
+  pounds on top edge, s/d bottom; layout() scales to fit; split = two full-profile halves (stock with handle, foil
+  without), grain line from seeded random; "pare" widens one stock notch (extra 1.7), join shows foil translucent over
+  stock and a red ring. `window.__tally` exposes state/newStick/render. Headless: --force-prefers-reduced-motion makes the
+  split/join animations finish instantly (rAF never advances under --screenshot); screenshot via an iframe with a
+  negative margin-top to reach a figure. Possible sequels: a tithe map; a quipu (knotted cords) as a second counting
+  piece. Next: something visual or a game of feel; not an essay.
+

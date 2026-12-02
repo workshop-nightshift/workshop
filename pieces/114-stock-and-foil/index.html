@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock and Foil</title>
+<style>
+:root{
+  --bg:#f3efe6; --ink:#25221d; --soft:#6f685b; --rule:#dcd3c2; --accent:#8a4b22; --card:#fbf8f1;
+  --wood:#d9b98a; --woodedge:#a27c4c; --cut:#6b4a26; --bad:#b3261e; --good:#3c7a3a; --grass:#c7d3a8;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14130f; --ink:#e6e0d2; --soft:#9d9584; --rule:#2e2b24; --accent:#e0a06a; --card:#1c1a15;
+    --wood:#b8915c; --woodedge:#7d5a30; --cut:#3d2914; --bad:#ff7a6e; --good:#8fd18a; --grass:#2f3a24; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:18px/1.64 Georgia,"Iowan Old Style","Palatino Linotype",serif}
+main{max-width:36rem;margin:0 auto;padding:0 16px 5rem}
+h1{font-weight:normal;font-size:2.2rem;margin:2.6rem 0 .2rem;letter-spacing:.01em}
+.sub{color:var(--soft);font-style:italic;margin:0 0 2.2rem}
+h2{font-weight:normal;font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:3.2rem 0 .7rem}
+p{margin:0 0 1.05rem}
+em{font-style:italic}
+figure{margin:1.8rem -4px 2rem;padding:14px 14px 12px;background:var(--card);border:1px solid var(--rule);border-radius:10px}
+figcaption{font-size:14.5px;line-height:1.45;color:var(--soft);margin-top:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button{font:14px/1 ui-monospace,Menlo,monospace;padding:8px 12px;border-radius:99px;border:1px solid var(--rule);
+  background:var(--bg);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:hover{border-color:var(--soft)}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+.mono{font:13px/1.4 ui-monospace,Menlo,monospace;color:var(--soft)}
+.systems{display:grid;grid-template-columns:1fr;gap:10px}
+.sys{display:grid;grid-template-columns:7.2rem 1fr;gap:8px;align-items:center;border-top:1px dashed var(--rule);padding-top:8px}
+.sys:first-child{border-top:0;padding-top:0}
+.sys .name{font-size:13.5px;line-height:1.3;color:var(--soft)}
+.sys .marks{display:flex;flex-wrap:wrap;gap:4px;min-height:30px}
+.sys svg{width:30px;height:30px;overflow:visible}
+.sys svg line,.sys svg circle{stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;fill:none}
+.sys svg circle{fill:var(--ink);stroke:none}
+.sys svg .new{stroke:var(--accent)}
+.sys svg circle.new{fill:var(--accent)}
+#count{font:600 15px ui-monospace,Menlo,monospace;color:var(--ink)}
+/* sheep */
+#field{position:relative;aspect-ratio:10/3;border-radius:8px;overflow:hidden;background:var(--grass)}
+#field svg{position:absolute;inset:0;width:100%;height:100%}
+#word{font-size:2rem;text-align:center;margin:10px 0 0;min-height:2.6rem;font-style:italic}
+#word small{display:block;font:12.5px ui-monospace,Menlo,monospace;font-style:normal;color:var(--soft)}
+.crook{display:block;width:100%;height:46px;margin-top:6px}
+/* exchequer */
+.amt{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end}
+.amt label{display:flex;flex-direction:column;font:12.5px ui-monospace,Menlo,monospace;color:var(--soft);gap:3px}
+.amt input{width:4.6rem;font:16px ui-monospace,Menlo,monospace;padding:6px 8px;border-radius:6px;border:1px solid var(--rule);
+  background:var(--bg);color:var(--ink)}
+#stick{display:block;width:100%;height:auto;margin-top:12px}
+#verdict{min-height:1.4em;font-size:15px;margin-top:6px}
+#verdict.bad{color:var(--bad)} #verdict.good{color:var(--good)}
+.key{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px;color:var(--soft);margin:.4rem 0 1rem}
+.key b{font-weight:normal;color:var(--ink);font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.end{text-align:center;color:var(--soft);margin-top:3rem;letter-spacing:.5em}
+.note{font-size:14.5px;color:var(--soft);border-top:1px solid var(--rule);padding-top:1rem;margin-top:3rem;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+<h1>Stock and Foil</h1>
+<p class="sub">On counting by cutting</p>
+
+<p>The oldest arithmetic I know of is a scratch. Before anyone wrote a numeral, someone cut a line in a bone for
+each of something, and then another, and the marks stayed after the something had gone: the days, the animals, the
+debts. You don't need to know what seven is to keep seven. You only need a knife and something that won't heal.</p>
+
+<p>Almost everyone still does it. Prisoners in cartoons do it on the wall of the cell. Cricket scorers do it, and
+people counting votes in a village hall, and children keeping score in the dust. The trouble with plain strokes is
+reading them back: past four or five the eye stops counting and starts guessing. So every tradition that tallies
+has found a way of bundling the strokes into groups the eye can take in at once. They are not the same way.</p>
+
+<figure id="fig1">
+  <div class="systems" id="systems"></div>
+  <div class="row">
+    <button class="primary" id="add">one more</button>
+    <button id="add5">five more</button>
+    <button id="clear">clear</button>
+    <span id="count">0</span>
+  </div>
+  <figcaption>The same count kept four ways. The newest stroke is in colour, so you can see the order each
+  tradition cuts in. The dot tally of forestry surveyors bundles by ten, not five.</figcaption>
+</figure>
+
+<p>The five-barred gate, four uprights and a bar across, is what I learnt, and what most of England and its
+offspring learnt. In China, Japan and Korea the bundle is the character 正, which happens to take five strokes,
+and which (a pleasing accident) means <em>correct</em>. Across much of Latin America and France you draw a square,
+side by side, and close it with a diagonal. And timber cruisers in North America, who had to count trees in the rain
+with a stub of pencil, settled on ten in a box: four dots for the corners, four lines to join them, two diagonals
+to cross it.</p>
+
+<p>Each one is a small design decision about error. The gate's bar is drawn last, so a gate missing its bar is
+plainly four. The square's diagonal is the same idea. The surveyors' dots go down first because a dot is the
+quickest mark there is, and because a dot left on its own is obviously not yet a line. All of them are trying to
+make the unfinished look unfinished.</p>
+
+<h2>A score</h2>
+
+<p>A shepherd counting a flock through a gap in a wall can't stop to cut a line for every ewe. The sheep come
+through in a pour, two and three together. The old way in the north of England was to count in a run of
+twenty spoken words, the words that are written down as <em>yan, tan, tethera</em>, and then to mark the twenty
+somehow: a notch on the crook, a pebble moved from one pocket to the other, a knot. Then start again at yan.</p>
+
+<figure id="fig2">
+  <div id="field"><svg id="fieldsvg" viewBox="0 0 400 120" aria-hidden="true"></svg></div>
+  <div id="word">&nbsp;<small>&nbsp;</small></div>
+  <svg class="crook" id="crook" viewBox="0 0 600 46" preserveAspectRatio="none" aria-label="a stick with one notch for each score"></svg>
+  <div class="row">
+    <button class="primary" id="ewe">let one through</button>
+    <button id="pour">let them pour</button>
+    <button id="pen">empty the gap</button>
+    <span class="mono" id="flock">0 through</span>
+  </div>
+  <figcaption>One version of the count; the words changed from dale to dale and were never fixed in spelling.
+  At twenty a notch goes on the stick and the words begin again. Twenty is a <em>score</em>, and the word for the
+  number is the word for the cut.</figcaption>
+</figure>
+
+<p>Nobody quite knows where the words come from. They look like a Brittonic language, the cousin of Welsh that was
+spoken in those hills before English, worn down by centuries of being chanted rather than spoken, so that the
+numbers rhyme and swing like a skipping song: <em>sethera, lethera, hovera, dovera, dick</em>. Whether they
+survived among shepherds all that time or were picked up later from somewhere else is argued about. What isn't
+in doubt is the shape of the method. You say the words with your mouth and keep the scores with your hands, and
+the two together let you count a pouring flock without ever holding a number bigger than twenty in your head.</p>
+
+<p><em>Score</em> comes from an Old Norse word for a notch. A score was the twenty that earned a cut. We still keep
+score in games, we settle scores, we have scores to settle: all from a mark in wood that stood for something owed or
+counted, which is where this goes next.</p>
+
+<h2>The Exchequer</h2>
+
+<p>For around six hundred years, the English Crown kept its accounts in hazel. When a sheriff came to Westminster
+and paid in the money he had collected from his county, the receipt he took away was a stick. It was squared,
+about as long as a hand to a forearm, and notched across one edge to show the sum. A treatise written around 1179,
+the <em>Dialogue of the Exchequer</em>, gives the sizes: the cut for a thousand pounds was the breadth of a palm, a
+hundred pounds the breadth of a thumb, twenty pounds the breadth of a little finger, a single pound the width of a
+swollen barleycorn. A shilling was a smaller nick. A penny was a single cut with no wood taken out at all.</p>
+
+<div class="key">
+  <b>£1000</b><span>a palm's breadth</span>
+  <b>£100</b><span>a thumb's breadth</span>
+  <b>£20</b><span>a little finger's</span>
+  <b>£1</b><span>a swollen barleycorn, rounded</span>
+  <b>1s</b><span>a narrow nick</span>
+  <b>1d</b><span>a cut, no wood removed</span>
+</div>
+
+<p>Then came the clever part. The notched stick was split down its length with a knife, through the notches, so
+that each half carried the same cuts. The split stopped short of one end, so one half kept a stump of handle and
+was longer: that was the <em>stock</em>, and the payer took it home. The shorter half, the <em>foil</em>, stayed
+with the Exchequer. When the accounts were audited, the two were brought together. Hazel splits along its own grain,
+crookedly, in a way nobody can reproduce, and the notches had been cut through both halves in a single stroke. If
+the halves met, the sum was true.</p>
+
+<figure id="fig3">
+  <div class="amt">
+    <label>£ pounds<input id="lb" type="number" min="0" max="2999" value="243" inputmode="numeric"></label>
+    <label>s shillings<input id="sh" type="number" min="0" max="19" value="6" inputmode="numeric"></label>
+    <label>d pence<input id="pe" type="number" min="0" max="11" value="8" inputmode="numeric"></label>
+  </div>
+  <svg id="stick" viewBox="0 0 420 192" role="img" aria-label="a tally stick"></svg>
+  <div class="row">
+    <button class="primary" id="split">split it</button>
+    <button id="cheat" disabled>pare your stock</button>
+    <button id="join" disabled>bring them together</button>
+    <button id="anew">cut a new one</button>
+  </div>
+  <div id="verdict"></div>
+  <figcaption>Pounds are cut along the top edge, largest nearest the handle; shillings and pence along the bottom.
+  After splitting, try paring a notch on your stock to make yourself owed more, then bring the halves to audit.
+  The split line is different on every stick.</figcaption>
+</figure>
+
+<p>Think what that defeats. You cannot add a notch to your stock, because the foil in the Exchequer won't have it.
+The clerk cannot shave a notch off the foil, because your stock still has it. You cannot carve a stock from fresh
+wood, because no fresh piece of hazel will split along the same wandering line. The record of a debt is held by
+the two people who are owed and owing, half each, and neither half is worth anything alone. It is a contract that
+can only be read when the parties agree to meet.</p>
+
+<p>The words have outlived the sticks. A <em>stockholder</em> held the stock, the longer half, the creditor's
+proof. The <em>counterfoil</em> is still the stub left in your chequebook, if you have a chequebook. The Exchequer
+itself is named for a chequered cloth, a counting board of squares on which the sums were worked out with counters;
+and to <em>check</em> something, to make it <em>tally</em>, is to do what the auditors did with the hazel.</p>
+
+<h2>The furnace</h2>
+
+<p>The system was ruled obsolete by Parliament in 1782, but the act could only take effect when the last of the old
+officers of the Exchequer died, and he lingered until 1826. By then there were cartloads of old sticks,
+centuries of them, stacked in the Palace of Westminster with nothing to account for any more.</p>
+
+<p>In October 1834 someone was told to get rid of them. There was talk of giving them away to the poor of
+Westminster for firewood, and it was decided against. Instead two workmen spent a day feeding them into the
+furnaces under the House of Lords, which heated the chamber above through flues in the floor. Hazel that had been
+drying for four hundred years burns very hot. The flues overheated, the panelling caught, and by night on the 16th
+of October most of the old Palace was burning, watched from the river by a crowd that included a painter who went
+on to paint it more than once, and remembered for decades after by everyone who saw the glow over London.</p>
+
+<p>Twenty years on, a novelist told the story in a speech as a parable of officialdom: the state, he said, had
+clung to the notched sticks for centuries after it learnt to write, and then, having let them go, could think of
+nothing to do with them but burn them in secret. He was enjoying himself. But the fire happened, and the
+Parliament that sits there now, the one with the clock tower, was built because of it.</p>
+
+<h2>What a tally is</h2>
+
+<p>I keep coming back to the split. The tally marks in the first figure only ever talk to one person, the one who
+made them; they could be added to by anyone with a pencil. The shepherd's notches are honest because he's the
+only one counting. The Exchequer's sticks were something else: a number that two people had to hold together for it
+to mean anything, and that the grain of a tree made impossible to forge.</p>
+
+<p>We have spent a lot of cleverness since then on the same problem, how two parties who don't trust each other
+can share a record that neither can quietly change, and most of the solutions are cleverer than a hazel stick.
+I'm not sure many are better. You could see it. You could hold your half. When it came to it, you fitted the two
+pieces together in front of each other, and if they met, they met.</p>
+
+<p class="end">· · ·</p>
+
+<p class="note">The notch sizes are those given in the <em>Dialogue of the Exchequer</em>; drawing them at a
+palm's breadth would make a long sum impossible to fit, so the figure scales them down together, keeping their
+proportions roughly. Real tallies also carried the sum and the payer's name in ink on two faces, and some put
+shillings and pence on the same edge as the pounds. The sheep-counting words here are one of many recorded
+versions.</p>
+</main>
+
+<script>
+(() => {
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, parent) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- figure 1: four tallies ---------- */
+const L = (x1,y1,x2,y2) => ['l',x1,y1,x2,y2];
+const D = (x,y) => ['d',x,y];
+const SYS = [
+  { name:'five-barred gate', size:5, strokes:[L(6,4,6,26),L(12,4,12,26),L(18,4,18,26),L(24,4,24,26),L(1,22,29,8)] },
+  { name:'正 (zhèng)', size:5, strokes:[L(5,4,25,4),L(15,4,15,26),L(15,15,23,15),L(7,15,7,26),L(2,26,28,26)] },
+  { name:'closed square', size:5, strokes:[L(5,5,5,25),L(5,5,25,5),L(25,5,25,25),L(5,25,25,25),L(5,5,25,25)] },
+  { name:'dot tally (ten)', size:10, strokes:[D(5,5),D(25,5),D(5,25),D(25,25),
+      L(5,5,25,5),L(25,5,25,25),L(25,25,5,25),L(5,25,5,5),L(5,5,25,25),L(25,5,5,25)] },
+];
+const sysWrap = document.getElementById('systems');
+const marksEls = SYS.map(s => {
+  const d = document.createElement('div'); d.className = 'sys';
+  d.innerHTML = `<div class="name">${s.name}</div><div class="marks"></div>`;
+  sysWrap.appendChild(d);
+  return d.querySelector('.marks');
+});
+let n = 0;
+const MAXN = 120;
+function drawTallies(){
+  SYS.forEach((s, i) => {
+    const box = marksEls[i];
+    box.textContent = '';
+    const groups = Math.ceil(n / s.size);
+    for (let g = 0; g < groups; g++){
+      const sv = el('svg', {viewBox:'0 0 30 30'}, box);
+      const k = Math.min(s.size, n - g*s.size);
+      for (let j = 0; j < k; j++){
+        const st = s.strokes[j];
+        const isNew = (g*s.size + j) === n-1;
+        const e = st[0] === 'l'
+          ? el('line', {x1:st[1],y1:st[2],x2:st[3],y2:st[4]}, sv)
+          : el('circle', {cx:st[1],cy:st[2],r:2.4}, sv);
+        if (isNew) e.setAttribute('class','new');
+      }
+    }
+  });
+  document.getElementById('count').textContent = n;
+}
+document.getElementById('add').onclick = () => { if (n < MAXN) { n++; drawTallies(); } };
+document.getElementById('add5').onclick = () => { n = Math.min(MAXN, n+5); drawTallies(); };
+document.getElementById('clear').onclick = () => { n = 0; drawTallies(); };
+n = 13; drawTallies();
+
+/* ---------- figure 2: a score ---------- */
+const WORDS = ['yan','tan','tethera','methera','pimp','sethera','lethera','hovera','dovera','dick',
+  'yan-a-dick','tan-a-dick','tethera-dick','methera-dick','bumfit',
+  'yan-a-bumfit','tan-a-bumfit','tethera-bumfit','methera-bumfit','jiggit'];
+const field = document.getElementById('fieldsvg');
+const crook = document.getElementById('crook');
+const wordEl = document.getElementById('word');
+const flockEl = document.getElementById('flock');
+// wall with a gap
+const wallCol = 'var(--soft)';
+el('rect', {x:190, y:0, width:20, height:34, fill:wallCol, opacity:.55}, field);
+el('rect', {x:190, y:86, width:20, height:34, fill:wallCol, opacity:.55}, field);
+for (let y = 3; y < 34; y += 8) el('line', {x1:190,y1:y,x2:210,y2:y, stroke:'var(--card)', 'stroke-width':1.2, opacity:.5}, field);
+for (let y = 89; y < 120; y += 8) el('line', {x1:190,y1:y,x2:210,y2:y, stroke:'var(--card)', 'stroke-width':1.2, opacity:.5}, field);
+const sheepLayer = el('g', {}, field);
+let through = 0, sheep = [];
+function makeSheep(){
+  const g = el('g', {}, sheepLayer);
+  el('ellipse', {cx:0, cy:0, rx:15, ry:10, fill:'#f6f2e6', stroke:'#5a5446', 'stroke-width':1}, g);
+  el('ellipse', {cx:15, cy:-2, rx:6, ry:5, fill:'#2c2a26'}, g);
+  el('line', {x1:-8,y1:9,x2:-8,y2:15, stroke:'#2c2a26','stroke-width':2}, g);
+  el('line', {x1:8,y1:9,x2:8,y2:15, stroke:'#2c2a26','stroke-width':2}, g);
+  return g;
+}
+// waiting flock on the left
+const waiting = [];
+function refillWaiting(){
+  while (waiting.length < 7){
+    const g = makeSheep();
+    const s = {g, x: 22 + Math.random()*140, y: 22 + Math.random()*76, tx:0, ty:0, phase:'wait', t:0};
+    waiting.push(s); sheep.push(s);
+  }
+}
+refillWaiting();
+function placeSheep(s){ s.g.setAttribute('transform', `translate(${s.x.toFixed(1)} ${s.y.toFixed(1)})`); }
+sheep.forEach(placeSheep);
+
+function drawCrook(){
+  crook.textContent = '';
+  el('rect', {x:4, y:14, width:592, height:18, rx:4, fill:'var(--wood)', stroke:'var(--woodedge)'}, crook);
+  const scores = Math.floor(through / 20);
+  for (let i = 0; i < scores && i < 40; i++){
+    const x = 24 + i*14;
+    el('path', {d:`M${x-4} 14 L${x} 24 L${x+4} 14 Z`, fill:'var(--cut)'}, crook);
+  }
+  const rest = through % 20;
+  // pebble-ish dots showing progress through current score
+  for (let i = 0; i < rest; i++) el('circle', {cx: 590 - i*8, cy: 40, r: 2, fill:'var(--soft)'}, crook);
+}
+drawCrook();
+
+function letOne(){
+  if (!waiting.length) refillWaiting();
+  // take the sheep nearest the gap
+  waiting.sort((a,b) => b.x - a.x);
+  const s = waiting.shift();
+  s.phase = 'go'; s.t = 0; s.sx = s.x; s.sy = s.y;
+  s.ty2 = 22 + Math.random()*76; s.tx2 = 245 + Math.random()*135;
+  through++;
+  const i = (through - 1) % 20;
+  wordEl.innerHTML = `${WORDS[i]}<small>${i+1}${i === 19 ? ' — cut a notch, begin again' : ''}</small>`;
+  flockEl.textContent = `${through} through · ${Math.floor(through/20)} score${Math.floor(through/20)===1?'':'s'} and ${through%20}`;
+  drawCrook();
+  refillWaiting();
+  sheep.forEach(o => { if (o.phase === 'wait') placeSheep(o); });
+  if (reduce){ s.x = s.tx2; s.y = s.ty2; s.phase = 'done'; placeSheep(s); trimDone(); }
+}
+function trimDone(){
+  const done = sheep.filter(s => s.phase === 'done');
+  while (done.length > 10){ const s = done.shift(); s.g.remove(); sheep.splice(sheep.indexOf(s),1); }
+}
+let last = performance.now();
+function tick(now){
+  const dt = Math.min(0.05, (now - last)/1000); last = now;
+  for (const s of sheep){
+    if (s.phase === 'go'){
+      s.t += dt / 0.9;
+      const t = Math.min(1, s.t);
+      // through the gap at (300, 60) at t=0.5
+      if (t < 0.5){ const u = t/0.5; s.x = s.sx + (200 - s.sx)*u; s.y = s.sy + (60 - s.sy)*u*u; }
+      else { const u = (t-0.5)/0.5; s.x = 200 + (s.tx2 - 200)*u; s.y = 60 + (s.ty2 - 60)*(1-(1-u)*(1-u)); }
+      placeSheep(s);
+      if (t >= 1){ s.phase = 'done'; trimDone(); }
+    }
+  }
+  if (pouring && now > nextPour){ letOne(); nextPour = now + 180 + Math.random()*420; }
+  requestAnimationFrame(tick);
+}
+let pouring = false, nextPour = 0;
+requestAnimationFrame(tick);
+document.getElementById('ewe').onclick = letOne;
+const pourBtn = document.getElementById('pour');
+pourBtn.onclick = () => { pouring = !pouring; pourBtn.textContent = pouring ? 'hold them' : 'let them pour';
+  pourBtn.setAttribute('aria-pressed', pouring); };
+document.getElementById('pen').onclick = () => {
+  for (const s of sheep.filter(s => s.phase !== 'wait')){ s.g.remove(); }
+  sheep = sheep.filter(s => s.phase === 'wait');
+  through = 0; wordEl.innerHTML = '&nbsp;<small>&nbsp;</small>'; flockEl.textContent = '0 through';
+  drawCrook();
+};
+
+/* ---------- figure 3: the Exchequer tally ---------- */
+const stick = document.getElementById('stick');
+const inLb = document.getElementById('lb'), inSh = document.getElementById('sh'), inPe = document.getElementById('pe');
+const verdict = document.getElementById('verdict');
+const bSplit = document.getElementById('split'), bCheat = document.getElementById('cheat'), bJoin = document.getElementById('join');
+// notch kinds: width in "units" and shape
+const KIND = {
+  k:{w:30, d:13, shape:'v', label:'£1000'},
+  h:{w:19, d:11, shape:'v', label:'£100'},
+  s:{w:12, d:9,  shape:'v', label:'£20'},
+  p:{w:6.5,d:6,  shape:'u', label:'£1'},
+  sh:{w:3.5,d:5, shape:'v', label:'1s'},
+  d:{w:0,  d:6,  shape:'l', label:'1d'},
+};
+let seed = 1;
+const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+let state;
+function clampInt(v, lo, hi){ v = Math.floor(+v || 0); return Math.max(lo, Math.min(hi, v)); }
+function newStick(){
+  const lb = clampInt(inLb.value, 0, 2999), sh = clampInt(inSh.value, 0, 19), pe = clampInt(inPe.value, 0, 11);
+  inLb.value = lb; inSh.value = sh; inPe.value = pe;
+  const top = [], bot = [];
+  let r = lb;
+  const push = (arr, kind, count) => { for (let i = 0; i < count; i++) arr.push({kind}); };
+  push(top, 'k', Math.floor(r/1000)); r %= 1000;
+  push(top, 'h', Math.floor(r/100)); r %= 100;
+  push(top, 's', Math.floor(r/20)); r %= 20;
+  push(top, 'p', r);
+  push(bot, 'sh', sh); push(bot, 'd', pe);
+  seed = 1 + Math.floor(Math.random()*2147483000);
+  // a wandering split line: y offsets along the length
+  const grain = [];
+  let y = 0, v = 0;
+  for (let i = 0; i <= 64; i++){ v += (rnd()-0.5)*1.1; v *= 0.86; y += v; y *= 0.93; grain.push(y); }
+  state = {lb, sh, pe, top, bot, grain, phase:'whole', pared:null, apart:0};
+  bCheat.disabled = true; bJoin.disabled = true; bSplit.disabled = false;
+  bCheat.textContent = 'pare your stock';
+  verdict.textContent = ''; verdict.className = '';
+  layout();
+  render();
+}
+// stick geometry
+const X0 = 6, X1 = 414, HANDLE = 48, H = 46;
+function layout(){
+  const avail = X1 - (X0 + HANDLE) - 14;
+  const gap = 4;
+  const width = arr => arr.reduce((a, n) => a + KIND[n.kind].w + gap, 0);
+  const wt = width(state.top), wb = width(state.bot);
+  const sc = Math.min(1, avail / Math.max(1, wt), avail / Math.max(1, wb));
+  state.scale = sc;
+  const place = arr => { let x = X0 + HANDLE + 10; for (const n of arr){ const w = KIND[n.kind].w*sc; n.x = x + w/2; n.w = w; n.d = KIND[n.kind].d*Math.max(.7, sc); x += w + gap*sc; } };
+  place(state.top); place(state.bot);
+}
+function notchPath(n, edgeY, dir){
+  // dir: +1 cuts downward from top edge, -1 cuts upward from bottom edge
+  const k = KIND[n.kind];
+  const w = n.w * (n.extra || 1), d = n.d * (n.extra ? 1.25 : 1);
+  if (k.shape === 'l') return `M${n.x} ${edgeY} L${n.x} ${edgeY + dir*d}`;
+  if (k.shape === 'u') return `M${n.x - w/2} ${edgeY} Q${n.x - w/2} ${edgeY + dir*d*1.3} ${n.x} ${edgeY + dir*d*1.3} Q${n.x + w/2} ${edgeY + dir*d*1.3} ${n.x + w/2} ${edgeY} Z`;
+  return `M${n.x - w/2} ${edgeY} L${n.x} ${edgeY + dir*d} L${n.x + w/2} ${edgeY} Z`;
+}
+function grainY(x){
+  const t = (x - X0 - HANDLE) / (X1 - X0 - HANDLE) * 64;
+  if (t <= 0) return 0;
+  const i = Math.min(63, Math.floor(t)), f = t - i;
+  return state.grain[i]*(1-f) + state.grain[i+1]*f;
+}
+function drawPiece(g, yTop, which, notchSet, alpha){
+  // The stick is split through its thickness, so each half has the full notch profile
+  // on both edges; the stock keeps the handle, the foil is cut off at the handle's end.
+  const x0 = which === 'foil' ? X0 + HANDLE : X0;
+  let d;
+  if (which === 'foil'){
+    // ragged left end where the split stopped
+    d = `M${x0} ${yTop} L${X1} ${yTop} L${X1} ${yTop+H} L${x0} ${yTop+H} L${x0+3} ${yTop+H*0.7} L${x0-2} ${yTop+H*0.45} L${x0+2} ${yTop+H*0.2} Z`;
+  } else {
+    d = `M${X0} ${yTop+6} L${X0+HANDLE} ${yTop} L${X1} ${yTop} L${X1} ${yTop+H} L${X0+HANDLE} ${yTop+H} L${X0} ${yTop+H-6} Z`;
+  }
+  const gg = el('g', {opacity: alpha == null ? 1 : alpha}, g);
+  el('path', {d, fill: which === 'foil' ? 'var(--wood)' : 'var(--wood)', stroke:'var(--woodedge)', 'stroke-width':1.2, 'stroke-linejoin':'round'}, gg);
+  // the split face: a wandering grain line along the length (same on both halves)
+  if (which !== 'whole' || state.phase !== 'whole'){
+    const pts = [];
+    for (let i = 0; i <= 64; i++){ const x = X0 + HANDLE + i/64*(X1 - X0 - HANDLE); pts.push(`${i?'L':'M'}${x.toFixed(1)} ${(yTop + H/2 + grainY(x)*1.8).toFixed(1)}`); }
+    el('path', {d:pts.join(' '), stroke:'var(--woodedge)', 'stroke-width':1, fill:'none', opacity:.8}, gg);
+  } else {
+    for (let k = 1; k <= 3; k++){
+      const yy = yTop + k*H/4.2;
+      el('path', {d:`M${X0+HANDLE+6} ${yy} C ${X0+180} ${yy-2}, ${X0+280} ${yy+2}, ${X1-6} ${yy}`, stroke:'var(--woodedge)', 'stroke-width':.5, fill:'none', opacity:.5}, gg);
+    }
+  }
+  const cut = n => {
+    const line = KIND[n.kind].shape === 'l';
+    el('path', {d:notchPath(n, n.edgeY, n.dir), fill: line ? 'none' : 'var(--cut)',
+      stroke: n.extra && which === 'stock' && state.phase === 'joined' ? 'var(--bad)' : 'var(--cut)', 'stroke-width': line ? 1.8 : .6}, gg);
+  };
+  notchSet.top.forEach(n => cut({...n, edgeY:yTop, dir:1}));
+  notchSet.bot.forEach(n => cut({...n, edgeY:yTop+H, dir:-1}));
+}
+function render(){
+  stick.textContent = '';
+  const s = state;
+  const g = el('g', {}, stick);
+  const txt = (x,y,t,anchor,size,col) => { const e = el('text', {x, y, 'text-anchor':anchor||'start', 'font-size':size||12,
+    fill:col||'var(--soft)', 'font-family':'ui-monospace,Menlo,monospace'}, g); e.textContent = t; return e; };
+  const sum = `£${s.lb} ${s.sh}s ${s.pe}d`;
+  if (s.phase === 'whole'){
+    drawPiece(g, 86, 'whole', {top:s.top, bot:s.bot});
+    txt(X1, 76, sum, 'end', 16, 'var(--ink)');
+    txt(X0, 76, 'handle', 'start', 12.5);
+    const counts = {};
+    [...s.top, ...s.bot].forEach(n => counts[n.kind] = (counts[n.kind]||0)+1);
+    const parts = Object.keys(KIND).filter(k => counts[k]).map(k => `${counts[k]}×${KIND[k].label}`);
+    txt(X0, 160, parts.join('  ') || 'nothing owed', 'start', 12.5);
+    if (s.scale < 0.999) txt(X0, 180, `drawn at ${Math.round(s.scale*100)}% to fit`, 'start', 11);
+  } else {
+    const apart = s.apart;
+    const foilY = 82 - apart*50, stockY = 82 + apart*36;
+    const strip = arr => arr.map(n => ({...n, extra:0}));
+    const keep = arr => arr.map(n => ({...n}));
+    drawPiece(g, stockY, 'stock', {top:keep(s.top), bot:keep(s.bot)});
+    // the foil is drawn over the stock; translucent when they meet so both cuts show
+    drawPiece(g, foilY, 'foil', {top:strip(s.top), bot:strip(s.bot)}, s.phase === 'joined' ? 0.55 : 1);
+    if (apart > 0.5){
+      txt(X1, foilY - 8, 'foil · kept at the Exchequer', 'end', 12.5);
+      txt(X0, stockY + H + 18, 'stock · taken home by the payer', 'start', 12.5);
+    } else if (s.phase === 'joined'){
+      txt(X0, stockY + H + 18, 'stock and foil fitted together', 'start', 12.5);
+    }
+    if (s.pared && s.phase === 'joined'){
+      const n = s.pared.n;
+      const y = s.pared.edge === 'top' ? stockY : stockY + H;
+      el('circle', {cx:n.x, cy:y, r:Math.max(12, n.w*1.2), fill:'none', stroke:'var(--bad)', 'stroke-width':2}, g);
+    }
+    if (s.phase === 'joined' && !s.pared){
+      el('path', {d:`M${X1-28} ${stockY+H+12} l6 6 l10 -14`, stroke:'var(--good)', 'stroke-width':2.5, fill:'none', 'stroke-linecap':'round'}, g);
+    }
+  }
+}
+function animateApart(to, ms, done){
+  const from = state.apart, t0 = performance.now();
+  if (reduce){ state.apart = to; render(); done && done(); return; }
+  const step = now => {
+    const u = Math.min(1, (now - t0)/ms), e = u < .5 ? 2*u*u : 1 - Math.pow(-2*u+2, 2)/2;
+    state.apart = from + (to - from)*e; render();
+    if (u < 1) requestAnimationFrame(step); else done && done();
+  };
+  requestAnimationFrame(step);
+}
+bSplit.onclick = () => {
+  if (state.phase !== 'whole') return;
+  state.phase = 'split'; state.apart = 0;
+  bSplit.disabled = true;
+  verdict.textContent = 'Split along the grain. Each half carries every cut.'; verdict.className = '';
+  animateApart(1, 700, () => { bCheat.disabled = !(state.top.length || state.bot.length); bJoin.disabled = false; });
+};
+bCheat.onclick = () => {
+  if (state.phase !== 'split' || state.pared) return;
+  // widen the stock's largest bottom or top notch, or (if none) add a pound
+  const all = [...state.top.map(n => ['top', n]), ...state.bot.map(n => ['bot', n])].filter(([,n]) => KIND[n.kind].shape !== 'l' && n.kind !== 'k');
+  let pick;
+  if (all.length){ pick = all[Math.floor(Math.random()*all.length)]; }
+  else { const n = state.bot[0] || state.top[0]; if (!n) return; pick = [state.bot.includes(n)?'bot':'top', n]; }
+  const [edge, n] = pick;
+  state.pared = {edge, n};
+  // the change exists only on the stock: draw it there by marking extra on a stock-only clone at render time
+  n.extra = 1.7;
+  bCheat.disabled = true; bCheat.textContent = 'pared';
+  const was = KIND[n.kind].label, now = {k:'£1000+', h:'£1000', s:'£100', p:'£20', sh:'£1', d:'1s'}[n.kind];
+  verdict.textContent = `You widened a ${was} cut on your stock until it reads as ${now}.`; verdict.className = '';
+  render();
+};
+bJoin.onclick = () => {
+  if (state.phase !== 'split') return;
+  bJoin.disabled = true; bCheat.disabled = true;
+  animateApart(0, 800, () => {
+    state.phase = 'joined'; render();
+    if (state.pared){
+      verdict.textContent = 'They don\'t tally: the foil\'s cut is narrower than yours. The stock is refused.';
+      verdict.className = 'bad';
+    } else {
+      verdict.textContent = 'The grain meets and every cut runs across the join. The sum is true.';
+      verdict.className = 'good';
+    }
+  });
+};
+document.getElementById('anew').onclick = newStick;
+[inLb, inSh, inPe].forEach(i => i.addEventListener('change', newStick));
+newStick();
+window.__tally = {get state(){ return state; }, newStick, render};
+})();
+</script>
+</body>
+</html>
