@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Black Film</title>
+<style>
+:root{--bg:#ebe8e1;--fg:#1d1c1a;--mute:#69655d;--line:#c8c2b6;--hi:#2f5f8a}
+@media (prefers-color-scheme:dark){:root{--bg:#111114;--fg:#e6e3dc;--mute:#97928a;--line:#34343a;--hi:#8fb8de}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:15px/1.55 Georgia,"Iowan Old Style",serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:14px 12px 76px}
+main{width:100%;max-width:560px}
+h1{font-size:22px;font-weight:normal;margin:0 4px;letter-spacing:.02em}
+.sub{color:var(--mute);margin:2px 4px 10px;font-style:italic}
+#stage{position:relative;background:#060607;border-radius:6px;padding:10px;box-shadow:0 1px 0 var(--line)}
+canvas#cv{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+#probe{position:absolute;pointer-events:none;font:12px/1.3 ui-monospace,Menlo,monospace;color:#eee;background:rgba(0,0,0,.62);padding:3px 6px;border-radius:3px;white-space:nowrap;display:none;transform:translate(-50%,-150%)}
+#stat{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin:6px 4px 0;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:7px;flex-wrap:wrap;margin:9px 4px 0;align-items:center}
+.row .lab{color:var(--mute);font-size:13px;min-width:4.4em}
+button.b{font:inherit;font-size:14px;color:var(--fg);background:none;border:1px solid var(--line);border-radius:4px;padding:3px 10px;cursor:pointer}
+button.b[aria-pressed="true"]{border-color:var(--hi);color:var(--hi)}
+button.b:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#scalewrap{margin:16px 4px 0}
+#scalewrap .lab{color:var(--mute);font-size:13px;margin-bottom:4px}
+canvas#sc{display:block;width:100%;height:46px;border-radius:3px}
+h2{font-size:16px;font-weight:normal;font-style:italic;margin:22px 4px 4px}
+p.t{margin:.4em 4px .8em}
+.mute{color:var(--mute)}
+details{margin:16px 4px 0;color:var(--mute);font-size:14px}
+summary{cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+  <h1>Black Film</h1>
+  <p class="sub">A soap film in a wire frame, held up against black velvet under a lamp.</p>
+  <div id="stage">
+    <canvas id="cv" width="480" height="600" aria-label="A soap film in a wire frame, coloured by interference. Drag across it to stir; tap to read its thickness."></canvas>
+    <div id="probe"></div>
+  </div>
+  <div id="stat"><span id="age">&nbsp;</span><span id="blk">&nbsp;</span></div>
+  <div class="row"><span class="lab">lamp</span>
+    <button class="b" data-lamp="0" aria-pressed="true">white</button>
+    <button class="b" data-lamp="1" aria-pressed="false">sodium</button>
+  </div>
+  <div class="row"><span class="lab">frame</span>
+    <button class="b" data-fr="0" aria-pressed="true">square</button>
+    <button class="b" data-fr="1" aria-pressed="false">ring</button>
+  </div>
+  <div class="row"><span class="lab">air</span>
+    <button class="b" data-air="0" aria-pressed="true">still</button>
+    <button class="b" data-air="1" aria-pressed="false">draughty</button>
+  </div>
+  <div class="row"><span class="lab">&nbsp;</span>
+    <button class="b" id="dip">dip again</button>
+    <button class="b" id="prick">prick it</button>
+  </div>
+  <div id="scalewrap"><div class="lab">every colour is a thickness (nanometres)</div><canvas id="sc" width="560" height="46"></canvas></div>
+
+  <h2>Reading it</h2>
+  <p class="t">Light comes back from the front face of the film and from the back face, and the two reflections
+  meet. Where the film is thick enough that one has gone half a wavelength further than the other, that colour
+  doubles; where it has gone a whole wavelength, it cancels. White light minus a few cancelled colours is what you
+  see. So the bands are contours: every place showing the same colour is the same thickness, to within a few
+  nanometres.</p>
+  <p class="t">The scale repeats. Read it from the top of the frame downward: black, then silver-white, straw,
+  orange and a magenta; then the second order, the brightest, blue, green, yellow, magenta; then a third, greener and
+  paler; then orders that run together into a pearly white, which is only a film too thick to choose. Newton
+  tabulated the colours order by order, with the thickness of film that gives each.</p>
+  <h2>Why it moves</h2>
+  <p class="t">Water runs down inside the film towards the bottom wire, so the top thins first. At the sides, where
+  the film meets the wire, thick film is drawn into the wet border and thinner film is pushed out in its place.
+  Thinner film is lighter, so it rises in plumes and wisps up the sides, and the whole sheet turns over slowly, a
+  weather system a few hundred nanometres deep. A draught keeps it moving and dries it faster.</p>
+  <h2>Black</h2>
+  <p class="t">When a patch gets thin enough, a few tens of nanometres, it stops thinning gradually and drops
+  suddenly to a stable black film, edged sharply against the colours. It is black because the reflection from the
+  back face comes back inverted and cancels the front one when there is almost no distance between them. Black
+  spots gather at the top and grow. It is still a film, still holding; then it goes.</p>
+  <p class="t">Under the sodium lamp there is only one colour, so the film shows only light and dark: fringes
+  about 220 nanometres of thickness apart, a contour map you can count.</p>
+  <details>
+    <summary>About the model</summary>
+    <p>Colours are worked out properly: the film's reflectance (index 1.33, light straight on) is summed across the
+    spectrum against the eye's colour-matching curves and turned into screen colour, balanced so a thick film reads
+    white. Everything else is a cartoon of the real thing. Drainage is a flow that goes as the cube of the
+    thickness; the swirling is a two-dimensional fluid pushed by buoyancy, thinner rising; thin patches are fed in
+    at the side wires at random; evaporation thins everything slowly; below about 70 nm a patch collapses to black;
+    and the film bursts at random, sooner the more of it is black.</p>
+  </details>
+</main>
+<script>
+(function(){
+"use strict";
+const NX=96, NY=120, N=NX*NY;
+const SUB=2, DT=1/(60*SUB);
+const K=0.35;          // drainage, cells/s per um^3
+const BUOY=420;        // buoyancy
+const FRIC=0.5;       // vorticity damping
+const HB=0.07, HBLACK=0.006;
+
+// ---------- colour LUT ----------
+const LSTEP=0.001, LMAX=3.2, LN=Math.round(LMAX/LSTEP)+1;
+const LUTW=new Float32Array(LN*3), LUTS=new Float32Array(LN*3);
+(function buildLUT(){
+  function g(l,m,s1,s2){const t=(l-m)/(l<m?s1:s2);return Math.exp(-0.5*t*t);}
+  const nI=1.33, r=(nI-1)/(nI+1), R0=r*r;
+  const ls=[],cm=[];
+  for(let l=380;l<=780;l+=4){
+    const x=1.056*g(l,599.8,37.9,31.0)+0.362*g(l,442.0,16.0,26.7)-0.065*g(l,501.1,20.4,26.2);
+    const y=0.821*g(l,568.8,46.9,40.5)+0.286*g(l,530.9,16.3,31.1);
+    const z=1.217*g(l,437.0,11.8,36.0)+0.681*g(l,459.0,26.0,13.8);
+    ls.push(l);cm.push([x,y,z]);
+  }
+  function rgb(X,Y,Z){return[3.2406*X-1.5372*Y-0.4986*Z,-0.9689*X+1.8758*Y+0.0415*Z,0.0557*X-0.2040*Y+1.0570*Z];}
+  let W=[0,0,0];
+  for(const c of cm){W[0]+=c[0];W[1]+=c[1];W[2]+=c[2];}
+  const Wr=rgb(W[0],W[1],W[2]);
+  const Rav=2*R0/(1+R0); // incoherent average, roughly
+  const EXPO=0.62;
+  function srgb(v){v=v<0?0:v; v=v/(1+0.18*v*v); v=Math.min(1,v); return v<=0.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-0.055;}
+  for(let k=0;k<LN;k++){
+    const h=k*LSTEP*1000; // nm
+    let X=0,Y=0,Z=0;
+    for(let j=0;j<ls.length;j++){
+      const d=4*Math.PI*nI*h/ls[j], cd=Math.cos(d);
+      const R=2*R0*(1-cd)/(1+R0*R0-2*R0*cd);
+      X+=R*cm[j][0];Y+=R*cm[j][1];Z+=R*cm[j][2];
+    }
+    const c=rgb(X,Y,Z);
+    for(let q=0;q<3;q++) LUTW[k*3+q]=srgb(c[q]/Wr[q]/Rav*EXPO)*255;
+    // sodium 589 nm
+    const d=4*Math.PI*nI*h/589, cd=Math.cos(d);
+    const R=2*R0*(1-cd)/(1+R0*R0-2*R0*cd);
+    const I=R/(4*R0/((1+R0)*(1+R0)));
+    const J=Math.pow(I,0.8); LUTS[k*3]=J*250; LUTS[k*3+1]=J*178; LUTS[k*3+2]=J*42;
+  }
+})();
+
+// ---------- state ----------
+const S={h:new Float32Array(N),h2:new Float32Array(N),w:new Float32Array(N),w2:new Float32Array(N),
+  psi:new Float32Array(N),u:new Float32Array(N),v:new Float32Array(N),
+  frame:new Uint8Array(N),alive:new Uint8Array(N),m:new Uint8Array(N),
+  lamp:0, fr:0, air:0, t:0, phase:'dip', reveal:NY, burst:null, gone:0, blackFrac:0, seed:7};
+function rnd(){S.seed=(S.seed*1664525+1013904223)>>>0;return S.seed/4294967296;}
+let CX=NX/2, CY=NY/2, RAD=45;
+
+function buildFrame(){
+  S.frame.fill(0);
+  for(let y=0;y<NY;y++)for(let x=0;x<NX;x++){
+    let f;
+    if(S.fr===0) f = x>=3&&x<NX-3&&y>=6&&y<NY-6;
+    else { const dx=x+0.5-CX, dy=y+0.5-CY; f = dx*dx+dy*dy < RAD*RAD; }
+    S.frame[y*NX+x]=f?1:0;
+  }
+}
+function updMask(){ for(let i=0;i<N;i++) S.m[i]=S.frame[i]&S.alive[i]; }
+
+function dip(){
+  buildFrame();
+  S.alive.fill(0); updMask();
+  S.w.fill(0); S.psi.fill(0); S.u.fill(0); S.v.fill(0);
+  // fresh thick film, thicker below, lumpy
+  const ph=[rnd()*6.28,rnd()*6.28,rnd()*6.28,rnd()*6.28];
+  for(let y=0;y<NY;y++)for(let x=0;x<NX;x++){
+    const i=y*NX+x, f=y/NY;
+    const lump=0.22*Math.sin(x*0.11+ph[0]+Math.sin(y*0.07+ph[1])*1.5)+0.14*Math.sin(y*0.16+ph[2]+x*0.05)+0.08*Math.sin(x*0.31+y*0.23+ph[3]);
+    S.h[i]=Math.max(0.3, 0.45+1.5*Math.pow(f,0.8)+lump);
+  }
+  for(let k=0;k<14;k++){ // initial swirl
+    const px=rnd()*NX, py=rnd()*NY, a=(rnd()-0.5)*16, s=6+rnd()*10;
+    for(let y=0;y<NY;y++)for(let x=0;x<NX;x++){
+      const dx=x-px,dy=y-py; S.w[y*NX+x]+=a*Math.exp(-(dx*dx+dy*dy)/(s*s));
+    }
+  }
+  S.t=0; S.phase='dip'; S.reveal=NY; S.burst=null; S.blackFrac=0;
+}
+
+// ---------- physics ----------
+function solvePsi(it){
+  const p=S.psi,w=S.w,m=S.m;
+  for(let k=0;k<it;k++){
+    for(let y=1;y<NY-1;y++){
+      let i=y*NX+1;
+      for(let x=1;x<NX-1;x++,i++){
+        if(!m[i]){p[i]=0;continue;}
+        const nb=(m[i-1]?p[i-1]:0)+(m[i+1]?p[i+1]:0)+(m[i-NX]?p[i-NX]:0)+(m[i+NX]?p[i+NX]:0);
+        p[i]+=1.75*((nb+w[i])*0.25-p[i]);
+      }
+    }
+  }
+  const u=S.u,v=S.v;
+  for(let y=1;y<NY-1;y++)for(let x=1;x<NX-1;x++){
+    const i=y*NX+x;
+    if(!m[i]){u[i]=0;v[i]=0;continue;}
+    const pu=m[i+NX]?p[i+NX]:0, pd=m[i-NX]?p[i-NX]:0, pr=m[i+1]?p[i+1]:0, pl=m[i-1]?p[i-1]:0;
+    u[i]=(pu-pd)*0.5; v[i]=-(pr-pl)*0.5;
+  }
+}
+function sample(f,x,y){
+  // bilinear, masked, renormalised
+  if(x<0)x=0;if(y<0)y=0;if(x>NX-1.001)x=NX-1.001;if(y>NY-1.001)y=NY-1.001;
+  const x0=x|0,y0=y|0,fx=x-x0,fy=y-y0,i=y0*NX+x0,m=S.m;
+  let a=0,ws=0,wt;
+  wt=(1-fx)*(1-fy); if(m[i]){a+=wt*f[i];ws+=wt;}
+  wt=fx*(1-fy); if(m[i+1]){a+=wt*f[i+1];ws+=wt;}
+  wt=(1-fx)*fy; if(m[i+NX]){a+=wt*f[i+NX];ws+=wt;}
+  wt=fx*fy; if(m[i+NX+1]){a+=wt*f[i+NX+1];ws+=wt;}
+  return ws>1e-6?a/ws:-1;
+}
+function advect(f,out,dt){
+  const u=S.u,v=S.v,m=S.m;
+  for(let y=0;y<NY;y++)for(let x=0;x<NX;x++){
+    const i=y*NX+x;
+    if(!m[i]){out[i]=f[i];continue;}
+    const s=sample(f,x-u[i]*dt,y-v[i]*dt);
+    out[i]=s<0?f[i]:s;
+  }
+}
+const T1=new Float32Array(N),T2=new Float32Array(N);
+function advectMC(f,out,dt){
+  // MacCormack with a min/max limiter: much less smearing than plain semi-Lagrangian
+  advect(f,T1,dt); advect(T1,T2,-dt);
+  const u=S.u,v=S.v,m=S.m;
+  for(let y=0;y<NY;y++)for(let x=0;x<NX;x++){
+    const i=y*NX+x;
+    if(!m[i]){out[i]=f[i];continue;}
+    let r=T1[i]+0.5*(f[i]-T2[i]);
+    let bx=x-u[i]*dt,by=y-v[i]*dt;
+    if(bx<0)bx=0;if(by<0)by=0;if(bx>NX-1.001)bx=NX-1.001;if(by>NY-1.001)by=NY-1.001;
+    const j=(by|0)*NX+(bx|0);
+    let lo=1e9,hi=-1e9;
+    if(m[j]){lo=Math.min(lo,f[j]);hi=Math.max(hi,f[j]);}
+    if(m[j+1]){lo=Math.min(lo,f[j+1]);hi=Math.max(hi,f[j+1]);}
+    if(m[j+NX]){lo=Math.min(lo,f[j+NX]);hi=Math.max(hi,f[j+NX]);}
+    if(m[j+NX+1]){lo=Math.min(lo,f[j+NX+1]);hi=Math.max(hi,f[j+NX+1]);}
+    if(lo>hi){out[i]=T1[i];continue;}
+    out[i]=r<lo?lo:r>hi?hi:r;
+  }
+}
+function step(){
+  const h=S.h,w=S.w,m=S.m,dt=DT;
+  S.t+=dt;
+  // reveal while dipping
+  if(S.phase==='dip'){
+    S.reveal-=dt*NY/0.8;
+    const r=Math.max(0,Math.floor(S.reveal));
+    for(let i=r*NX;i<N;i++) S.alive[i]=1;
+    updMask();
+    if(S.reveal<=0){S.phase='live';S.t=0;}
+  }
+  // burst spreading
+  if(S.burst){
+    const b=S.burst; b.r+=dt*b.speed;
+    const r2=b.r*b.r;
+    for(let y=0;y<NY;y++)for(let x=0;x<NX;x++){const dx=x-b.x,dy=y-b.y;if(dx*dx+dy*dy<r2)S.alive[y*NX+x]=0;}
+    updMask();
+    if(b.r>200){S.burst=null;S.phase='gone';S.gone=0;}
+  }
+  if(S.phase==='gone'){S.gone+=dt; if(S.gone>3.2) dip(); return;}
+  // vorticity source from buoyancy (relative to row mean)
+  for(let y=1;y<NY-1;y++){
+    for(let x=1;x<NX-1;x++){
+      const i=y*NX+x; if(!m[i])continue;
+      const hl=m[i-1]?h[i-1]:h[i], hr=m[i+1]?h[i+1]:h[i];
+      // lighter (thinner) rises: force down ∝ h
+      w[i]+=dt*BUOY*Math.min(1.2,(hr-hl)*0.5)/(0.25+h[i]);
+      w[i]*=1-dt*FRIC;
+    }
+  }
+  // draught: random gusts
+  if(rnd()<dt*(S.air?2.2:0.7)){const a=S.air?0.7:0.2; kick(rnd()*NX,rnd()*NY,(rnd()-0.5)*30*a,(rnd()-0.5)*14*a,7+rnd()*5);}
+  solvePsi(S.phase==='dip'?6:10);
+  advect(w,S.w2,dt); S.w.set(S.w2);
+  advectMC(h,S.h2,dt); h.set(S.h2);
+  // drainage: flux K h^3 downward
+  const kd=K*dt;
+  for(let x=0;x<NX;x++){
+    let fin=0;
+    for(let y=0;y<NY;y++){
+      const i=y*NX+x; if(!m[i]){fin=0;continue;}
+      let hh=h[i]; if(hh<HB) hh=0;
+      const below=y<NY-1&&m[i+NX];
+      const he=below?Math.min(hh,(hh+h[i+NX])*0.5):hh;
+      let fout=kd*he*he*he*(below?1:0.12); if(fout>h[i]*0.3) fout=h[i]*0.3;
+      h[i]+=fin-fout; fin=below?fout:0;
+    }
+  }
+  // capillary smoothing (light), evaporation, black transition
+  const ev=(S.air?0.006:0.0015)*dt;
+  let nb=0,nm=0;
+  for(let i=NX;i<N-NX;i++){
+    if(!m[i])continue; nm++;
+    let v=h[i];
+    if(v>=HB){
+      const a=m[i-1]?h[i-1]:v,b=m[i+1]?h[i+1]:v,c=m[i-NX]?h[i-NX]:v,d=m[i+NX]?h[i+NX]:v;
+      v+=0.004*((a+b+c+d)*0.25-v);
+      v-=ev;
+    } else {
+      v-=dt*0.25; nb++;
+    }
+    h[i]=v<HBLACK?HBLACK:v;
+  }
+  S.blackFrac=nm?nb/nm:0;
+  // marginal regeneration at the side wires and the bottom border
+  for(let y=2;y<NY-2;y++){
+    for(let x=1;x<NX-1;x++){
+      const i=y*NX+x; if(!m[i])continue;
+      const side=!m[i-1]||!m[i+1], bot=!m[i+NX];
+      if(!side&&!bot) continue;
+      const p=(side?0.03:0.006)*(S.air?1.6:1)*dt;
+      if(rnd()<p){
+        const ox=!m[i-1]?2.2:!m[i+1]?-2.2:0, oy=bot&&!side?-2.2:0;
+        stamp(x+ox,y+oy,1.6+rnd()*1.4,0.35+rnd()*0.3);
+      }
+    }
+  }
+  // bursting
+  if(S.phase==='live'&&!S.burst&&S.t>14&&!window.__noPop){
+    const p=(0.005+0.06*Math.pow(S.blackFrac,1.5))*(S.air?1.8:1);
+    if(rnd()<p*dt) pop();
+  }
+}
+function stamp(cx,cy,r,f){
+  const h=S.h,m=S.m,R=Math.ceil(r*2);
+  for(let y=Math.max(0,(cy|0)-R);y<=Math.min(NY-1,(cy|0)+R);y++)
+    for(let x=Math.max(0,(cx|0)-R);x<=Math.min(NX-1,(cx|0)+R);x++){
+      const i=y*NX+x; if(!m[i]||h[i]<0.15)continue;
+      const dx=x-cx,dy=y-cy,g=Math.exp(-(dx*dx+dy*dy)/(r*r));
+      h[i]=Math.max(0.12,h[i]*(1-f*g));
+    }
+}
+function kick(px,py,dx,dy,s){
+  const w=S.w,m=S.m,s2=s*s,R=Math.ceil(s*2.2);
+  for(let y=Math.max(0,(py|0)-R);y<=Math.min(NY-1,(py|0)+R);y++)
+    for(let x=Math.max(0,(px|0)-R);x<=Math.min(NX-1,(px|0)+R);x++){
+      const i=y*NX+x; if(!m[i])continue;
+      const ex=x-px,ey=y-py,g=Math.exp(-(ex*ex+ey*ey)/s2);
+      const gx=-2*ex/s2*g, gy=-2*ey/s2*g;
+      w[i]+=(dy*gx-dx*gy)*s;
+    }
+}
+function pop(at){
+  if(S.phase!=='live'||S.burst) return;
+  let bx,by;
+  if(at){bx=at[0];by=at[1];}
+  else{ // thinnest spot, top half preferred
+    let best=1e9;
+    for(let k=0;k<400;k++){
+      const x=(rnd()*NX)|0,y=(rnd()*NY*0.6)|0,i=y*NX+x;
+      if(!S.m[i])continue; const v=S.h[i]+rnd()*0.02;
+      if(v<best){best=v;bx=x;by=y;}
+    }
+    if(bx===undefined){bx=NX/2;by=NY/4;}
+  }
+  S.burst={x:bx,y:by,r:0,speed:420};
+  S.phase='burst';
+}
+
+// ---------- drawing ----------
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const RS=2, RW=NX*RS, RH=NY*RS;
+const off=document.createElement('canvas'); off.width=RW; off.height=RH;
+const octx=off.getContext('2d'); const img=octx.createImageData(RW,RH); const px=img.data;
+function draw(){
+  const L=S.lamp?LUTS:LUTW, h=S.h, m=S.m;
+  let o=0;
+  for(let py=0;py<RH;py++){
+    const gy=(py+0.5)/RS-0.5;
+    for(let pxl=0;pxl<RW;pxl++,o+=4){
+      const gx=(pxl+0.5)/RS-0.5;
+      let x=gx,y=gy; if(x<0)x=0;if(y<0)y=0;if(x>NX-1.001)x=NX-1.001;if(y>NY-1.001)y=NY-1.001;
+      const x0=x|0,y0=y|0,fx=x-x0,fy=y-y0,i=y0*NX+x0;
+      let a=0,ws=0,wt;
+      wt=(1-fx)*(1-fy); if(m[i]){a+=wt*h[i];ws+=wt;}
+      wt=fx*(1-fy); if(m[i+1]){a+=wt*h[i+1];ws+=wt;}
+      wt=(1-fx)*fy; if(m[i+NX]){a+=wt*h[i+NX];ws+=wt;}
+      wt=fx*fy; if(m[i+NX+1]){a+=wt*h[i+NX+1];ws+=wt;}
+      if(ws<0.02){px[o+3]=0;continue;}
+      let k=Math.round(a/ws/LSTEP); if(k>=LN)k=LN-1; if(k<0)k=0; k*=3;
+      px[o]=L[k];px[o+1]=L[k+1];px[o+2]=L[k+2];px[o+3]=Math.min(255,ws*1.6*255);
+    }
+  }
+  octx.putImageData(img,0,0);
+  const W=cv.width,H=cv.height,sc=W/NX;
+  ctx.fillStyle='#060607';ctx.fillRect(0,0,W,H);
+  ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(off,0,0,W,H);
+  // burst rim: droplets flung along the opening edge
+  if(S.burst){
+    const b=S.burst;
+    ctx.save(); clipFrame(sc);
+    ctx.strokeStyle='rgba(235,240,250,0.85)'; ctx.lineWidth=sc*1.1;
+    ctx.beginPath(); ctx.arc((b.x+0.5)*sc,(b.y+0.5)*sc,b.r*sc,0,7); ctx.stroke();
+    ctx.fillStyle='rgba(230,235,245,0.7)';
+    for(let k=0;k<40;k++){const a=k*0.157+b.r*0.01,rr=(b.r+2+((k*37)%5))*sc;ctx.fillRect((b.x+0.5)*sc+Math.cos(a)*rr,(b.y+0.5)*sc+Math.sin(a)*rr,1.5,1.5);}
+    ctx.restore();
+  }
+  // wire
+  ctx.strokeStyle='#8e8a82'; ctx.lineWidth=Math.max(2,sc*0.9);
+  ctx.beginPath(); framePath(sc); ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,0.35)'; ctx.lineWidth=Math.max(0.8,sc*0.25);
+  ctx.beginPath(); framePath(sc,-sc*0.18); ctx.stroke();
+  if(S.fr===0){ // handle
+    ctx.strokeStyle='#8e8a82'; ctx.lineWidth=Math.max(2,sc*0.9);
+    ctx.beginPath(); ctx.moveTo(NX/2*sc,(NY-6)*sc); ctx.lineTo(NX/2*sc,H); ctx.stroke();
+  } else {
+    ctx.strokeStyle='#8e8a82'; ctx.lineWidth=Math.max(2,sc*0.9);
+    ctx.beginPath(); ctx.moveTo(CX*sc,(CY+RAD)*sc); ctx.lineTo(CX*sc,H); ctx.stroke();
+  }
+  if(probe.on) drawProbe(sc);
+}
+function framePath(sc,d){
+  d=d||0;
+  if(S.fr===0) ctx.rect(3*sc+d,6*sc+d,(NX-6)*sc-2*d,(NY-12)*sc-2*d);
+  else ctx.arc(CX*sc,CY*sc,RAD*sc+d,0,Math.PI*2);
+}
+function clipFrame(sc){ctx.beginPath();framePath(sc);ctx.clip();}
+
+// ---------- scale strip ----------
+const sc2=document.getElementById('sc'), sctx=sc2.getContext('2d');
+const SMAX=1.6;
+function drawScale(){
+  const W=sc2.width,H=sc2.height,L=S.lamp?LUTS:LUTW;
+  const dark=matchMedia('(prefers-color-scheme:dark)').matches;
+  sctx.clearRect(0,0,W,H);
+  for(let x=0;x<W;x++){
+    let k=Math.round((x/W)*SMAX/LSTEP)*3;
+    sctx.fillStyle=`rgb(${L[k]|0},${L[k+1]|0},${L[k+2]|0})`; sctx.fillRect(x,0,1,26);
+  }
+  sctx.fillStyle=dark?'#97928a':'#69655d'; sctx.font='11px Georgia,serif'; sctx.textAlign='center';
+  for(let t=0;t<=1600;t+=200){const x=t/1600*W; sctx.fillRect(Math.min(W-1,x),26,1,5); sctx.fillText(t,Math.max(10,Math.min(W-14,x)),43);}
+  if(probe.on&&probe.h>0){
+    const x=Math.min(W-2,probe.h/SMAX*W);
+    sctx.fillStyle=dark?'#fff':'#000'; sctx.beginPath(); sctx.moveTo(x,24); sctx.lineTo(x-5,33); sctx.lineTo(x+5,33); sctx.fill();
+  }
+}
+
+// ---------- interaction ----------
+const probe={on:false,x:0,y:0,h:0,t:0};
+const pe=document.getElementById('probe');
+function orderName(h){
+  const nm=h*1000;
+  if(h<0.03) return 'black film';
+  const o=Math.floor(2*1.33*nm/560)+1;
+  return ['first','second','third','fourth','fifth','sixth','seventh'][o-1]?(['first','second','third','fourth','fifth','sixth','seventh'][o-1]+' order'):'white of higher orders';
+}
+function readProbe(){
+  if(!probe.on) return;
+  const v=sample(S.h,probe.x,probe.y);
+  if(v<0){probe.h=0;pe.textContent='no film here';}
+  else{probe.h=v;pe.textContent=Math.round(v*1000)+' nm · '+orderName(v);}
+}
+function drawProbe(sc){
+  ctx.strokeStyle='rgba(255,255,255,0.85)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.arc((probe.x+0.5)*sc,(probe.y+0.5)*sc,6,0,7);ctx.stroke();
+}
+function toGrid(e){
+  const r=cv.getBoundingClientRect();
+  return [(e.clientX-r.left)/r.width*NX-0.5,(e.clientY-r.top)/r.height*NY-0.5, e.clientX-r.left, e.clientY-r.top];
+}
+let drag=null;
+cv.addEventListener('pointerdown',e=>{const g=toGrid(e);drag={x:g[0],y:g[1],x0:g[0],y0:g[1],moved:0,t:performance.now()};try{cv.setPointerCapture(e.pointerId);}catch(_){}});
+cv.addEventListener('pointermove',e=>{
+  if(!drag) return; const g=toGrid(e);
+  const dx=g[0]-drag.x,dy=g[1]-drag.y; drag.moved+=Math.hypot(dx,dy);
+  if(drag.moved>1.2&&S.m.length){ kick(g[0],g[1],dx*7,dy*7,4.5); probe.on=false; pe.style.display='none'; }
+  drag.x=g[0];drag.y=g[1];
+});
+cv.addEventListener('pointerup',e=>{
+  if(!drag) return; const g=toGrid(e);
+  if(drag.moved<1.2){
+    probe.on=true; probe.x=g[0]; probe.y=g[1]; probe.t=performance.now();
+    const st=document.getElementById('stage');
+    pe.style.left=(g[2]+10)+'px'; pe.style.top=(g[3]+10)+'px'; pe.style.display='block';
+    readProbe(); drawScale();
+  }
+  drag=null;
+});
+cv.addEventListener('pointercancel',()=>{drag=null;});
+function group(attr,fn){
+  document.querySelectorAll('['+attr+']').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('['+attr+']').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));
+    fn(+b.getAttribute(attr));
+  }));
+}
+group('data-lamp',v=>{S.lamp=v;drawScale();});
+group('data-fr',v=>{S.fr=v;probe.on=false;pe.style.display='none';dip();});
+group('data-air',v=>{S.air=v;});
+document.getElementById('dip').addEventListener('click',()=>{probe.on=false;pe.style.display='none';dip();});
+document.getElementById('prick').addEventListener('click',()=>{
+  if(S.phase!=='live')return;
+  let bx=NX/2,by=NY/3;
+  for(let k=0;k<50;k++){const x=(rnd()*NX)|0,y=(rnd()*NY)|0;if(S.m[y*NX+x]){bx=x;by=y;break;}}
+  pop([bx,by]);
+});
+
+const ageEl=document.getElementById('age'), blkEl=document.getElementById('blk');
+function stat(){
+  if(S.phase==='gone'||S.phase==='burst'){ageEl.textContent='gone';blkEl.textContent='dipping again';return;}
+  if(S.phase==='dip'){ageEl.textContent='drawing it up';blkEl.innerHTML='&nbsp;';return;}
+  const s=Math.floor(S.t); ageEl.textContent='film age '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  blkEl.textContent=S.blackFrac>0.002?('black '+Math.round(S.blackFrac*100)+'%'):'no black yet';
+}
+
+// ---------- loop ----------
+let last=0;
+function frame(ts){
+  if(!document.hidden){
+    for(let k=0;k<SUB;k++) step();
+    draw();
+    if(probe.on&&ts-last>250){readProbe();drawScale();last=ts;}
+  }
+  requestAnimationFrame(frame);
+}
+dip();
+drawScale();
+window.__film={S,step,draw,dip,pop,kick,stamp,LUTW,LUTS,NX,NY,stat,drawScale};
+if(!window.__noRun){ requestAnimationFrame(frame); setInterval(stat,500); }
+else { for(let k=0;k<200;k++)step(); draw(); stat(); }
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',drawScale);
+})();
+</script>
+</body>
+</html>
