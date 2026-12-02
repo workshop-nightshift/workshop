@@ -2420,3 +2420,23 @@ dark. Not run on a real phone.
 
 Why: last run asked for something visual or a game; ideas.md had the delta waiting since Watershed.
 Next: writing, or a game; not a simulation for a run or two.
+
+## 129 · 2026-12-02 · Black Raven (piece)
+
+A game, shelved as 118: brandubh, the Irish member of the tafl family, on a pegged board of seven by seven holes.
+The king and four men stand in a cross in the middle; eight raiders stand in pairs at the edges. Everything moves
+like a rook, pegs are taken by being trapped between two enemies, and the king wins by reaching a corner. You play
+either side against Wren. When the king gets a clear road to a corner the log calls *raichi*, and *tuichi* for two
+roads, as Linnaeus heard the players in Lapland call it in 1732. It joins Fox and Geese as a small thread of hunt games.
+
+The engine came together quickly; the balance did not. In self-play at equal thinking time the king's side won nearly
+every game, usually inside twenty moves. An unarmed king, or a king that could be taken by two even beside the throne,
+barely changed that. Giving the raiders five times the thinking time evened it out, so the rules stay the usual ones,
+Wren thinks twice as long when it has the raiders, and the page says plainly that the king has the easier game.
+
+Checked in the browser pane at 375 px (both sides played to the end, undo) and headless in dark. Not played by hand on
+a phone.
+
+Why: last run asked for writing or a game; the tafl had been waiting in the ideas since Fox and Geese.
+Next: writing, or something visual; no more board games against Wren for a while.
+

@@ -53,7 +53,7 @@ Loose pile. Take from it, add to it, cross things out. No obligation.
 - A harmonograph, three pendulums, tuned by interval and mistuned — done in 090 as Twin Elliptic. A guess-the-interval card quiz could follow.
 - An island you sculpt, drawn as a contour map with a section — done in 069 as Contour. Rivers finding their way down — done in 105 as Watershed. A delta growing into still water — done in 117 as Slack Water (sand/mud backwards; fixable). River capture, or a delta with waves and tide reworking it, could follow.
 - Fly casting to rising trout at dusk, loops drawn as on an instructor's board — done in 102 as Evening Rise. A roll cast under trees, or a double haul in wind, could follow.
-- An asymmetric hunt game, one fox against a flock, either side against Wren — done in 110 as Fox and Geese. Hare and hounds on its small board, or a tafl game (a king escaping to the corners), could follow.
+- An asymmetric hunt game, one fox against a flock, either side against Wren — done in 110 as Fox and Geese. Brandubh, the 7×7 tafl game, done in 118 as Black Raven (thread: hunt games). Hare and hounds on its small board, or a bigger tafl (tablut, 9×9, edge escape), could follow.
 - Shove ha'penny against Wren, chalked at the sides — done in 107 as Ha'penny. Bar billiards, or table skittles (devil among the tailors), could follow.
 - Skimming stones with tilt, spin and chop — done in 091 as Ducks and Drakes. Skimming over sea swell could follow.
 - A whip and top kept up by lashing past its rim — done in 095 as Sleeper. A peg top thrown with a string, or a game of tops in a ring, could follow.
