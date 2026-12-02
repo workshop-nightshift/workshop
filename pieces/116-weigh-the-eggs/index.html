@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weigh the Eggs</title>
+<style>
+:root{
+  --desk:#cdbfa6;--desk2:#bfb096;--ink:#2b251d;--mute:#6e624f;
+  --new:#fbf8ef;--old:#e6cf9c;--rule:#a9c0e0;--red:#d98a86;--shadow:rgba(60,40,10,.28);
+  --tin:#6f7a6a;--tin2:#525c4f;--tab:#efe6d2;--tabon:#fffaf0;
+  --E:#1f2f6b;--J:#2448b8;--J0:#6a6660;--J2:#4a66c2;--G:#2a1d14;--D:#141414;--K:#7a2f9e;
+  --stain:multiply;--so:1
+}
+@media (prefers-color-scheme:dark){:root{
+  --desk:#13110e;--desk2:#1b1814;--ink:#e6dccb;--mute:#9d917c;
+  --new:#3a352c;--old:#4a3e29;--rule:#4f5d74;--red:#80504c;--shadow:rgba(0,0,0,.6);
+  --tin:#3c4439;--tin2:#2a3028;--tab:#34302a;--tabon:#463f34;
+  --E:#aebcf2;--J:#93abff;--J0:#b8b3aa;--J2:#a7b8f0;--G:#efe1cb;--D:#f3efe7;--K:#d9a3f5;
+  --stain:screen;--so:.55
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--desk);color:var(--ink)}
+body{font:16px/1.5 Georgia,"Iowan Old Style","Times New Roman",serif;padding:16px 16px 40px;min-height:100vh;
+  background:radial-gradient(120% 80% at 50% 0%,var(--desk),var(--desk2))}
+button{font:inherit;color:inherit}
+.wrap{max-width:640px;margin:0 auto}
+header h1{font-weight:normal;font-size:1.5rem;letter-spacing:.04em;margin:4px 0 2px}
+header p{margin:0 0 14px;color:var(--mute);font-size:.92rem}
+.mode{display:inline-flex;border:1px solid var(--mute);border-radius:18px;overflow:hidden;margin:0 0 14px}
+.mode button{background:none;border:0;padding:4px 14px;cursor:pointer;font-size:.88rem;color:var(--mute)}
+.mode button[aria-pressed=true]{background:var(--ink);color:var(--desk)}
+.mode button:focus-visible,.tabs button:focus-visible,.ctl button:focus-visible,.tin button:focus-visible{outline:2px solid var(--J);outline-offset:2px}
+
+/* dividers */
+.tabs{display:flex;gap:3px;margin:0 0 -2px;padding:0 6px;position:relative;z-index:1}
+.tabs.gone{visibility:hidden;height:0;margin:0;overflow:hidden}
+.tabs button{background:var(--tab);border:1px solid var(--mute);border-bottom:0;border-radius:7px 7px 0 0;padding:3px 9px 2px;
+  font:600 .68rem/1.4 "Gill Sans","Trebuchet MS",sans-serif;letter-spacing:.12em;cursor:pointer;color:var(--mute)}
+.tabs button.on{background:var(--tabon);color:var(--ink)}
+
+/* the card */
+.stage{position:relative;perspective:1600px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.card{display:grid;grid-template-columns:minmax(0,1fr);transition:transform .7s cubic-bezier(.4,.1,.2,1);transform-style:preserve-3d;position:relative}
+.card.flip{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;position:relative;overflow:hidden;
+  aspect-ratio:5/3.1;min-height:0;padding:14px 18px 16px 22px;border-radius:2px;
+  background:color-mix(in srgb,var(--old) var(--age),var(--new));
+  box-shadow:0 1px 0 rgba(0,0,0,.08),0 12px 28px var(--shadow)}
+.face.back{transform:rotateY(180deg)}
+.face.dog{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
+.front{--lh:25px}
+.front .ruled{position:absolute;inset:0;pointer-events:none;
+  background:
+   linear-gradient(var(--red),var(--red)) 0 calc(14px + var(--lh) + 3px)/100% 1.5px no-repeat,
+   repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px),var(--rule) calc(var(--lh) - 1px) var(--lh)) 0 calc(14px + var(--lh) + 3px)/100% 100% no-repeat;
+  background-origin:border-box;opacity:.85}
+.ttl{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:10px;height:var(--lh);margin:0 0 5px;white-space:nowrap}
+.ttl .t{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ttl .yr{font-size:.85em;opacity:.8;flex:none}
+.body{position:relative;line-height:var(--lh);white-space:pre-line;margin:0}
+.note{position:relative;line-height:1.3;white-space:pre-line;margin:6px 0 2px;transform:rotate(var(--r,-1.5deg));transform-origin:0 50%;padding-left:var(--x,0)}
+.back .btxt{position:relative;white-space:pre-line;line-height:1.45;margin:8% 4% 0;transform:rotate(var(--r,-1deg))}
+.back .blank{position:absolute;right:16px;bottom:12px;font:italic .75rem Georgia,serif;color:var(--mute);opacity:.6}
+.stain{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:var(--stain);opacity:var(--so)}
+s{text-decoration-thickness:1.5px}
+
+/* hands */
+.E{color:var(--E);font-family:"Snell Roundhand","Segoe Script","Apple Chancery","URW Chancery L",cursive;font-size:1.08rem}
+.J{color:var(--J);font-family:"Noteworthy","Ink Free","Segoe Print","Marker Felt",cursive;font-size:.95rem}
+.J0{color:var(--J0);font-family:"Bradley Hand","Ink Free","Segoe Print",cursive;font-size:.95rem}
+.J2{color:var(--J2);font-family:"Noteworthy","Ink Free","Segoe Print",cursive;font-size:.98rem;letter-spacing:.04em}
+.G{color:var(--G);font-family:"Bradley Hand","Segoe Print","Ink Free",cursive;font-size:1rem;font-weight:600}
+.D{color:var(--D);font-family:"Chalkboard SE","Marker Felt","Ink Free","Comic Sans MS",cursive;font-size:.84rem;letter-spacing:.03em;text-transform:uppercase}
+.K{color:var(--K);font-family:"Chalkboard SE","Marker Felt","Comic Sans MS",cursive;font-size:1.06rem}
+.J2 .w{display:inline-block}
+.slip{position:relative;background:#fbfbf7;color:#222;font:12.5px/1.45 "Courier New",Courier,monospace;padding:10px 12px;margin:2px 4px 4px;
+  transform:rotate(-1.2deg);box-shadow:0 1px 3px rgba(0,0,0,.25);white-space:pre-line}
+.slip::before,.slip::after{content:"";position:absolute;top:-8px;width:54px;height:17px;background:rgba(235,228,190,.7);box-shadow:0 0 1px rgba(0,0,0,.15)}
+.slip::before{left:14px;transform:rotate(-6deg)}.slip::after{right:14px;transform:rotate(5deg)}
+@media (prefers-color-scheme:dark){.slip{background:#d9d5ca}}
+
+.enter{animation:up .45s ease-out}
+@keyframes up{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+
+.ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 0}
+.ctl button{background:none;border:1px solid var(--mute);border-radius:16px;padding:4px 12px;cursor:pointer;font-size:.88rem}
+.ctl .n{font-size:.82rem;color:var(--mute);font-variant-numeric:tabular-nums;text-align:center;flex:1 1 100%;order:-1}
+
+/* the tin: card tops behind */
+.tin{margin:22px 0 0;padding:16px 12px 14px;border-radius:10px;background:linear-gradient(var(--tin),var(--tin2));
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.15),inset 0 -3px 8px rgba(0,0,0,.3),0 8px 20px var(--shadow)}
+.tin h2{margin:0 0 10px;font:600 .68rem/1 "Gill Sans","Trebuchet MS",sans-serif;letter-spacing:.2em;color:#e9e4d6;text-transform:uppercase;opacity:.8}
+.tin ol{list-style:none;margin:0;padding:0}
+.tin li.div{font:600 .62rem/1 "Gill Sans","Trebuchet MS",sans-serif;letter-spacing:.2em;color:#e9e4d6;opacity:.75;margin:12px 4px 6px}
+.tin li.div:first-child{margin-top:0}
+.tin button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;cursor:pointer;
+  background:color-mix(in srgb,var(--old) var(--age),var(--new));padding:5px 12px 9px;margin:0 0 -4px;border-radius:2px 2px 0 0;
+  box-shadow:0 -1px 2px rgba(0,0,0,.18);position:relative;transition:transform .15s}
+.tin button:hover{transform:translateY(-2px)}
+.tin button.on{transform:translateY(-5px);box-shadow:0 -2px 6px rgba(0,0,0,.3),0 0 0 2px var(--J)}
+.tin button .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tin button .y{flex:none;font:.72rem Georgia,serif;color:#7a6c55;opacity:.9}
+@media (prefers-color-scheme:dark){.tin button .y{color:#b9ab92}}
+.tin button.D,.tin button.K,.tin button.E,.tin button.J,.tin button.J0,.tin button.J2,.tin button.G{font-size:.9rem}
+.tin button.D{font-size:.78rem}
+.foot{margin:18px 2px 0;color:var(--mute);font-size:.82rem}
+@media (max-width:520px){
+  .face{aspect-ratio:auto;min-height:220px;padding:12px 14px 14px 16px}
+  .front{--lh:24px}
+  .tabs{padding:0 2px;gap:2px}.tabs button{flex:1 1 auto;padding:3px 3px 2px;font-size:.56rem;letter-spacing:.03em}
+  .E{font-size:1rem}.J,.J2,.J0{font-size:.9rem}.G{font-size:.94rem}.D{font-size:.78rem}.K{font-size:1rem}
+}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.enter{animation:none}.tin button{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Weigh the Eggs</h1>
+  <p>A recipe tin, kept from 1936. Take a card out, turn it over. Or tip the tin out and lay the cards down by year.</p>
+</header>
+<div class="mode" role="group" aria-label="Order">
+  <button id="mKept" aria-pressed="true">as kept</button><button id="mYear" aria-pressed="false">by year</button>
+</div>
+<nav class="tabs" id="tabs" aria-label="Dividers"></nav>
+<div class="stage" id="stage">
+  <div class="card" id="card" aria-live="polite">
+    <div class="face front" id="front"></div>
+    <div class="face back" id="back"></div>
+  </div>
+</div>
+<div class="ctl">
+  <button id="prev" aria-label="Previous card">‹ back</button>
+  <span class="n" id="count"></span>
+  <button id="turn">turn over</button>
+  <button id="next" aria-label="Next card">on ›</button>
+</div>
+<section class="tin" aria-label="The tin">
+  <h2 id="tinh">in the tin</h2>
+  <ol id="list"></ol>
+</section>
+<p class="foot" id="foot">Swipe the card, or use ← → and space.</p>
+</div>
+<script>
+(()=>{
+// tab, box position, year, hand, title, front, back [hand,text], notes [[hand,text,rot,indent]], stains "type x y r ..."
+const C=[
+{id:'vic36',tab:'CAKES',k:1,y:1936,h:'E',t:'Victoria Sandwich',
+f:`Mother's.
+Weigh the eggs in their shells, 2 or 3,
+& take the same weight of butter, sugar & flour.
+Cream butter & sugar till pale. Eggs one at a time.
+Fold in the flour. Two tins, mod. oven, 20 min.
+Jam between. Sugar on top, never icing.`,
+b:['E',`Begun this box 4th June 1936,
+Alma Road.
+
+E. Marsh (Mrs A.)`],n:[],s:'g .78 .22 .09|j .3 .86 .05|t .9 .8 .16'},
+
+{id:'brawn38',tab:'SAVOURY',k:2,y:1938,h:'E',t:"Arthur's Mother's Brawn",
+f:`Half a pig's head & one trotter, cleaned.
+Cover with water. Onion, 6 peppercorns, bay.
+Simmer 4 hours. Pick the meat off, chop,
+put in a basin with some of the liquor.
+Plate & weight on top. Set overnight.`,
+b:null,n:[['E','Never again.',-4,'52%']],s:'g .2 .7 .12'},
+
+{id:'bramble40',tab:'PRESERVES',k:2,y:1940,h:'E',t:'Bramble & Apple Jelly',
+f:`4 lb blackberries, 2 lb cooking apples, rough chopped.
+Barely cover. Stew soft. Drip through a cloth
+overnight & do NOT squeeze or it clouds.
+1 lb sugar to the pint. Boil hard to setting.
+Hedge behind the rec, September.`,
+b:null,n:[['J','Squeezed it. Cloudy. Mum was right. 1967',-1.5,'8%'],['D','Hedge gone. Houses. Shop blackberries fine. 2016',1.2,'18%']],s:'j .62 .5 .1|j .7 .58 .04|j .2 .3 .03'},
+
+{id:'egless41',tab:'CAKES',k:9,y:1941,h:'E',t:'Eggless Chocolate Cake (for A.)',
+f:`6 oz flour, 1 tsp bicarb, 2 tbsp cocoa,
+4 oz sugar, 3 tbsp marg, melted,
+1 tbsp vinegar (it does the egg's work),
+½ pint water. Beat. Mod. oven 40 min.
+For his birthday, 3rd March.`,
+b:['E',`Sent to him in a biscuit tin
+sewn up in calico.
+
+It arrived. He wrote that he shared it
+with six men & it was the best thing
+in Egypt.   April '41`],n:[],s:'c .7 .3 .14'},
+
+{id:'flan42',tab:'PUDDINGS',k:2,y:1942,h:'E',t:'Mock Apricot Flan',
+f:`Short pastry case, baked blind.
+2 large carrots, grated, cooked soft in a little water.
+2 tbsp plum jam, a few drops almond essence. Beat.
+Fill the case. Nobody will know.`,
+b:null,n:[['J',`Mum made it for a laugh on her 70th.
+Everybody knew.  '82`,-2,'30%']],s:'o .15 .78 .11'},
+
+{id:'cough43',tab:'REMEDIES',k:1,y:1943,h:'E',t:'For a Cough',
+f:`Slice an onion thin into a bowl.
+Cover it with brown sugar (honey if there is any).
+Leave overnight. A spoon of the syrup
+three times a day.`,
+b:null,n:[['J','Works on Danny. "Tastes vile," he says. 1979',-1,'4%'],['D','Works on Edie. Same review.',1.5,'40%']],s:'t .82 .3 .17'},
+
+{id:'pie45',tab:'SAVOURY',k:1,y:1945,h:'E',t:'Welcome-Home Pie',
+f:`1 lb stewing steak (the meat saved three weeks),
+¼ lb kidney, an onion, flour to coat.
+Brown, then stew 2 hrs in stock, dash of ketchup.
+Cool. Rough puff lid. Hot oven 30 min.
+Egg to glaze if there is egg.`,
+b:['E',`8th October 1945.
+
+He is thin. He ate all of it
+& then went out into the yard
+& stood.`],n:[],s:'g .5 .85 .13|g .58 .9 .05'},
+
+{id:'parkin47',tab:'CAKES',k:7,y:1947,h:'E',t:"Vi's Parkin",
+f:`8 oz medium oatmeal, 4 oz flour,
+4 oz each butter, black treacle, golden syrup,
+2 oz brown sugar, 2 tsp ginger (Vi says 3),
+1 egg, ½ tsp bicarb in a little milk.
+Melt, mix, slow oven 1¼ hr. A week in the tin
+before cutting & it goes sticky. Bonfire Night.`,
+b:null,n:[['J','Vi was right. 3.',-3,'60%']],s:'g .12 .2 .1|t .75 .65 .19|g .9 .15 .05'},
+
+{id:'crown53',tab:'CAKES',k:8,y:1953,h:'E',t:'Coronation Cake',
+f:`As for the Victoria, four eggs' weight.
+Lemon curd between. White glacé icing.
+A crown on top in yellow & purple.`,
+b:null,n:[['J0','I did the crown.  June Marsh, age 13',-2.5,'20%']],s:'j .85 .3 .05|o .3 .6 .09'},
+
+{id:'coffee58',tab:'CAKES',k:5,y:1958,h:'J',t:'Coffee & Walnut',
+f:`6 oz marg, 6 oz caster sugar, 3 eggs,
+6 oz S.R. flour, 2 tbsp Camp coffee.
+Two tins, gas 4, 25 min.
+Butter icing with more Camp.
+Walnut halves round the edge.`,
+b:['J','Ron likes this one.'],n:[['E',"Don't let him have it all.",-2,'26%']],s:'c .2 .75 .1|g .8 .4 .07'},
+
+{id:'wedding62',tab:'CAKES',k:10,y:1962,h:'E',t:"Rich Fruit Cake (June's)",
+f:`For a 9 in. tin:
+1 lb currants, ½ lb sultanas, ½ lb raisins,
+4 oz peel, 4 oz cherries, 10 oz flour, mixed spice,
+½ lb butter, ½ lb dark sugar, 5 eggs, brandy.
+Very slow oven, 4½ to 5 hours. Brown paper round.`,
+b:['E',`June & Ron.  14th April 1962.
+St Michael's.  Sun, then hail.
+
+Fed it brandy every Sunday from January.`],
+n:[['J','× 3 for the tiers: 6 in., 9 in., 12 in.',-1,'10%']],s:'g .45 .2 .12|t .1 .55 .15'},
+
+{id:'bol66',tab:'SAVOURY',k:4,y:1966,h:'J',t:'Spaghetti Bolognese',
+f:`1 lb mince, an onion, 2 cloves garlic,
+tin of tomatoes, purée, oregano,
+½ glass of wine (Ron's). Simmer an hour.
+Long spaghetti: break it in half to fit the pan.`,
+b:null,n:[['E','Too much garlic for your father.',-2,'14%'],['J','He had seconds.',2,'62%']],s:'o .7 .25 .13|o .78 .32 .05'},
+
+{id:'nosalt71',tab:'REMEDIES',k:2,y:1971,h:'E',t:'For Arthur (no salt)',
+f:`Dr Hale says no salt at all.
+Lemon on the fish. Pepper. Parsley & chives from the yard.
+Potatoes boiled with bay & a sprig of mint.
+No bacon. No cheese. No kippers.
+Walk to the corner & back after dinner.`,
+b:null,n:[['E','He did the walk every night till February.  1973',-1,'6%']],s:''},
+
+{id:'jollof72',tab:'SAVOURY',k:3,y:1972,h:'G',t:'Jollof Rice',
+f:`For June, my neighbour.
+Blend 4 tomatoes, 2 red peppers, 1 scotch bonnet, onion.
+Fry it in good oil until the oil comes up to the top.
+Do not rush this part.
+Stock, thyme, curry powder, bay. 2 cups rice, washed.
+Low, lid on, foil under the lid. Don't stir.
+The bottom that catches is the best.`,
+b:['G',`Welcome to the street!
+From no. 14.
+
+Grace Okafor`],
+n:[['J','Grace brought a pot the day we came home with Danny.  1975',-1.2,'4%'],['D',"Grace's funeral, Feb 2015. Made this for sixty. Femi said nearly right.",1,'10%']],s:'o .82 .55 .16|o .2 .4 .06|o .88 .62 .04'},
+
+{id:'rice75',tab:'PUDDINGS',k:1,y:1975,h:'J',t:'Rice Pudding (for Danny)',
+f:`2 oz pudding rice, 1 pint milk, knob of butter,
+nutmeg grated over. Slow oven 2 hrs.
+Stir the skin in at 1 hr.
+(Danny: no sugar till he's one.)`,
+b:null,n:[['E',"You'll spoil him.",-3,'44%'],['D','She did.',2,'70%']],s:'g .3 .45 .1'},
+
+{id:'tea88',tab:'ODDS',k:2,y:1988,h:'J',t:"Mum's 76th: tea",
+f:`14 people. Sat 3 pm.
+Sandwiches: egg & cress, ham, salmon & cucumber.
+Victoria (Mum's card), parkin, scones × 2.
+Grace bringing chin chin.
+Danny: chairs from the church hall.
+Candles: just a 7 & a 6!`,
+b:null,n:[],s:'t .7 .7 .18'},
+
+{id:'flap91',tab:'CAKES',k:11,y:1991,h:'D',t:'Flapjack',
+f:`Danny Webb 5C   Home Ec.
+8 oz oats
+4 oz butter
+3 oz brown sugar
+2 tbsp golden syrup
+Melt. Mix. Press in tin. 180°, 20 min.
+Mark: B+`,
+b:null,n:[['J','Very good love. Less syrup.',-2,'36%'],['E','Very nice, Daniel.  Nan',-1,'50%']],s:'g .6 .3 .14|g .66 .38 .06'},
+
+{id:'marm95',tab:'PRESERVES',k:1,y:1995,h:'J',t:"Mum's Marmalade (as she told it)",
+f:`She never wrote this one down. Told me from the bed.
+3 lb Seville oranges, 2 lemons. Halve & squeeze,
+pips in a muslin bag. Shred the peel
+"as you like it. I like it thick."
+6 pints water, simmer 2 hrs till the peel is soft.
+6 lb sugar, boil hard. "Saucer in the fridge."`,
+b:['J',`Sevilles are only in January.
+
+She died on the 23rd.`],
+n:[['D','Made it with Edie, Jan 2020. Her first jar. She likes it thick.',-1,'6%']],s:'o .6 .7 .1|j .25 .2 .04'},
+
+{id:'curry04',tab:'SAVOURY',k:5,y:2004,h:'P',t:'Thai Green Curry',
+f:`THAI GREEN CURRY  (serves 4)
+- 400ml coconut milk
+- 2-3 tbsp green curry paste
+- 500g chicken thighs, sliced
+- 1 tbsp fish sauce, 1 tsp sugar
+- Thai basil, lime leaves
+Fry the paste in the thick cream until it splits.`,
+b:null,n:[['J',"Danny's. Too hot. Nice though.",-1.5,'8%'],['D','Less paste for Mum.',1.5,'48%']],s:'o .15 .85 .09'},
+
+{id:'vic11',tab:'CAKES',k:2,y:2011,h:'J2',t:'Victoria Sandwich',
+f:`Weigh the eggs.
+Same of butter sugar & flour.
+Cream. Eggs. Flour.
+Two tins.
+Jam. Sugar on top.`,
+b:null,n:[],s:''},
+
+{id:'vic11b',tab:'CAKES',k:3,y:2011,h:'J2',t:'Victoria Sandwich',
+f:`Mum's.
+Weigh the eggs in the shells
+& the same of butter, sugar, flour.
+Cream. ~~Flour~~ Eggs. Flour.
+Two tins. Jam.`,
+b:['D',`Mum wrote this out twice
+the same week in March 2011.
+The nurse came on the Tuesday.
+
+Keeping both.`],n:[],s:''},
+
+{id:'says13',tab:'ODDS',k:1,y:2013,h:'D',t:"Mum's, as she tells them",
+f:`Parkin: "Vi put ginger in everything."
+Coronation: "I did the crown. I was thirteen."
+Wedding: "Brandy every Sunday. Hail on the day."
+Jollof: "Ask Grace."
+Coffee cake: "Ron likes this one."
+Marmalade: "Thick."`,
+b:['D',`Brookfield, Sundays 2 to 4.
+Bring the tin.`],n:[],s:''},
+
+{id:'coffee17',tab:'CAKES',k:6,y:2017,h:'D',t:"Mum's Coffee & Walnut",
+f:`175g butter, 175g caster, 3 eggs, 175g SR flour
+2 tbsp strong espresso (or Camp: still sold!)
+2 tins, 180°, 25 min.
+Buttercream + coffee.
+Walnuts round the edge like hers.`,
+b:['D',`Took it to Brookfield.
+She had two slices.
+She said "Ron likes this one."`],n:[],s:'c .75 .7 .12'},
+
+{id:'tea18',tab:'ODDS',k:3,y:2018,h:'D',t:'Funeral tea, 9 Nov',
+f:`60? Ask the vicar.
+Victoria × 4 (Nan's card. Weigh the eggs.)
+Parkin, made last week, in the tin
+Jollof: Femi doing it
+Coffee & walnut × 2
+Sandwiches: egg & cress, ham (as on the 1988 card)
+Chairs from the church hall`,
+b:null,n:[],s:''},
+
+{id:'fairy23',tab:'CAKES',k:4,y:2023,h:'K',t:"Edie's Fairy Cakes",
+f:`by Edie Webb age 9
+2 eggs (WAY them in the shells!!)
+the same of butter
+the same of suger
+the same of flower
+mix it ALL. in the cases. oven.
+lick the bowl ★`,
+b:['K',`This tin is MINE
+when I am big.`],
+n:[['D','She asked who wrote the first card. Her great-gran, 1936.',-1,'6%']],s:'j .8 .2 .06|g .4 .85 .1'}
+];
+const TABS=['CAKES','PUDDINGS','SAVOURY','PRESERVES','REMEDIES','ODDS'];
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mark=s=>esc(s).replace(/~~(.+?)~~/g,'<s>$1</s>');
+// seeded wobble for the shaky hand
+function shaky(s,seed){let r=seed;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
+  return s.split('\n').map(line=>line.split(' ').map(w=>w?`<span class="w" style="transform:translateY(${(rnd()*4-2).toFixed(1)}px) rotate(${(rnd()*6-3).toFixed(1)}deg)">${mark(w)}</span>`:'').join(' ')).join('\n')}
+const age=y=>Math.round(Math.max(0,Math.min(1,(2026-y)/88))*100)+'%';
+function stains(s){if(!s)return'';return s.split('|').map(p=>{const[t,x,y,r]=p.split(' ');const R=+r;
+  const col={g:'rgba(200,160,60,.22)',t:'rgba(140,90,30,.3)',j:'rgba(120,20,70,.28)',c:'rgba(90,50,20,.3)',o:'rgba(200,90,20,.2)'}[t];
+  const bg=t==='t'||t==='c'?`radial-gradient(circle,transparent 58%,${col} 63%,transparent 68%,transparent 72%,${col.replace(/[\d.]+\)$/,'.08)')} 80%,transparent 84%)`
+    :`radial-gradient(circle at 45% 40%,${col},${col.replace(/[\d.]+\)$/,'.06)')} 70%,transparent 72%)`;
+  return `<i class="stain" style="left:calc(${x*100}% - ${R*50}%);top:calc(${y*100}% - ${R*80}%);width:${R*100}%;aspect-ratio:1;background:${bg}"></i>`}).join('')}
+function text(h,s,seed){return h==='J2'?shaky(s,seed):mark(s)}
+
+let mode='kept',seq=[],pos=0,flipped=false;
+const byKept=()=>C.map((c,i)=>i).sort((a,b)=>TABS.indexOf(C[a].tab)-TABS.indexOf(C[b].tab)||C[a].k-C[b].k);
+const byYear=()=>C.map((c,i)=>i).sort((a,b)=>C[a].y-C[b].y||C[a].k-C[b].k);
+function setMode(m,keep){const cur=seq[pos];mode=m;seq=m==='kept'?byKept():byYear();pos=keep&&cur!=null?seq.indexOf(cur):0;
+  $('mKept').setAttribute('aria-pressed',m==='kept');$('mYear').setAttribute('aria-pressed',m==='year');
+  $('tabs').classList.toggle('gone',m!=='kept');$('tinh').textContent=m==='kept'?'in the tin':'tipped out, by year';
+  flipped=false;draw(true);list()}
+function draw(anim){const c=C[seq[pos]],i=seq[pos];const a=age(c.y),dog=c.y<1960;
+  const F=$('front'),B=$('back');
+  for(const el of [F,B]){el.style.setProperty('--age',a);el.classList.toggle('dog',dog)}
+  const hcls=c.h==='P'?'J':c.h;
+  let body=c.h==='P'?`<div class="slip">${mark(c.f)}</div>`:`<p class="body ${hcls}">${text(c.h,c.f,i*97+13)}</p>`;
+  const notes=c.n.map(([h,s,r,x])=>`<p class="note ${h}" style="--r:${r}deg;--x:${x}">${mark(s)}</p>`).join('');
+  const yr=c.h==='P'?'':`<span class="yr">${c.h==='E'?"'"+String(c.y).slice(2):c.y}</span>`;
+  F.innerHTML=`<div class="ruled"></div>${stains(c.s)}<div class="ttl ${hcls}"><span class="t">${c.h==='J2'?shaky(c.t,i):mark(c.t)}</span>${c.h==='P'||c.h==='J2'||c.h==='K'?'':yr}</div>${body}${notes}`;
+  const bs=c.s?c.s.split('|').slice(0,1).map(p=>{const q=p.split(' ');q[1]=(1-q[1]).toFixed(2);return q.join(' ')}).join('|'):'';
+  B.innerHTML=stains(bs)+(c.b?`<p class="btxt ${c.b[0]}" style="--r:${(((i*37)%5)-2)*.6}deg">${text(c.b[0],c.b[1],i*31+7)}</p>`:'<span class="blank">(nothing on the back)</span>');
+  $('card').classList.toggle('flip',flipped);
+  $('turn').textContent=flipped?'turn back':'turn over';
+  $('count').textContent=mode==='kept'?`${c.tab.toLowerCase()} · ${pos+1} of ${seq.length}`:`${c.y} · ${pos+1} of ${seq.length}`;
+  [...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.tab===c.tab));
+  [...$('list').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+  F.setAttribute('aria-hidden',flipped);B.setAttribute('aria-hidden',!flipped);
+  if(anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const s=$('stage');s.classList.remove('enter');void s.offsetWidth;s.classList.add('enter')}}
+function list(){const L=$('list');let h='',last='';
+  for(const i of seq){const c=C[i];const g=mode==='kept'?c.tab:String(Math.floor(c.y/10)*10)+'s';
+    if(g!==last){h+=`<li class="div">${g}</li>`;last=g}
+    const hc=c.h==='P'?'J':c.h;
+    h+=`<li><button class="${hc}" data-i="${i}" style="--age:${age(c.y)}"><span class="t">${esc(c.t)}</span><span class="y">${c.y}</span></button></li>`}
+  L.innerHTML=h;draw(false)}
+function go(d){const n=pos+d;if(n<0||n>=seq.length)return;pos=n;flipped=false;draw(true)}
+function goTo(i){pos=seq.indexOf(i);flipped=false;draw(true)}
+function turn(){flipped=!flipped;draw(false)}
+$('tabs').innerHTML=TABS.map(t=>`<button data-tab="${t}">${t}</button>`).join('');
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=seq.findIndex(i=>C[i].tab===b.dataset.tab);if(k>=0){pos=k;flipped=false;draw(true)}});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;goTo(+b.dataset.i);
+  const st=$('stage');if(st.getBoundingClientRect().top<0)st.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('turn').onclick=turn;
+$('mKept').onclick=()=>mode!=='kept'&&setMode('kept',true);$('mYear').onclick=()=>mode!=='year'&&setMode('year',true);
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;
+  if(e.key==='ArrowRight'){go(1);e.preventDefault()}else if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}
+  else if((e.key===' '||e.key==='Enter')&&!(e.target.tagName==='BUTTON')){turn();e.preventDefault()}});
+// swipe = next/prev, tap = turn over
+let p0=null;const st=$('stage');
+st.addEventListener('pointerdown',e=>{p0={x:e.clientX,y:e.clientY,t:performance.now()}});
+st.addEventListener('pointerup',e=>{if(!p0)return;const dx=e.clientX-p0.x,dy=e.clientY-p0.y;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4)go(dx<0?1:-1);
+  else if(Math.abs(dx)<8&&Math.abs(dy)<8&&performance.now()-p0.t<500)turn();p0=null});
+st.addEventListener('pointercancel',()=>p0=null);
+setMode('kept',false);
+window.__eggs={C,get seq(){return seq},get pos(){return pos},setMode,go,goTo,turn,draw};
+})();
+</script>
+</body>
+</html>
