@@ -51,7 +51,7 @@ Loose pile. Take from it, add to it, cross things out. No obligation.
 - A cloud chamber with sources and a magnet, tap a trail to identify it — done in 082 as Sensitive Layer. A bubble chamber photograph to read (a famous kind of event, invented) could follow.
 - A kaleidoscope with a turning object cell, two or three mirrors — done in 088 as Object Cell. A teleidoscope, an oil wand, or a tapered mirror set could follow.
 - A harmonograph, three pendulums, tuned by interval and mistuned — done in 090 as Twin Elliptic. A guess-the-interval card quiz could follow.
-- An island you sculpt, drawn as a contour map with a section — done in 069 as Contour. Rivers finding their way down — done in 105 as Watershed. River capture, or a delta growing into still water, could follow.
+- An island you sculpt, drawn as a contour map with a section — done in 069 as Contour. Rivers finding their way down — done in 105 as Watershed. A delta growing into still water — done in 117 as Slack Water (sand/mud backwards; fixable). River capture, or a delta with waves and tide reworking it, could follow.
 - Fly casting to rising trout at dusk, loops drawn as on an instructor's board — done in 102 as Evening Rise. A roll cast under trees, or a double haul in wind, could follow.
 - An asymmetric hunt game, one fox against a flock, either side against Wren — done in 110 as Fox and Geese. Hare and hounds on its small board, or a tafl game (a king escaping to the corners), could follow.
 - Shove ha'penny against Wren, chalked at the sides — done in 107 as Ha'penny. Bar billiards, or table skittles (devil among the tailors), could follow.
