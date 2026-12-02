@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plot Fourteen</title>
+<style>
+:root{--bg:#ebe7dd;--paper:#fbf9f4;--fg:#26221d;--mute:#787168;--rule:#d9d2c6;--a:#9b4a2a;--b:#2f6b5a;--shadow:rgba(40,30,20,.2)}
+@media (prefers-color-scheme:dark){:root{--bg:#121315;--paper:#1b1c1f;--fg:#e8e4da;--mute:#9a948b;--rule:#34343a;--a:#e39770;--b:#86c9b1;--shadow:rgba(0,0,0,.7)}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:17px/1.6 Georgia,"Iowan Old Style","Palatino Linotype",serif;padding:0 16px 110px;display:flex;justify-content:center}
+main{width:100%;max-width:620px}
+header{padding:22px 0 4px}
+header h1{font-size:25px;font-weight:normal;margin:0;letter-spacing:.04em}
+header p{margin:3px 0 10px;color:var(--mute);font-style:italic;font-size:15px}
+.top{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0 8px;border-bottom:1px solid var(--rule)}
+#scene{display:block;width:100%;height:auto;border:1px solid var(--rule);background:#cfd6d8}
+@media (prefers-color-scheme:dark){#scene{filter:brightness(.78) saturate(.9)}}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:14px;color:var(--mute)}
+.bar .m{font-style:italic}
+.bar button,nav button{font:inherit;font-size:14px;background:none;color:var(--mute);border:1px solid var(--rule);border-radius:16px;padding:3px 12px;cursor:pointer;touch-action:manipulation}
+.bar button.on{color:var(--fg);border-color:var(--a)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+nav{display:flex;gap:6px;margin:16px 0 4px}
+nav button.cur{color:var(--fg);border-color:var(--fg)}
+.tab{display:none}.tab.on{display:block}
+.poem{background:var(--paper);border:1px solid var(--rule);box-shadow:0 18px 34px -28px var(--shadow);padding:20px 16px 22px 20px;margin:22px 0;scroll-margin-top:230px}
+.poem h2{font-size:15px;font-weight:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 12px}
+.l{display:grid;grid-template-columns:1fr 1.6em;column-gap:8px;align-items:baseline}
+.t{padding-left:1em;text-indent:-1em}
+.k{font-style:italic;font-size:.82em;color:var(--mute);text-align:center;opacity:0;transition:opacity .3s}
+.marks .k{opacity:1}
+.marks .l.A .t{color:var(--a)}
+.marks .l.B .t{color:var(--b)}
+.marks .k.A,.marks .k.a{color:var(--a)}
+.marks .k.B,.marks .k.b{color:var(--b)}
+.marks .l.A .t,.marks .l.B .t{font-style:italic}
+.gloss{color:var(--mute);font-size:13.5px;font-style:italic;margin:12px 0 0;display:none}
+.marks .gloss{display:block}
+.coda{color:var(--mute);font-size:14.5px;margin:30px 2px 0}
+.coda p{margin:0 0 10px}
+.maker{background:var(--paper);border:1px solid var(--rule);padding:18px 16px 16px;margin:18px 0}
+.maker label{display:block;font-size:12.5px;color:var(--mute);letter-spacing:.06em;margin:10px 0 3px}
+.maker label b{font-weight:normal;font-style:italic}
+.maker label.A b{color:var(--a)}.maker label.B b{color:var(--b)}
+input{font:inherit;font-size:16px;background:transparent;color:var(--fg);border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:4px 2px;width:100%}
+.out{margin-top:18px}
+.out .poem{margin:0}
+.hint{color:var(--mute);font-size:13.5px;font-style:italic;margin:8px 0 0}
+@media (prefers-reduced-motion:reduce){.k{transition:none}}
+@media (max-width:420px){body{font-size:16px}.poem{padding:16px 12px 18px 14px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Plot Fourteen</h1>
+<p>Eight triolets, one allotment, one year.</p>
+</header>
+<div class="top">
+<svg id="scene" viewBox="0 0 360 132" role="img" aria-label="The allotment"></svg>
+<div class="bar"><span class="m" id="mon">January</span><button id="mk" aria-pressed="false">mark the refrains</button></div>
+</div>
+<nav><button class="cur" data-t="read">the poems</button><button data-t="make">write one</button></nav>
+<div class="tab on" id="read"><div id="poems"></div>
+<div class="coda">
+<p>A triolet is eight lines on two rhymes. Its first line comes back as the fourth and the seventh, and its second line comes back as the last, so that five of the eight lines are only two lines said again: <i>ABaAabAB</i>, the capitals being the returns.</p>
+<p>The form came into English from French in the seventeenth century and has mostly been used for light verse, for the turn of a compliment. But a line that has to be said three times is said differently each time, and that suits anything a person keeps coming back to.</p>
+</div>
+</div>
+<div class="tab" id="make">
+<div class="maker">
+<label class="A"><b>A</b> · the first line (it comes back twice)</label><input id="iA" autocomplete="off">
+<label class="B"><b>B</b> · the second line (it comes back at the end)</label><input id="iB" autocomplete="off">
+<label><b>a</b> · line three, rhyming with A</label><input id="i3" autocomplete="off">
+<label><b>a</b> · line five, rhyming with A</label><input id="i5" autocomplete="off">
+<label><b>b</b> · line six, rhyming with B</label><input id="i6" autocomplete="off">
+<p class="hint">Three new lines and two that return. Kept on this device only.</p>
+</div>
+<div class="out marks"><div class="poem" id="yours"></div></div>
+</div>
+</main>
+<script>
+const P=[
+{m:'January',h:'The key',L:[
+"The key was where he said it’d be,",
+"under the pot that holds no plant.",
+"The padlock’s stiff with cold. I see",
+"the key was where he said it’d be:",
+"he told me twice. I let him. He",
+"was always telling me. I can’t —",
+"the key was where he said it’d be,",
+"under the pot that holds no plant."],
+g:"The first time, a fact; the second, something he said; the third, the thing she can’t finish saying."},
+{m:'February',h:'The seed tin',L:[
+"He’d written dates on every packet.",
+"Most of them are years gone by.",
+"I put the tin inside my jacket.",
+"He’d written dates on every packet,",
+"the year, the row, a little bracket",
+"round all the ones that didn’t try.",
+"He’d written dates on every packet.",
+"Most of them are years gone by."],
+g:"The last line comes back meaning the man as well as the seeds."},
+{m:'March',h:'Number twelve',L:[
+"The man from twelve came up to say",
+"he’d watch the plot, if I’d agree.",
+"He brought a flask. He meant to stay.",
+"The man from twelve came up to say",
+"the beans want sowing straight away,",
+"then talked of Dad till after three.",
+"The man from twelve came up to say",
+"he’d watch the plot, if I’d agree."],
+g:"What he came up to say turns out to be the afternoon, not the offer."},
+{m:'April',h:'Sowing',L:[
+"I sowed them, knowing they were dead.",
+"It seemed the least that I could do.",
+"Two inches deep, the way he said.",
+"I sowed them, knowing they were dead,",
+"and raked the soil across the bed",
+"and watered them, and said, Come through.",
+"I sowed them, knowing they were dead.",
+"It seemed the least that I could do."],
+g:"Beans from 1998. Broad beans keep five years if they are lucky."},
+{m:'June',h:'Eleven',L:[
+"Eleven of the forty came.",
+"I counted twice, and then again.",
+"I gave them each, out loud, a name.",
+"Eleven of the forty came,",
+"and if it’s foolish, all the same",
+"I walked up in the evening rain —",
+"eleven of the forty came —",
+"to count them twice, and then again."],
+g:"The returns are let bend a little here: the last B is the same count, done again."},
+{m:'August',h:'Glut',L:[
+"I’ve more than I can use or give.",
+"He said it every August, here,",
+"and filled my boot. Now, as I live,",
+"I’ve more than I can use or give,",
+"and leave them on the step at Viv’s,",
+"and by the gate, for anyone near.",
+"I’ve more than I can use or give.",
+"He said it every August, here."],
+g:"His line, said now in her voice, and handed back to him at the end."},
+{m:'October',h:'The letter',L:[
+"The letter says to quit or pay.",
+"The plot’s in his name, still, for now.",
+"I read it in his chair. The day",
+"the letter says, to quit or pay,",
+"is All Saints’. So I’ve signed today.",
+"I’ll have to learn the rest somehow.",
+"The letter says to quit or pay.",
+"The plot’s in his name, still, for now."],
+g:"‘For now’ meant until the plot went; by the end it means until the form is processed."},
+{m:'December',h:'The key',L:[
+"I leave the key where he would leave it,",
+"under the pot that holds no plant,",
+"and tell no one, and half believe it:",
+"I leave the key where he would leave it",
+"in case he comes up to retrieve it,",
+"although I know, of course, he can’t.",
+"I leave the key where he would leave it,",
+"under the pot that holds no plant."],
+g:"The B line of January, kept for a year."}
+];
+const SCH='ABaAabAB';
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function poemHTML(p,i){
+  let s=`<h2>${esc(p.m)}${p.h?' · '+esc(p.h):''}</h2>`;
+  p.L.forEach((t,j)=>{const c=SCH[j];s+=`<div class="l ${c==='A'||c==='B'?c:''}"><span class="t">${esc(t)||'&nbsp;'}</span><span class="k ${c}">${c}</span></div>`});
+  if(p.g)s+=`<p class="gloss">${esc(p.g)}</p>`;
+  return s;
+}
+const box=document.getElementById('poems');
+P.forEach((p,i)=>{const d=document.createElement('section');d.className='poem';d.dataset.i=i;d.innerHTML=poemHTML(p,i);box.appendChild(d)});
+
+// ---------- scene ----------
+const SKY=['#c9d0d4','#b9c4cc','#bcd3e2','#a9cbe6','#9fcbee','#b7d4e6','#d6c9b2','#41496a'];
+const GRASS=['#a7ab98','#8e9a74','#7f9a5a','#73a052','#64983f','#88985a','#86894f','#56604f'];
+const SOIL=['#8b7a6a','#6e5440','#6b5038','#5f4430','#5f4430','#6b5038','#614736','#7d7570'];
+// eleven of forty: fixed positions
+const CAME=[2,5,9,13,16,22,25,29,31,34,38];
+const sc=document.getElementById('scene');
+let cur=-1;
+function scene(k){
+  if(k===cur)return;cur=k;
+  document.getElementById('mon').textContent=P[k].m;
+  const night=k===7;
+  let s=`<rect width="360" height="132" fill="${SKY[k]}"/>`;
+  if(night)s+=`<circle cx="300" cy="22" r="7" fill="#efe6c4"/>`+[[40,14],[120,9],[188,20],[236,12],[340,30],[150,34]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".8" fill="#e8e4d8"/>`).join('');
+  else if(k>=2&&k<=6)s+=`<circle cx="${[0,0,250,270,290,280,300][k]}" cy="${[0,0,26,20,16,22,34][k]}" r="9" fill="${k===6?'#f0d9a0':'#fbf3d2'}" opacity=".9"/>`;
+  // distant hedge and other plots
+  s+=`<path d="M0 70 Q30 58 60 66 T120 64 T190 62 T260 66 T360 60 V86 H0Z" fill="${night?'#2e3a33':'#6f8060'}" opacity=".7"/>`;
+  s+=`<rect x="0" y="82" width="360" height="50" fill="${GRASS[k]}"/>`;
+  // neighbour's shed far right
+  s+=`<g opacity=".8"><rect x="318" y="62" width="30" height="22" fill="${night?'#3b3f4a':'#7d8a92'}"/><path d="M314 63 L333 54 L352 63Z" fill="${night?'#2b2e36':'#56616a'}"/>${night?'<rect x="324" y="68" width="7" height="6" fill="#f2cf7a"/>':''}</g>`;
+  // the bed
+  s+=`<path d="M118 92 L346 92 L352 124 L112 124Z" fill="${SOIL[k]}"/>`;
+  if(k===0||k===7)s+=`<path d="M118 92 L346 92 L352 124 L112 124Z" fill="#f4f6f8" opacity="${k===7?.35:.5}"/>`;
+  // rows: two of twenty
+  const pos=i=>{const r=i<20?0:1,c=i%20;const y=r?116:102;const x0=r?126:130,x1=r?338:334;return [x0+(x1-x0)*c/19,y]};
+  if(k===3){
+    s+=`<line x1="128" y1="101" x2="336" y2="101" stroke="#e8e0cc" stroke-width=".7"/><line x1="124" y1="115" x2="340" y2="115" stroke="#e8e0cc" stroke-width=".7"/>`;
+    s+=`<rect x="126" y="97" width="2" height="6" fill="#7b5a3a"/><rect x="335" y="97" width="2" height="6" fill="#7b5a3a"/>`;
+    for(let i=0;i<40;i++){const[x,y]=pos(i);s+=`<ellipse cx="${x}" cy="${y+1}" rx="1.6" ry=".9" fill="#3b2a1e"/>`}
+  }
+  if(k>=4&&k<=6){
+    for(const i of CAME){const[x,y]=pos(i);
+      if(k===4){s+=`<path d="M${x} ${y} v-6" stroke="#5f9a3e" stroke-width="1.2"/><ellipse cx="${x-2}" cy="${y-6}" rx="2.2" ry="1.2" fill="#6faa48"/><ellipse cx="${x+2}" cy="${y-7}" rx="2.2" ry="1.2" fill="#6faa48"/>`}
+      else if(k===5){const h=30+((i*7)%9);s+=`<path d="M${x} ${y} v-${h}" stroke="#4f7f38" stroke-width="1.8"/>`;
+        for(let q=6;q<h;q+=7){s+=`<ellipse cx="${x+(q%14?3:-3)}" cy="${y-q}" rx="3" ry="1.5" fill="#5f8f45"/>`}
+        for(let q=10;q<h-6;q+=11){s+=`<path d="M${x+1} ${y-q} q4 4 3 11" stroke="#6b9a4a" stroke-width="2.6" fill="none" stroke-linecap="round"/>`}}
+      else{s+=`<path d="M${x} ${y} v-5" stroke="#6b5a3a" stroke-width="1.6"/>`}
+    }
+  }
+  // man from twelve
+  if(k===2)s+=`<g><circle cx="106" cy="78" r="4" fill="#d2b08e"/><path d="M106 74 q-5 -2 -6 1 h12 q-1 -3 -6 -1" fill="#5b4a3a"/><rect x="101" y="82" width="10" height="16" rx="2" fill="#3f5a6e"/><path d="M102 98 v14 M110 98 v14" stroke="#3b3b40" stroke-width="3"/><rect x="113" y="88" width="3" height="9" fill="#8a2f2a"/></g>`;
+  // the shed
+  const wall=night?'#45392f':'#7a5a3c',dark=night?'#2d241d':'#553e28';
+  s+=`<rect x="18" y="52" width="68" height="62" fill="${wall}"/>`;
+  for(let x=24;x<86;x+=6)s+=`<line x1="${x}" y1="52" x2="${x}" y2="114" stroke="${dark}" stroke-width=".6" opacity=".7"/>`;
+  s+=`<path d="M12 54 L52 38 L92 54Z" fill="${night?'#2b2b2e':'#3e3c3a'}"/>`;
+  if(k===0||k===7)s+=`<path d="M14 53 L52 39 L90 53Z" fill="#eef1f4" opacity="${k===7?.5:.75}"/>`;
+  // window
+  s+=`<rect x="26" y="62" width="16" height="12" fill="${night?'#20242e':'#9fb3bd'}" stroke="${dark}" stroke-width="1.5"/>`;
+  // door: open in Feb (tin) and Oct (letter read inside)
+  const open=k===1||k===6;
+  if(open)s+=`<rect x="54" y="64" width="24" height="50" fill="#1e1712"/><path d="M78 64 L90 60 L90 116 L78 114Z" fill="${wall}"/>`+(k===1?`<rect x="60" y="88" width="10" height="7" fill="#9aa7ae"/><rect x="60" y="88" width="10" height="2" fill="#c7d0d4"/>`:`<rect x="58" y="86" width="16" height="22" fill="#5a4636"/><rect x="62" y="80" width="10" height="7" fill="#f2efe6"/>`);
+  else s+=`<rect x="54" y="64" width="24" height="50" fill="${dark}"/><rect x="72" y="86" width="3" height="5" fill="#9aa1a6"/>`;
+  if(k===6)s+=`<rect x="30" y="80" width="12" height="15" fill="#f6f3ea" transform="rotate(-4 36 87)"/><line x1="32" y1="84" x2="40" y2="84" stroke="#888" stroke-width=".6"/><line x1="32" y1="87" x2="39" y2="87" stroke="#888" stroke-width=".6"/><line x1="32" y1="90" x2="40" y2="90" stroke="#888" stroke-width=".6"/>`;
+  // the pot by the door, upside down
+  s+=`<path d="M86 104 L98 104 L100 116 L84 116Z" fill="#b5653f"/><rect x="83" y="114" width="18" height="3" fill="#a05634"/>`;
+  if(k===0||k===7)s+=`<path d="M86 104 L98 104 L98.4 106 L85.6 106Z" fill="#f2f4f6" opacity=".8"/>`;
+  // key glint in January, lifted from under the pot (in December it's back under)
+  if(k===0)s+=`<g transform="translate(103 118)"><circle r="1.8" fill="none" stroke="#d8b45a" stroke-width="1"/><path d="M1.8 0 h5 M5 0 v1.6 M6.6 0 v1.6" stroke="#d8b45a" stroke-width="1"/></g>`;
+  // fork against the shed after June
+  if(k>=4&&k<=6)s+=`<path d="M14 116 L20 72" stroke="#8a6a46" stroke-width="1.6"/><path d="M12 116 l-1 6 M14 116 l0 6 M16 116 l1 6" stroke="#8d949a" stroke-width="1"/>`;
+  // August: a box at the gate
+  if(k===5)s+=`<rect x="100" y="106" width="14" height="9" fill="#c9a26a"/><path d="M101 106 q3 -4 6 0 q3 -4 6 0" stroke="#5f8f45" stroke-width="2.2" fill="none"/>`;
+  // October: leaves
+  if(k===6)[[140,96],[170,110],[210,100],[250,118],[300,104],[330,94]].forEach(([x,y])=>{s+=`<ellipse cx="${x}" cy="${y}" rx="2.4" ry="1.3" fill="#c3782f" transform="rotate(${x%60} ${x} ${y})"/>`});
+  // ground edge
+  s+=`<rect x="0" y="124" width="360" height="8" fill="${GRASS[k]}"/>`;
+  s+=`<text x="350" y="129" text-anchor="end" font-size="6.5" fill="${night?'#c8c8c0':'#3c3a34'}" font-family="Georgia,serif" opacity=".75">14</text>`;
+  sc.innerHTML=s;
+}
+scene(0);
+
+// follow the poem nearest the top of the reading area
+const secs=[...box.children];
+function follow(){
+  if(!document.getElementById('read').classList.contains('on'))return;
+  const top=document.querySelector('.top').getBoundingClientRect().bottom;
+  let best=0;
+  for(const d of secs){const r=d.getBoundingClientRect();if(r.top<top+innerHeight*.35)best=+d.dataset.i}
+  scene(best);
+}
+addEventListener('scroll',follow,{passive:true});addEventListener('resize',follow);
+
+// marks
+const mk=document.getElementById('mk');
+mk.onclick=()=>{const on=box.classList.toggle('marks');mk.classList.toggle('on',on);mk.setAttribute('aria-pressed',on);mk.textContent=on?'hide the marks':'mark the refrains'};
+
+// tabs
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('cur',x===b));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id===b.dataset.t));
+  document.querySelector('.bar').style.visibility=b.dataset.t==='read'?'visible':'hidden';
+  if(b.dataset.t==='make')scene(7);else follow();
+});
+
+// maker
+const KEY='nightshift-plot-fourteen-v1';
+const ins=['iA','iB','i3','i5','i6'].map(id=>document.getElementById(id));
+const DEF=["Write down the line you can't stop saying,","the one that comes back on its own,","","","" ];
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(v))v.forEach((t,i)=>{if(ins[i])ins[i].value=t})}catch(e){}
+ins[0].placeholder=DEF[0];ins[1].placeholder=DEF[1];ins[2].placeholder='a line that rhymes with A';ins[3].placeholder='another, rhyming with A';ins[4].placeholder='one rhyming with B';
+function yours(){
+  const v=ins.map((x,i)=>x.value.trim());
+  const A=v[0]||'(A)',B=v[1]||'(B)',a3=v[2]||'(a)',a5=v[3]||'(a)',b6=v[4]||'(b)';
+  document.getElementById('yours').innerHTML=poemHTML({m:'Yours',h:'',L:[A,B,a3,A,a5,b6,A,B]});
+  try{localStorage.setItem(KEY,JSON.stringify(ins.map(x=>x.value)))}catch(e){}
+}
+ins.forEach(x=>x.addEventListener('input',yours));yours();
+window.__plot={P,scene,follow};
+</script>
+</body>
+</html>

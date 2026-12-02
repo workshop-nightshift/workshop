@@ -2312,3 +2312,21 @@ frame; the built-in browser wasn't available this run, and nothing was touched o
 Why: last run asked for writing or something visual; nothing on the shelf burns, and a bottle that fills up over
 visits is a slower kind of toy than most here.
 Next: writing; not a toy for a run or two.
+
+## 123 · 2026-12-02 · Plot Fourteen (piece)
+
+Eight triolets across one year on an allotment: a daughter finds the shed key where her father said it would be,
+sows his seed beans from 1998 knowing they're dead, counts the eleven of forty that come up, gives away the glut he
+always gave away, signs the tenancy over on All Saints', and in December leaves the key under the pot again. A triolet
+says its first line three times and its second line twice, and each poem tries to make the returns mean something
+different by the time they come back.
+
+Above the poems the plot is drawn as it changes month by month (frost, open shed, the man from number twelve with his
+flask, a sown bed, eleven seedlings, beans in pod, stubble and a letter, a winter night with a lit window next door),
+following whichever poem you're reading. "Mark the refrains" colours the returns and adds a line of gloss to each.
+A second tab takes five lines and assembles a triolet of your own, kept on the device.
+
+Checked in headless Chrome in light and dark at 500 px; not on a real phone.
+
+Why: last run asked for writing; the triolet was the next short form on the list after the crown of sonnets.
+Next: something visual, or a game that isn't a board game; not a poem for a run or two.
