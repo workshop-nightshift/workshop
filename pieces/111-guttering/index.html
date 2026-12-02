@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guttering</title>
+<style>
+:root{--bg:#e6ddcf;--fg:#211c17;--mute:#6f665a;--line:#c6baa6;--hi:#9b3a22}
+@media (prefers-color-scheme:dark){:root{--bg:#120e0b;--fg:#e9e1d5;--mute:#9a9084;--line:#352d25;--hi:#e39a5e}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:15px/1.5 Georgia,"Iowan Old Style",serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:14px 12px 76px}
+main{width:100%;max-width:600px}
+h1{font-size:22px;font-weight:normal;margin:0 4px;letter-spacing:.02em}
+.sub{color:var(--mute);margin:2px 4px 10px;font-style:italic}
+#wrap{display:flex;justify-content:center}
+canvas{display:block;touch-action:pan-y;cursor:crosshair;max-width:100%;border-radius:4px}
+#cap{min-height:3em;margin:10px 4px 2px}
+.row{display:flex;gap:7px;flex-wrap:wrap;margin:8px 4px 0;align-items:center}
+.row .lab{color:var(--mute);font-size:13px;margin-right:2px;min-width:5.6em}
+button.b{font:inherit;font-size:14px;color:var(--fg);background:none;border:1px solid var(--line);border-radius:4px;padding:3px 10px;cursor:pointer}
+button.b[aria-pressed="true"]{border-color:var(--hi);color:var(--hi)}
+button.b:focus-visible,button.sw:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+button.sw{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+button.sw[aria-pressed="true"]{border-color:var(--hi);box-shadow:0 0 0 2px var(--bg) inset}
+button.sw.rot{background:conic-gradient(#b3262e,#d9852b,#e8c25a,#2f6b3a,#2b4f8a,#6b3a7a,#b3262e)}
+#log{margin:16px 4px 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
+#log li{display:flex;gap:8px;align-items:center;padding:1px 0}
+#log i{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+details{margin:16px 4px 0;color:var(--mute);font-size:14px}
+summary{cursor:pointer}
+details p{margin:.6em 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Guttering</h1>
+  <p class="sub">A bottle on the table and a candle in its neck. Every evening leaves its wax.</p>
+  <div id="wrap"><canvas id="cv" aria-label="A green wine bottle with a lit candle in its neck. Hold a hand beside the flame to make a draught; tap the flame to blow it out or light it."></canvas></div>
+  <p id="cap" aria-live="polite">&nbsp;</p>
+  <div class="row"><span class="lab">time runs</span>
+    <button class="b" data-sp="60">×60</button>
+    <button class="b" data-sp="300">×300</button>
+    <button class="b" data-sp="1200">×1200</button>
+  </div>
+  <div class="row"><span class="lab">the room</span>
+    <button class="b" id="door" aria-pressed="false">door ajar</button>
+    <button class="b" id="newc">new candle now</button>
+  </div>
+  <div class="row" id="sws"><span class="lab">next candle</span></div>
+  <ul id="log"></ul>
+  <div class="row"><button class="b" id="fresh">a clean bottle</button></div>
+  <details>
+    <summary>How the wax runs</summary>
+    <p>The flame melts the top of the candle into a shallow pool. The rim melts more slowly than the middle, so the
+    candle burns down inside a cup of its own wax. While the rim stands higher than the pool, nothing runs. Where it
+    melts lowest, the pool spills over, and a runnel opens that the next spills follow.</p>
+    <p>A draught leans the flame over and melts the rim on the side away from the draught: hold a hand (or a finger)
+    beside the flame. With the door ajar the gusts come on their own.</p>
+    <p>A run of wax follows the steepest way down, so on a cylinder it goes straight down and on the bottle it fans out
+    along the lines from the neck to the belly. On the shoulder, where the glass is nearly level, it slows and fattens;
+    it stops where it has cooled or run out of wax, in a bead. A new candle goes in when the old one is down to the neck,
+    and the bottle keeps everything, on this device, until you clean it.</p>
+  </details>
+</main>
+<script>
+(()=>{
+"use strict";
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const cap=document.getElementById('cap'),logEl=document.getElementById('log');
+const dark=matchMedia('(prefers-color-scheme: dark)');
+
+// ---------- world (cm). x right from bottle axis, y up from table. view x∈[-13,13], y∈[-3,49]
+const XW=26,YT=49,YB=-3,YH=YT-YB,P=20; // P: offscreen px per cm
+const OW=XW*P,OH=YH*P;
+const NECK=28,R=1.05,L=17,N=48,BURN=2.1; // neck top, candle radius, length, rim cells, cm/h
+const prof=[[0,4.1],[0.5,5.5],[2.3,6.5],[5.5,6.95],[9,6.75],[12,5.9],[14.2,4.3],[16,2.7],[17.6,1.75],[19,1.42],[26.4,1.3],[26.8,1.6],[27.6,1.62],[28,1.38]];
+// monotone cubic (Fritsch–Carlson)
+const PX=prof.map(p=>p[0]),PY=prof.map(p=>p[1]),PM=(()=>{const n=PX.length,d=[],m=[];
+  for(let i=0;i<n-1;i++)d.push((PY[i+1]-PY[i])/(PX[i+1]-PX[i]));
+  m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2;
+  for(let i=0;i<n-1;i++){if(d[i]===0){m[i]=m[i+1]=0;continue}const a=m[i]/d[i],b=m[i+1]/d[i],h=a*a+b*b;if(h>9){const t=3/Math.sqrt(h);m[i]=t*a*d[i];m[i+1]=t*b*d[i]}}
+  return m})();
+function br(y){ // bottle radius at height y
+  if(y<=0)return PY[0];if(y>=NECK)return PY[PY.length-1];
+  let i=0;while(PX[i+1]<y)i++;
+  const h=PX[i+1]-PX[i],t=(y-PX[i])/h,t2=t*t,t3=t2*t;
+  return (2*t3-3*t2+1)*PY[i]+(t3-2*t2+t)*h*PM[i]+(-2*t3+3*t2)*PY[i+1]+(t3-t2)*h*PM[i+1];
+}
+const ox=x=>(x+XW/2)*P, oy=y=>(YT-y)*P;
+
+// ---------- candles
+const COLS=[
+ {n:'white',c:[238,232,218]},{n:'beeswax',c:[226,176,74]},{n:'red',c:[176,36,44]},
+ {n:'orange',c:[214,120,38]},{n:'green',c:[46,108,60]},{n:'blue',c:[42,78,140]},
+ {n:'purple',c:[106,58,124]},{n:'black',c:[40,36,38]}];
+const ROT=[2,3,1,4,0,5,6,2,4,5,3,7];
+const rgb=(c,k=1,a=1)=>`rgba(${Math.round(Math.min(255,c[0]*k))},${Math.round(Math.min(255,c[1]*k))},${Math.round(Math.min(255,c[2]*k))},${a})`;
+const lift=(c,t)=>c.map(v=>v+(255-v)*t);
+
+// ---------- layers
+const bl=document.createElement('canvas');bl.width=OW;bl.height=OH;const bx=bl.getContext('2d'); // bottle wax (kept)
+const cl=document.createElement('canvas');cl.width=OW;cl.height=OH;const cx2=cl.getContext('2d'); // candle wax
+
+// ---------- state
+const KEY='nightshift-guttering-v1';
+let S={evening:0,log:[],next:-1,rotI:0};
+let speed=300,door=false;
+let cand; // current candle
+let drips=[],smoke=[],gust={s:0,t:0,next:4},hand={s:0,dir:1,on:false},tRealSince=0,endWait=0;
+function newCandle(){
+  let ci;if(S.next<0){ci=ROT[S.rotI%ROT.length];S.rotI++}else ci=S.next;
+  S.evening=((S.log[0]&&S.log[0].n)||0)+1;
+  const harm=[];for(let k=1;k<=3;k++)harm.push({a:(Math.random()-.5)*.6,b:(Math.random()-.5)*.6});
+  cand={ci,T:NECK+L,wall:new Float32Array(N),spill:new Float32Array(N),p:0,on:true,lit:true,h:0,drips:0,harm,flick:0,ended:false,solid:0};
+  cx2.clearRect(0,0,OW,OH);
+  coat.fill(0,Math.floor(NECK*4)*CP);
+  endWait=0;
+}
+function harmAt(phi){let s=0;cand.harm.forEach((h,k)=>{s+=h.a*Math.cos((k+1)*phi)+h.b*Math.sin((k+1)*phi)});return s}
+
+// ---------- simulation (hours)
+function sim(dh,draught,dir){
+  const c=cand;if(!c.on){return}
+  c.h+=dh;c.T-=BURN*dh;
+  // wander the rim's irregularity
+  const sd=Math.sqrt(dh);
+  c.harm.forEach((h,k)=>{h.a+=(Math.random()-.5)*1.1*sd-h.a*dh*.6;h.b+=(Math.random()-.5)*1.1*sd-h.b*dh*.6});
+  const pw=dir>0?Math.PI/2:-Math.PI/2;
+  let gain=0;
+  for(let i=0;i<N;i++){
+    const phi=i/N*2*Math.PI;
+    c.wall[i]+=BURN*dh;
+    const cw=Math.max(0,Math.cos(phi-pw));
+    const melt=BURN*(.86+.32*harmAt(phi))+draught*BURN*2.6*cw*cw;
+    const m=Math.min(c.wall[i],Math.max(0,melt)*dh);
+    c.wall[i]-=m;gain+=m;
+    if(c.wall[i]>.75)c.wall[i]=.75;
+  }
+  c.p+=gain*.6/(R*N)+BURN*dh*.14*draught-.97*dh;
+  if(c.p<0)c.p=0;
+  // spill where the rim is lowest
+  for(let guard=0;guard<4;guard++){
+    let j=0;for(let i=1;i<N;i++)if(c.wall[i]<c.wall[j])j=i;
+    if(c.p<=c.wall[j]+.004)break;
+    const s=c.p-c.wall[j];c.p=c.wall[j];
+    c.spill[j]+=s*Math.PI*R*R;
+    c.wall[j]=Math.max(0,c.wall[j]-s*.25);
+    c.wall[(j+1)%N]=Math.max(0,c.wall[(j+1)%N]-s*.1);c.wall[(j+N-1)%N]=Math.max(0,c.wall[(j+N-1)%N]-s*.1);
+  }
+  for(let i=0;i<N;i++){
+    if(c.spill[i]>=.08){
+      spawn(i/N*2*Math.PI+(Math.random()-.5)*.08,c.T+c.wall[i],Math.min(c.spill[i],.5));
+      c.spill[i]=0;c.drips++;
+    }
+  }
+  if(c.T<=NECK+.35){ // down to the neck: the flame drowns
+    c.on=false;c.lit=false;c.ended=true;puff(1.4);
+    S.log.unshift({n:S.evening,ci:c.ci,h:c.h,d:c.drips});S.log=S.log.slice(0,40);
+    save();
+  }
+}
+function spawn(phi,y,m){
+  if(drips.length>90)return;
+  drips.push({phi,y,m,m0:m,v:0,ci:cand.ci,last:null,age:0});
+}
+function surfR(y){return (y>NECK&&cand&&y<=cand.T+2)?R:br(y)}
+const CP=96,CY=200,coat=new Float32Array(CP*CY);
+const cIdx=(phi,y)=>{const i=((Math.round(phi/(2*Math.PI)*CP)%CP)+CP)%CP,j=Math.max(0,Math.min(CY-1,Math.floor(y*4)));return j*CP+i};
+function stepDrips(dt){
+  for(let k=drips.length-1;k>=0;k--){
+    const d=drips[k];d.age+=dt;
+    let rem=dt;
+    while(rem>0){
+      const st=Math.min(rem,.012);rem-=st;
+      const r=surfR(d.y),r2=surfR(d.y-.05),slope=(r-r2)/.05; // dr/dy
+      const kk=1/(1+slope*slope);
+      const vt=(2.2+9*Math.sqrt(d.m))*kk*(slope>0.25?1.3:1);
+      d.v+= (vt-d.v)*Math.min(1,st*6);
+      const dy=d.v*st;d.y-=dy;
+      const ds=dy*Math.sqrt(1+slope*slope);
+      const ci=cIdx(d.phi,d.y),f=1/(1+.4*coat[ci]);
+      d.m-=f*(ds*(.004+.08*d.m)+d.m*.045*st+(slope>0.25?ds*.02:0));
+      coat[ci]=Math.min(3,coat[ci]+ds*2.5);
+      const done=d.m<.006||d.y<.3;
+      mark(d,done);
+      if(done){drips.splice(k,1);break}
+    }
+  }
+}
+function mark(d,done){
+  const r=surfR(d.y),s=Math.sin(d.phi),c=Math.cos(d.phi);
+  if(c<-.08)return;
+  const rad=(.15+.55*Math.sqrt(Math.max(d.m,0)))*(done?1.35:1);
+  const x=(r+rad*.35)*s,y=d.y-(done?rad*.4:0);
+  const onCandle=d.y>NECK;
+  const g=onCandle?cx2:bx;
+  const col=COLS[d.ci].c,l=.5+.5*Math.max(0,c)*.9+.1;
+  const px=ox(x),py=oy(y),pr=rad*P*(.55+.45*Math.max(.15,c));
+  const pry=rad*P;
+  g.fillStyle=rgb(col,l*.62,.9);
+  g.beginPath();g.ellipse(px+pr*.08,py+pry*.06,pr*1.1,pry*1.08,0,0,7);g.fill();
+  g.fillStyle=rgb(col,l,.96);
+  g.beginPath();g.ellipse(px,py,pr,pry,0,0,7);g.fill();
+  g.fillStyle=rgb(lift(col,.45),l*1.05,.32);
+  g.beginPath();g.ellipse(px-pr*.32,py-pry*.25,pr*.42,pry*.5,0,0,7);g.fill();
+}
+
+// ---------- drawing
+let W=0,H=0,SC=1,DPR=1;
+function size(){
+  const wrap=document.getElementById('wrap');
+  const maxW=Math.min(wrap.clientWidth||560,560),maxH=Math.max(420,innerHeight*.84);
+  SC=Math.min(maxW/XW,maxH/YH);
+  W=Math.round(XW*SC);H=Math.round(YH*SC);DPR=Math.min(2,devicePixelRatio||1);
+  cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
+}
+const sx=x=>(x+XW/2)*SC, sy=y=>(YT-y)*SC;
+function bottlePath(g,y0,y1){
+  g.beginPath();
+  for(let y=y0;y<=y1+1e-6;y+=.2)g.lineTo(sx(-br(y)),sy(y));
+  for(let y=y1;y>=y0-1e-6;y-=.2)g.lineTo(sx(br(y)),sy(y));
+  g.closePath();
+}
+function rimY(phi){const i=Math.round((phi/(2*Math.PI))*N+N*4)%N;return cand.T+cand.wall[i]}
+function frame(g,t,isDark,fl){
+  const c=cand,col=COLS[c.ci].c;
+  const fx=0,fy=c.T+c.p+.55;
+  // room
+  g.fillStyle=isDark?'#17110d':'#d9cbb6';g.fillRect(0,0,W,H);
+  const ty=sy(0);
+  const tg=g.createLinearGradient(0,ty,0,H);
+  tg.addColorStop(0,isDark?'#3a2617':'#a9845c');tg.addColorStop(1,isDark?'#1d130c':'#8a6844');
+  g.fillStyle=tg;g.fillRect(0,ty,W,H-ty);
+  // shadow
+  g.fillStyle=isDark?'rgba(0,0,0,.55)':'rgba(40,24,10,.28)';
+  g.beginPath();g.ellipse(sx(.6),ty+SC*.25,SC*8.2,SC*.9,0,0,7);g.fill();
+  // glass
+  bottlePath(g,0,NECK);
+  const gg=g.createLinearGradient(sx(-7),0,sx(7),0);
+  gg.addColorStop(0,'#08170d');gg.addColorStop(.3,'#1a4a2a');gg.addColorStop(.55,'#245e36');gg.addColorStop(1,'#061009');
+  g.fillStyle=gg;g.fill();
+  // base kick and glass edge
+  g.strokeStyle='rgba(120,190,140,.18)';g.lineWidth=Math.max(1,SC*.12);g.stroke();
+  // highlight streak
+  g.save();bottlePath(g,0,NECK);g.clip();
+  g.fillStyle='rgba(235,255,240,.13)';
+  g.beginPath();for(let y=1;y<=26;y+=.3)g.lineTo(sx(-br(y)*.66),sy(y));for(let y=26;y>=1;y-=.3)g.lineTo(sx(-br(y)*.5),sy(y));g.fill();
+  if(c.lit){ // flame mirrored in the shoulder
+    g.fillStyle=`rgba(255,214,150,${.35+.1*fl})`;
+    g.beginPath();g.ellipse(sx(br(15.2)*.32),sy(15.2),SC*.22,SC*.5,.3,0,7);g.fill();
+    g.fillStyle=`rgba(255,200,130,.12)`;
+    g.beginPath();g.ellipse(sx(br(8)*.42),sy(8),SC*.5,SC*2.6,0,0,7);g.fill();
+  }
+  g.restore();
+  // candle body
+  const Rp=R;
+  const e=.22*R;
+  const top=phi=>rimY(phi)-e*Math.cos(phi);
+  g.beginPath();g.moveTo(sx(-Rp),sy(NECK-.6));
+  for(let a=-Math.PI/2;a<=Math.PI/2+1e-6;a+=Math.PI/24)g.lineTo(sx(Rp*Math.sin(a)),sy(top(a)));
+  g.lineTo(sx(Rp),sy(NECK-.6));g.closePath();
+  const cg=g.createLinearGradient(sx(-Rp),0,sx(Rp),0);
+  cg.addColorStop(0,rgb(col,.62));cg.addColorStop(.35,rgb(col,1.02));cg.addColorStop(.6,rgb(col,.95));cg.addColorStop(1,rgb(col,.55));
+  g.fillStyle=cg;g.fill();
+  // candle's own drips, clipped to what is left of it
+  g.save();
+  g.beginPath();g.rect(sx(-Rp-.7),sy(c.T+.2),(2*Rp+1.4)*SC,sy(NECK-1)-sy(c.T+.2));g.clip();
+  g.drawImage(cl,0,0,W,H);g.restore();
+  // rim top (the wall seen from above)
+  g.beginPath();
+  for(let a=0;a<=2*Math.PI+1e-6;a+=Math.PI/24)g.lineTo(sx(Rp*Math.sin(a)),sy(top(a)));
+  g.closePath();g.fillStyle=rgb(lift(col,.12),.95);g.fill();
+  // pool / hollow
+  const pr=Rp*.84;
+  g.beginPath();g.ellipse(sx(0),sy(c.T+c.p),pr*SC,e*.84*SC,0,0,7);
+  if(c.p>.02&&c.lit){const pg=g.createRadialGradient(sx(0),sy(c.T+c.p),0,sx(0),sy(c.T+c.p),pr*SC);
+    pg.addColorStop(0,rgb(lift(col,.5),1.1,.95));pg.addColorStop(1,rgb(col,.85,.95));g.fillStyle=pg}
+  else g.fillStyle=rgb(col,.8);
+  g.fill();
+  // lip of the bottle in front of the candle's foot
+  g.save();bottlePath(g,26.2,NECK);g.fillStyle=gg;g.fill();
+  g.fillStyle='rgba(230,255,235,.12)';g.fillRect(sx(-1.25),sy(27.5),SC*.25,SC*1.1);g.restore();
+  // bottle's wax
+  g.drawImage(bl,0,0,W,H);
+  // wick
+  const wt=fy+.05;
+  g.strokeStyle=isDark?'#120c08':'#1d140e';g.lineWidth=Math.max(1.2,SC*.09);g.lineCap='round';
+  g.beginPath();g.moveTo(sx(0),sy(c.T+c.p-.1));g.quadraticCurveTo(sx(0),sy(wt),sx(fl*.1+.12),sy(wt+.05));g.stroke();
+  // the room's dark, the flame's light
+  const lx=sx(fx),ly=sy(fy+1);
+  if(c.lit){
+    const vg=g.createRadialGradient(lx,ly,SC*2,lx,ly,SC*34);
+    vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(.45,isDark?'rgba(6,3,2,.45)':'rgba(40,24,12,.12)');vg.addColorStop(1,isDark?"rgba(4,2,1,.7)":'rgba(40,24,12,.34)');
+    g.fillStyle=vg;g.fillRect(0,0,W,H);
+    g.save();g.globalCompositeOperation='lighter';
+    const gl=g.createRadialGradient(lx,ly,0,lx,ly,SC*(15+fl));
+    gl.addColorStop(0,`rgba(255,170,80,${isDark?.34:.2})`);gl.addColorStop(.25,`rgba(255,140,60,${isDark?.12:.07})`);gl.addColorStop(1,'rgba(255,120,40,0)');
+    g.fillStyle=gl;g.fillRect(0,0,W,H);g.restore();
+    drawFlame(g,fx,fy,fl);
+  }else{
+    g.fillStyle=isDark?'rgba(3,2,1,.8)':'rgba(30,20,12,.4)';g.fillRect(0,0,W,H);
+    if(!c.ended){ // ember on the wick
+      g.fillStyle=`rgba(255,110,40,${Math.max(0,.9-c.solid*.8)})`;g.beginPath();g.arc(sx(.12),sy(wt+.05),SC*.07,0,7);g.fill();
+    }
+  }
+  // smoke
+  for(const s of smoke){
+    g.fillStyle=isDark?`rgba(180,175,170,${s.a*.22})`:`rgba(90,85,80,${s.a*.25})`;
+    g.beginPath();g.arc(sx(s.x),sy(s.y),SC*s.r,0,7);g.fill();
+  }
+}
+let tilt=0;
+function drawFlame(g,x,y,fl){
+  const hgt=2.5*(1+.08*fl)*(1-.25*Math.abs(tilt)), w=.36*(1+.04*fl);
+  const tx=x+tilt*hgt*.9+fl*.04, tyy=y+hgt*(1-.35*Math.abs(tilt));
+  const bx0=sx(x),by0=sy(y-.15);
+  g.save();
+  const path=()=>{g.beginPath();g.moveTo(sx(tx),sy(tyy));
+    g.bezierCurveTo(sx(x+w*1.5+tilt*.6),sy(y+hgt*.55),sx(x+w*1.3),sy(y-.25),bx0,by0+SC*.12);
+    g.bezierCurveTo(sx(x-w*1.3),sy(y-.25),sx(x-w*1.5+tilt*.6),sy(y+hgt*.55),sx(tx),sy(tyy));g.closePath()};
+  path();
+  const fg=g.createLinearGradient(0,sy(y-.2),0,sy(tyy));
+  fg.addColorStop(0,'rgba(90,120,255,.75)');fg.addColorStop(.12,'rgba(255,190,90,.9)');fg.addColorStop(.45,'rgba(255,236,180,1)');fg.addColorStop(.85,'rgba(255,170,70,.9)');fg.addColorStop(1,'rgba(255,120,40,.2)');
+  g.fillStyle=fg;g.shadowColor='rgba(255,160,60,.8)';g.shadowBlur=SC*.8;g.fill();
+  g.shadowBlur=0;
+  // dark heart round the wick
+  g.fillStyle='rgba(120,60,30,.55)';
+  g.beginPath();g.ellipse(sx(x+tilt*.2),sy(y+.35),w*.42*SC,.45*SC,0,0,7);g.fill();
+  g.restore();
+}
+function puff(n){for(let i=0;i<30*n;i++)smoke.push({x:.1,y:cand.T+cand.p+.7,vx:(Math.random()-.5)*.6,vy:1.2+Math.random()*1.6,r:.08+Math.random()*.1,a:1,ph:Math.random()*6,del:i*.045})}
+
+// ---------- caption
+function clock(h){const m=Math.round((18+h)*60)%(24*60);let hh=Math.floor(m/60),mm=m%60;const pm=hh>=12&&hh<24;hh=hh%12||12;
+  return `${hh}:${String(mm).padStart(2,'0')} ${pm?'pm':'am'}`}
+function caption(){
+  const c=cand,cn=COLS[c.ci].n;
+  let s;
+  if(c.ended)s=`Evening ${S.evening}: the ${cn} candle is down to the neck and drowns in its own wax at ${clock(c.h)}. ${c.drips} ${c.drips==1?'run':'runs'} of wax.`;
+  else if(!c.lit)s=`Evening ${S.evening}, ${clock(c.h)}. Blown out; the pool sets in the cup. Tap the wick to light it again.`;
+  else s=`Evening ${S.evening}, ${clock(c.h)}. A ${cn} candle, ${Math.max(0,(c.T-NECK)).toFixed(1)} cm left above the neck; ${c.drips} ${c.drips==1?'run':'runs'} of wax so far.${(hand.s>.15||gust.s>.15)?' The flame leans in the draught.':''}`;
+  if(cap.textContent!==s)cap.textContent=s;
+}
+function renderLog(){
+  logEl.innerHTML='';
+  S.log.slice(0,12).forEach(e=>{const li=document.createElement('li');const i=document.createElement('i');i.style.background=rgb(COLS[e.ci].c);
+    li.append(i,`Evening ${e.n}: ${COLS[e.ci].n}, ${Math.floor(e.h)} h ${String(Math.round((e.h%1)*60)).padStart(2,'0')} m, ${e.d} ${e.d==1?'run':'runs'}`);logEl.append(li)});
+}
+
+// ---------- persistence
+function save(){try{localStorage.setItem(KEY,JSON.stringify({S,img:bl.toDataURL('image/png'),coat:Array.from(coat.subarray(0,Math.floor(NECK*4)*CP),v=>Math.round(v*10))}))}catch(e){}renderLog()}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(!j)return Promise.resolve();
+  if(j.S){S=Object.assign(S,j.S)}
+  if(j.coat)j.coat.forEach((v,i)=>{coat[i]=v/10});
+  return new Promise(res=>{if(!j.img)return res();const im=new Image();im.onload=()=>{bx.drawImage(im,0,0);res()};im.onerror=res;im.src=j.img})}catch(e){return Promise.resolve()}}
+
+// ---------- input
+function world(ev){const r=cv.getBoundingClientRect();const X=(ev.clientX-r.left)/SC-XW/2,Y=YT-(ev.clientY-r.top)/SC;return{X,Y}}
+function handAt(ev){
+  const {X,Y}=world(ev),fy=cand.T+cand.p+1.5;
+  const dx=X,dy=Y-fy;
+  if(Math.abs(dy)<7&&Math.abs(dx)<10&&Math.abs(dx)>.6){hand.on=true;hand.tgt=Math.min(1,1.25-Math.abs(dx)/8)*(1-Math.abs(dy)/9);hand.dir=dx>0?-1:1}
+  else hand.on=false;
+}
+cv.addEventListener('pointermove',e=>{handAt(e)});
+cv.addEventListener('pointerleave',()=>{hand.on=false});
+cv.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')hand.on=false});
+cv.addEventListener('pointercancel',()=>{hand.on=false});
+cv.addEventListener('pointerdown',e=>{
+  const {X,Y}=world(e),fy=cand.T+cand.p+1.4;
+  if(Math.abs(X)<1.1&&Math.abs(Y-fy)<2.2&&!cand.ended){
+    if(cand.lit){cand.lit=false;cand.on=false;cand.solid=0;puff(1)}else{cand.lit=true;cand.on=true}
+    hand.on=false;return;
+  }
+  handAt(e);
+});
+document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.sp;syncButtons()}));
+document.getElementById('door').addEventListener('click',()=>{door=!door;syncButtons()});
+document.getElementById('newc').addEventListener('click',()=>{if(!cand.ended){S.log.unshift({n:S.evening,ci:cand.ci,h:cand.h,d:cand.drips});S.log=S.log.slice(0,40)}save();newCandle();drips=drips.filter(d=>d.y<NECK)});
+let freshArm=0;const fresh=document.getElementById('fresh');
+fresh.addEventListener('click',()=>{
+  if(Date.now()-freshArm>4000){freshArm=Date.now();fresh.textContent='scrape it all off?';setTimeout(()=>{fresh.textContent='a clean bottle'},4000);return}
+  bx.clearRect(0,0,OW,OH);coat.fill(0);drips=[];S.log=[];S.evening=0;fresh.textContent='a clean bottle';freshArm=0;newCandle();save();
+});
+const sws=document.getElementById('sws');
+const rot=document.createElement('button');rot.className='sw rot';rot.title='take turns';rot.setAttribute('aria-label','take turns');rot.dataset.ci=-1;sws.append(rot);
+COLS.forEach((c,i)=>{const b=document.createElement('button');b.className='sw';b.style.background=rgb(c.c);b.title=c.n;b.setAttribute('aria-label',c.n);b.dataset.ci=i;sws.append(b)});
+sws.addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;S.next=+b.dataset.ci;syncButtons();save()});
+function syncButtons(){
+  document.querySelectorAll('[data-sp]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sp===speed));
+  document.getElementById('door').setAttribute('aria-pressed',door);
+  sws.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ci===S.next));
+}
+
+// ---------- loop
+let last=0,saveT=0,fl=0,flv=0;
+function tick(now){
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  // draught: a hand and the door
+  hand.s+=((hand.on?hand.tgt:0)-hand.s)*Math.min(1,dt*(hand.on?4:1.6));
+  if(door){gust.next-=dt;if(gust.next<=0&&gust.t<=0){gust.t=1+Math.random()*3.5;gust.tgt=.35+Math.random()*.6;gust.next=gust.t+2+Math.random()*7}}
+  if(gust.t>0){gust.t-=dt;gust.s+=(gust.tgt-gust.s)*Math.min(1,dt*3)}else gust.s+=(0-gust.s)*Math.min(1,dt*1.5);
+  const hd=hand.s*hand.dir,gd=gust.s;const net=hd+gd,dr=Math.min(1,Math.abs(net)),dir=net>=0?1:-1;
+  // flicker: a damped wobble kicked by draught
+  flv+=(-fl*30-flv*4+(Math.random()-.5)*(8+60*dr))*dt;fl+=flv*dt;fl=Math.max(-1.5,Math.min(1.5,fl));
+  tilt+=(net*.75-tilt)*Math.min(1,dt*5);
+  if(cand.on){
+    let dh=dt*speed/3600;
+    while(dh>0&&cand.on){const s=Math.min(dh,.004);sim(s,dr,dir);dh-=s}
+  }else if(!cand.ended)cand.solid=Math.min(1,cand.solid+dt*speed/3600*4);
+  if(cand.ended){endWait+=dt;if(endWait>2.6&&drips.length===0)newCandle()}
+  stepDrips(dt*(1+Math.min(2,speed/600)));
+  for(let i=smoke.length-1;i>=0;i--){const s=smoke[i];if(s.del>0){s.del-=dt;continue}
+    s.ph+=dt*2.2;s.x+=(s.vx+Math.sin(s.ph+s.y*.9)*.7)*dt;s.y+=s.vy*dt;s.r+=dt*.22;s.a-=dt*.32;if(s.a<=0)smoke.splice(i,1)}
+  const g=ctx;g.setTransform(DPR,0,0,DPR,0,0);
+  frame(g,now,dark.matches,fl);
+  caption();
+  saveT+=dt;if(saveT>25){saveT=0;save()}
+  requestAnimationFrame(tick);
+}
+size();addEventListener('resize',size);
+load().then(()=>{newCandle();syncButtons();renderLog();requestAnimationFrame(t=>{last=t;tick(t)})});
+// a demo hook for checking the rates without waiting
+window.__gut={sim:(h,dr=0,dir=1)=>{let n=0;while(n<h&&cand.on){sim(.004,dr,dir);n+=.004}return{drips:cand.drips,T:cand.T,p:cand.p,on:cand.on}},get cand(){return cand},newCandle,step:t=>stepDrips(t),get drips(){return drips},speed:v=>{speed=v}};
+})();
+</script>
+</body>
+</html>
