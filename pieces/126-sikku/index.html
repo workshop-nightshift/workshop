@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sikku</title>
+<style>
+:root{--bg:#efe8dc;--fg:#231f1b;--mute:#6d665b;--line:#c9bfae;--hi:#a33a26;--bench:#e2d8c7;--ground:#7d4a34;--ground2:#6a3d2a}
+@media (prefers-color-scheme:dark){:root{--bg:#15130f;--fg:#ebe4d8;--mute:#9d9488;--line:#3c352d;--hi:#e48d6a;--bench:#221e1a;--ground:#2b2420;--ground2:#211b17}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:16px/1.55 Georgia,"Iowan Old Style",serif;padding:16px 16px 84px}
+main{max-width:640px;margin:0 auto}
+h1{font-size:24px;font-weight:normal;margin:0;letter-spacing:.02em}
+.sub{color:var(--mute);margin:2px 0 12px;font-style:italic}
+p{margin:0 0 .8em}
+.panel{background:var(--bench);border-radius:6px;padding:10px;margin:12px 0 0}
+canvas{display:block;width:100%;height:auto;border-radius:3px;touch-action:manipulation;cursor:pointer}
+.row{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 0;align-items:center}
+.lab{color:var(--mute);font-size:14px;min-width:4.2em}
+button.b{font:inherit;font-size:14px;color:var(--fg);background:none;border:1px solid var(--line);border-radius:4px;padding:4px 10px;cursor:pointer}
+button.b:disabled{opacity:.4;cursor:default}
+button.b[aria-pressed="true"]{border-color:var(--hi);color:var(--hi)}
+button:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;min-width:1.6em;text-align:center;font-size:14px}
+#stat{min-height:2.6em;margin:10px 0 0;padding:8px 12px;border-left:3px solid var(--hi);font-size:15px}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
+.notes{margin-top:30px;border-top:1px solid var(--line);padding-top:14px;font-size:15px}
+.notes h2{font-size:17px;font-weight:normal;font-style:italic;margin:0 0 8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Sikku</h1>
+<div class="sub">a kolam drawn round its dots, in one line if you can</div>
+<p>At first light in much of South India the ground in front of a door is swept, wetted, and drawn on with rice flour: a grid of dots, the <i>pulli</i>, then a line that winds between them and around them. In a <i>sikku</i> kolam the line never touches a dot, and the best ones are a single line that comes back to where it started without the hand lifting.</p>
+<p>Here the line goes straight on between two dots unless something turns it. Tap between two dots to put a little mirror there, and the line will bounce off it instead of crossing. Count the lines; try to make it one.</p>
+
+<div class="panel">
+  <canvas id="cv" width="900" height="900" aria-label="the kolam: tap between two neighbouring dots to turn the line there"></canvas>
+  <div id="stat" aria-live="polite"></div>
+  <div class="row" role="group" aria-label="actions">
+    <button class="b" id="draw">draw it</button>
+    <button class="b" id="one">make it one line</button>
+    <button class="b" id="rand">scatter</button>
+    <button class="b" id="clear">clear</button>
+    <button class="b" id="scaf" aria-pressed="true">mirrors</button>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="row" role="group" aria-label="shape" style="margin-top:0">
+    <span class="lab">dots</span>
+    <button class="b" id="shR" aria-pressed="true">square</button>
+    <button class="b" id="shD" aria-pressed="false">diamond</button>
+  </div>
+  <div class="row" role="group" aria-label="size" id="sizeRow">
+    <span class="lab" id="wlab">across</span>
+    <button class="b" id="wm" aria-label="fewer across">−</button><span class="num" id="wn"></span><button class="b" id="wp" aria-label="more across">+</button>
+    <span class="lab" id="hlab" style="margin-left:10px">down</span>
+    <button class="b" id="hm" aria-label="fewer down">−</button><span class="num" id="hn"></span><button class="b" id="hp" aria-label="more down">+</button>
+  </div>
+  <div class="row" role="group" aria-label="symmetry">
+    <span class="lab">taps are</span>
+    <button class="b" id="sy0" aria-pressed="false">single</button>
+    <button class="b" id="sy2" aria-pressed="false">half turn</button>
+    <button class="b" id="sy4" aria-pressed="true">quarter turn</button>
+  </div>
+  <div class="hint">With "quarter turn" each tap is repeated as the pattern is turned a quarter, a half and three quarters round, the way most kolams are. (On a grid that isn't square it is mirrored across both middles instead.)</div>
+</div>
+
+<div class="notes">
+<h2>How the line goes</h2>
+<p>Each dot sits in a little square of its own. The line only ever runs on the slant, corner to corner across those squares, so it slips between neighbouring dots and wraps the ones at the edge. Where two dots are side by side the line has two ways through the gap between them: it can cross itself there, or, if there's a mirror, both strands turn back and the gap stays clean. The outer edge is all mirror. That's the whole rule, and it is enough to draw every sikku kolam there is.</p>
+<p>With no mirrors at all, a grid of dots <i>a</i> across and <i>b</i> down gives as many separate lines as the largest number dividing both: a 5 × 7 is one line, a 6 × 4 is two, a 5 × 5 is five. And there is a reliable way to join lines up. Find a gap where two different lines pass, and flip it (put a mirror in, or take one out): the two lines become one. Flip a gap where one line passes itself and it will either stay one or come apart in two. "Make it one line" just keeps doing the first thing until there is nothing left to join.</p>
+<p>Drawing things this way, as a line bouncing among mirrors on a grid, was worked out by the mathematician Paulus Gerdes in his studies of the sand drawings of the Chokwe in Angola, which share the rule; he went on to write about kolam the same way. People who draw kolam every morning don't need any of it. They learned from someone's hands.</p>
+</div>
+</main>
+
+<script>
+(()=>{
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let shape='rect',W=5,H=5,R=3,sym=4,showMir=true;
+let mir=new Set();           // interior edges with a mirror, key "x,y" in doubled coords
+let loops=[],anim=null,flash=null,broke=0;
+const COLS=['#f4efe6','#f2b8a0','#b9d6a6','#a9c8e6','#f1d58a','#d8b3e0','#9ed9cf','#f0a8bf','#c9c09a'];
+
+function dims(){return shape==='rect'?[W,H]:[2*R+1,2*R+1]}
+function present(i,j){const[w,h]=dims();if(i<0||j<0||i>=w||j>=h)return false;
+  if(shape==='rect')return true;return Math.abs(i-R)+Math.abs(j-R)<=R}
+// edge midpoint (x,y): which two cells it separates, and its orientation
+function edgeCells(x,y){
+  if(x%2===1&&y%2===0){const i=(x-1)/2;return{h:true,a:[i,y/2-1],b:[i,y/2]}}
+  if(x%2===0&&y%2===1){const j=(y-1)/2;return{h:false,a:[x/2-1,j],b:[x/2,j]}}
+  return null}
+function kind(x,y){const e=edgeCells(x,y);if(!e)return 'none';
+  const pa=present(...e.a),pb=present(...e.b);
+  if(pa&&pb)return 'inner';if(pa||pb)return 'border';return 'none'}
+function isMirror(x,y){const k=kind(x,y);return k==='border'||(k==='inner'&&mir.has(x+','+y))}
+
+function traceAll(){
+  const[w,h]=dims(),seen=new Set(),out=[];
+  const segKey=(x,y,ux,uy)=>(2*x+ux)+','+(2*y+uy);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){if(!present(i,j))continue;
+    const c=[2*i+1,2*j+1];
+    const segs=[[c[0],c[1]-1,1,1],[c[0]+1,c[1],-1,1],[c[0],c[1]+1,-1,-1],[c[0]-1,c[1],1,-1]];
+    for(const[sx,sy,dx,dy]of segs){
+      if(seen.has(segKey(sx,sy,dx,dy)))continue;
+      const pts=[],bounce=[],edges=new Set();let x=sx,y=sy,ux=dx,uy=dy;
+      for(let g=0;g<40000;g++){
+        seen.add(segKey(x,y,ux,uy));
+        x+=ux;y+=uy;
+        const m=isMirror(x,y);
+        if(m){if(edgeCells(x,y).h)uy=-uy;else ux=-ux}
+        pts.push([x,y]);bounce.push(m);edges.add(x+','+y);
+        if(x===sx&&y===sy&&ux===dx&&uy===dy)break;
+      }
+      out.push({pts,bounce,edges});
+    }}
+  return out}
+
+function innerEdges(){const[w,h]=dims(),r=[];
+  for(let y=0;y<=2*h;y++)for(let x=0;x<=2*w;x++)if(kind(x,y)==='inner')r.push(x+','+y);return r}
+function orbit(k){const[w,h]=dims(),X=2*w,Y=2*h;const[x,y]=k.split(',').map(Number);
+  const s=new Set([k]);if(sym===1)return[...s];
+  // turns, not reflections across a diagonal: the line runs along a diagonal, so a diagonal mirror would close it on itself
+  const gens=sym===2?[([a,b])=>[X-a,Y-b]]:X===Y?[([a,b])=>[X-b,a]]:[([a,b])=>[X-a,b],([a,b])=>[a,Y-b]];
+  const q=[[x,y]];while(q.length){const p=q.pop();for(const g of gens){const n=g(p),nk=n.join(',');
+    if(!s.has(nk)&&kind(n[0],n[1])==='inner'){s.add(nk);q.push(n)}}}
+  return[...s]}
+function toggle(k){if(mir.has(k))mir.delete(k);else mir.add(k)}
+function toggleOrbit(k){const o=orbit(k);const on=!mir.has(k);for(const e of o){if(on)mir.add(e);else mir.delete(e)}}
+
+// geometry
+let S,OX,OY;
+function layout(){const[w,h]=dims();const P=60;S=Math.min((cv.width-2*P)/(2*w),(cv.height-2*P)/(2*h));
+  OX=(cv.width-2*w*S)/2;OY=(cv.height-2*h*S)/2}
+const X=v=>OX+v*S,Y=v=>OY+v*S;
+function samplePath(lp){ // closed smooth path through segment midpoints, edge midpoints as control points
+  const p=lp.pts,n=p.length,out=[];
+  for(let k=0;k<n;k++){const A=p[(k-1+n)%n],C=p[k],B=p[(k+1)%n];
+    const a=[(A[0]+C[0])/2,(A[1]+C[1])/2],b=[(C[0]+B[0])/2,(C[1]+B[1])/2];
+    const steps=lp.bounce[k]?10:2;
+    for(let t=0;t<steps;t++){const u=t/steps,v=1-u;
+      // bounce: pull the control point back a little so the turn stays clear of the mirror
+      let c=C;if(lp.bounce[k]){const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;c=[mx+(C[0]-mx)*1.15,my+(C[1]-my)*1.15]}
+      out.push([v*v*a[0]+2*u*v*c[0]+u*u*b[0],v*v*a[1]+2*u*v*c[1]+u*u*b[1]])}}
+  out.push(out[0]);return out}
+
+function ground(){const g=getComputedStyle(document.documentElement);
+  cx.fillStyle=g.getPropertyValue('--ground').trim();cx.fillRect(0,0,cv.width,cv.height);
+  // swept and wetted: a few soft broom strokes
+  cx.save();cx.globalAlpha=.07;cx.strokeStyle=g.getPropertyValue('--ground2').trim();cx.lineWidth=14;
+  let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let i=0;i<26;i++){const y0=rnd()*cv.height;cx.beginPath();cx.moveTo(-20,y0);
+    cx.bezierCurveTo(300,y0+(rnd()-.5)*120,600,y0+(rnd()-.5)*120,cv.width+20,y0+(rnd()-.5)*80);cx.stroke()}
+  cx.restore()}
+function stroke(poly,col,upto){
+  const lw=Math.max(3,S*.16);
+  for(const[w,a]of[[lw*1.9,.16],[lw,.95]]){cx.globalAlpha=a;cx.strokeStyle=col;cx.lineWidth=w;cx.lineCap='round';cx.lineJoin='round';
+    cx.beginPath();const m=upto==null?poly.length:upto;
+    for(let i=0;i<m;i++){const[px,py]=poly[i];if(i)cx.lineTo(X(px),Y(py));else cx.moveTo(X(px),Y(py))}cx.stroke()}
+  cx.globalAlpha=1}
+function render(prog){
+  layout();ground();const[w,h]=dims();
+  const one=loops.length===1;
+  // dots
+  cx.fillStyle='#f6f1e8';
+  for(let i=0;i<w;i++)for(let j=0;j<h;j++)if(present(i,j)){cx.beginPath();cx.arc(X(2*i+1),Y(2*j+1),Math.max(3,S*.13),0,7);cx.fill()}
+  // mirrors
+  if(showMir){cx.save();cx.strokeStyle='#f6f1e8';cx.globalAlpha=.28;cx.lineWidth=Math.max(2,S*.07);cx.lineCap='round';
+    for(const k of mir){const[x,y]=k.split(',').map(Number);const e=edgeCells(x,y);const L=S*.55;
+      cx.beginPath();if(e.h){cx.moveTo(X(x)-L,Y(y));cx.lineTo(X(x)+L,Y(y))}else{cx.moveTo(X(x),Y(y)-L);cx.lineTo(X(x),Y(y)+L)}cx.stroke()}
+    cx.restore()}
+  if(flash){cx.save();cx.strokeStyle='#ffd27a';cx.globalAlpha=.85;cx.lineWidth=2;cx.beginPath();cx.arc(X(flash[0]),Y(flash[1]),S*.42,0,7);cx.stroke();cx.restore()}
+  // lines
+  const polys=loops.map(samplePath);
+  if(prog==null){polys.forEach((p,i)=>stroke(p,one?COLS[0]:COLS[(i+1)%COLS.length]))}
+  else{let left=prog;for(let i=0;i<polys.length;i++){const p=polys[i],col=one?COLS[0]:COLS[(i+1)%COLS.length];
+      if(left>=p.length){stroke(p,col);left-=p.length;continue}
+      if(left>1){stroke(p,col,left);const[hx,hy]=p[left-1];cx.fillStyle='#fff';cx.beginPath();cx.arc(X(hx),Y(hy),Math.max(4,S*.14),0,7);cx.fill()}
+      break}}
+  return polys}
+
+function status(){
+  const n=loops.length,steps=loops.reduce((a,l)=>a+l.pts.length,0),
+    cross=loops.reduce((a,l)=>a+l.bounce.filter(b=>!b).length,0)/2;
+  const dots=(()=>{const[w,h]=dims();let c=0;for(let i=0;i<w;i++)for(let j=0;j<h;j++)c+=present(i,j);return c})();
+  $('stat').innerHTML=n===1
+    ?`<b>One line.</b> ${dots} dots, ${steps} strokes corner to corner, ${cross} crossings, and the hand never lifts.${broke?` (No ${sym===2?'half-turn':'quarter-turn'} way to one line turned up here, so ${broke===1?'one gap breaks':broke+' gaps break'} the symmetry.)`:''}`
+    :`<b>${n} lines</b> round ${dots} dots. ${n===2?'Find a gap where the two colours meet and tap it.':'Tap a gap where two colours meet to join them.'}`}
+function update(){broke=0;if(anim){cancelAnimationFrame(anim);anim=null}loops=traceAll();status();render()}
+
+function play(){if(anim)cancelAnimationFrame(anim);loops=traceAll();status();
+  const polys=loops.map(samplePath),total=polys.reduce((a,p)=>a+p.length,0);
+  const dur=Math.min(14000,Math.max(2500,total*9));const t0=performance.now();
+  const f=t=>{const u=Math.min(1,(t-t0)/dur);render(Math.floor(u*total)+1);if(u<1)anim=requestAnimationFrame(f);else{anim=null;render()}};
+  anim=requestAnimationFrame(f)}
+
+function makeOne(){
+  broke=0;let cur=traceAll().length;if(cur===1){play();return}
+  const edges=innerEdges(),start=new Set(mir);let first=cur;
+  // keep to the chosen symmetry: greedy joins, retried from the start a few dozen times
+  for(let tries=0;tries<40&&cur>1;tries++){
+    mir=new Set(start);cur=first;
+    for(let pass=0;pass<6&&cur>1;pass++){
+      const order=edges.slice().sort(()=>Math.random()-.5);let moved=false;
+      for(const k of order){toggleOrbit(k);const n=traceAll().length;if(n<cur){cur=n;moved=true}else toggleOrbit(k);if(cur===1)break}
+      if(!moved)break}}
+  // symmetry can leave it stuck; then join two lines at any gap they share
+  while(cur>1){const L=traceAll();const own=new Map();L.forEach((l,i)=>l.edges.forEach(e=>{if(!own.has(e))own.set(e,new Set());own.get(e).add(i)}));
+    let done=false;for(const[e,s]of own)if(s.size>1&&kind(...e.split(',').map(Number))==='inner'){toggle(e);done=true;if(sym>1)broke++;break}
+    if(!done)break;cur=traceAll().length}
+  play()}
+function scatter(){mir.clear();for(const k of innerEdges())if(!mir.has(k)&&Math.random()<.3)toggleOrbit(k);update()}
+
+// taps
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect();
+  const px=(e.clientX-r.left)*cv.width/r.width,py=(e.clientY-r.top)*cv.height/r.height;
+  const gx=(px-OX)/S,gy=(py-OY)/S;let best=null,bd=1e9;
+  for(let y=Math.floor(gy)-1;y<=Math.ceil(gy)+1;y++)for(let x=Math.floor(gx)-1;x<=Math.ceil(gx)+1;x++){
+    if(kind(x,y)!=='inner')continue;const d=Math.hypot(x-gx,y-gy);if(d<bd){bd=d;best=[x,y]}}
+  if(!best||bd>.8)return;toggleOrbit(best.join(','));flash=best;update();setTimeout(()=>{flash=null;if(!anim)render()},350)});
+
+// controls
+function press(ids,on){ids.forEach(i=>$(i).setAttribute('aria-pressed',String(i===on)))}
+function sizeUI(){const d=shape==='diamond';$('wlab').textContent=d?'across':'across';
+  $('hlab').style.display=$('hm').style.display=$('hn').style.display=$('hp').style.display=d?'none':'';
+  $('wn').textContent=d?2*R+1:W;$('hn').textContent=H;
+  $('wm').disabled=d?R<=1:W<=1;$('wp').disabled=d?R>=5:W>=11;$('hm').disabled=H<=1;$('hp').disabled=H>=11}
+function resized(){mir.clear();sizeUI();update()}
+$('wm').onclick=()=>{if(shape==='diamond')R--;else W--;resized()};
+$('wp').onclick=()=>{if(shape==='diamond')R++;else W++;resized()};
+$('hm').onclick=()=>{H--;resized()};$('hp').onclick=()=>{H++;resized()};
+$('shR').onclick=()=>{shape='rect';press(['shR','shD'],'shR');resized()};
+$('shD').onclick=()=>{shape='diamond';press(['shR','shD'],'shD');resized()};
+$('sy0').onclick=()=>{sym=1;press(['sy0','sy2','sy4'],'sy0')};
+$('sy2').onclick=()=>{sym=2;press(['sy0','sy2','sy4'],'sy2')};
+$('sy4').onclick=()=>{sym=4;press(['sy0','sy2','sy4'],'sy4')};
+$('draw').onclick=play;$('one').onclick=makeOne;$('rand').onclick=scatter;
+$('clear').onclick=()=>{mir.clear();update()};
+$('scaf').onclick=()=>{showMir=!showMir;$('scaf').setAttribute('aria-pressed',String(showMir));if(!anim)render()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!anim)render()});
+
+// start: a 5 × 5 with a classic symmetrical one-line layout found by the joiner, then drawn
+sizeUI();
+(function seed(){let s=11;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;const keep=Math.random;Math.random=rnd;
+  for(const k of innerEdges())if(!mir.has(k)&&rnd()<.25)toggleOrbit(k);makeOne();Math.random=keep})();
+
+window.__sikku={traceAll,orbit,innerEdges,toggle,toggleOrbit,get mir(){return mir},get loops(){return loops},
+  set(o){if(o.shape)shape=o.shape;if(o.W)W=o.W;if(o.H)H=o.H;if(o.R)R=o.R;if(o.sym)sym=o.sym;resized()},update,play,makeOne,render};
+})();
+</script>
+</body>
+</html>

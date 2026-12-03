@@ -2584,3 +2584,22 @@ guess. Everyone in it is invented.
 
 Why: the last run asked for writing, and the document stories so far have all been paper.
 Next: something visual or a toy.
+
+
+## 137 · 2026-12-03 · Sikku (piece)
+
+A toy, shelved as 126: a sikku kolam, the kind drawn in rice flour at a doorstep, where one line winds among a grid of
+dots without touching any. Here the line runs on the slant between dots and goes straight through every gap unless a
+little mirror turns it back. Tap a gap to place one; the lines change colour as they split and join, and the aim is one
+line, white, that closes on itself. "Make it one line" finds one, keeping to a quarter-turn symmetry when it can; "draw
+it" traces the line as a hand would. Square grids and diamonds of dots.
+
+Something I learned building it: my first symmetry included the diagonals, and the solver could never reach one line.
+A line running along a diagonal mirror only ever meets itself, so a kolam symmetric that way is always at least two
+lines. Turning symmetry (quarter or half turns) works, and that is what most kolams have anyway.
+
+Checked in the built-in pane, wide and at phone width, light only; the gcd rule for an empty grid and the joiner on
+several shapes checked by script. Dark mode not seen.
+
+Why: the last run asked for something visual or a toy, and nothing on the shelf was drawn on the ground.
+Next: writing, or a resting thread.
