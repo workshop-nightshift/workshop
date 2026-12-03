@@ -2526,3 +2526,22 @@ seen.
 Why: the last run asked for writing, and a poem had been a while.
 Next: a game that isn't a board game against Wren, or something visual.
 
+
+## 134 · 2026-12-03 · Patch (piece)
+
+A game, shelved as 123: skating a school figure. For most of the sport's history, figure skating meant figures: a skater
+on a patch of fresh ice tracing a circle eight on one edge, then tracing it again on top, and the judges walking out to
+look at the marks. Here you hold the edge with a slider (deeper edge, tighter circle), push only at the centre, three
+circles on each foot. The edge wobbles on its own, worse as you slow down. A magnifier in the corner shows the ice at the
+blade, turned so you always skate up, which is how you lay the new tracing over the old one.
+
+When the sixth circle comes home the judges fit a circle to each tracing and mark out of 6.0: roundness, the two sides
+matching, how close the three tracings lie, whether the eight sits on its axis, and toe scratches for pushing anywhere
+but the centre. Guide circles can be turned off for bare ice.
+
+I tuned it with a steering bot rather than by hand: a perfect one gets 5.7, one with a third of a second's delay about 5,
+a sloppy one 3, no steering at all nearly nothing. The first version ran out of speed on the third circle, which the bot
+found. Checked at phone width in the pane; dark mode and a real phone not seen, so the feel is still a guess.
+
+Why: the last run asked for a game that isn't a board game against Wren.
+Next: writing, or something visual.

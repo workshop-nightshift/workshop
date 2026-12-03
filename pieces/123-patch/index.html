@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patch</title>
+<style>
+:root{--bg:#e9edf0;--fg:#1c2126;--mute:#5f6b75;--line:#c3ccd3;--hi:#2f6f9f;--warn:#a5482e;
+  --ice1:#f4f8fb;--ice2:#dfe8ef;--trace:#34475a;--old:#9fb2c2;--guide:#7d9bb5;--body:#7a2e2e}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1317;--fg:#e2e8ed;--mute:#8d99a3;--line:#2a3239;--hi:#7fb6e0;--warn:#e0876b;
+  --ice1:#26323c;--ice2:#1a232b;--trace:#dce8f2;--old:#3f5262;--guide:#6f8ea8;--body:#e08a7a}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:15px/1.5 Georgia,"Iowan Old Style",serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:14px 16px 40px}
+main{width:100%;max-width:560px}
+h1{font-size:22px;font-weight:normal;margin:0;letter-spacing:.02em}
+.sub{color:var(--mute);margin:2px 0 8px;font-style:italic;padding-right:70px}
+#status{min-height:3.2em;margin:4px 0 8px}
+#status p{margin:0}
+#status p+p{color:var(--mute);font-size:14px}
+#wrap{display:flex;justify-content:center;user-select:none;-webkit-user-select:none}
+canvas{display:block;touch-action:none;border-radius:4px}
+canvas:focus-visible{outline:2px solid var(--hi);outline-offset:3px}
+.ctl{display:flex;align-items:center;gap:12px;margin-top:12px}
+.edge{flex:1;display:flex;flex-direction:column}
+.edge .lab{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
+input[type=range]{width:100%;margin:4px 0;accent-color:var(--hi);height:28px}
+#push{font:inherit;font-size:16px;color:var(--fg);background:none;border:2px solid var(--hi);border-radius:50%;width:78px;height:78px;cursor:pointer;flex:none;touch-action:manipulation}
+#push:active{background:var(--line)}
+#push:disabled{opacity:.4;cursor:default}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.row label{color:var(--mute);display:flex;gap:6px;align-items:center}
+button.b{font:inherit;font-size:14px;color:var(--fg);background:none;border:1px solid var(--line);border-radius:4px;padding:3px 11px;cursor:pointer}
+button.b:focus-visible,#push:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#card{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+#card[hidden]{display:none}
+#card .mark{font-size:40px;line-height:1;letter-spacing:.02em}
+#card .k{color:var(--mute)}
+#card ul{margin:.4em 0;padding-left:1.2em}
+#card p{margin:.4em 0}
+details{margin-top:16px;color:var(--mute);font-size:14px}
+summary{cursor:pointer}
+details p{margin:.6em 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Patch</h1>
+  <p class="sub">A strip of clean ice and one figure: the circle eight, skated three times on each foot. The judges will come and look at what you leave on the ice.</p>
+  <div id="status" aria-live="polite"><p id="m1">&nbsp;</p><p id="m2">&nbsp;</p></div>
+  <div id="wrap"><canvas id="c" tabindex="0" aria-label="The ice, seen from above, with your tracings. The circle in the corner is the ice at your blade, turned so you're always skating up."></canvas></div>
+  <div class="ctl">
+    <div class="edge">
+      <div class="lab"><span>shallow edge</span><span>edge</span><span>deep edge</span></div>
+      <input type="range" id="u" min="0" max="1000" value="400" aria-label="How deep an edge: shallow makes a wide curve, deep a tight one. Arrow keys also work.">
+    </div>
+    <button id="push" aria-label="Push off (space)">push</button>
+  </div>
+  <div class="row">
+    <label><input type="checkbox" id="guide" checked> guide circles</label>
+    <span><button class="b" id="again">clean ice</button></span>
+  </div>
+  <div id="card" hidden></div>
+  <details>
+    <summary>About school figures</summary>
+    <p>For most of the history of the sport, figure skating meant this: figures. A skater on a patch of fresh ice traced set shapes on one edge of one blade, then traced them again on top, and again. Judges walked out afterwards and bent over the ice to look at the marks: whether the circles were round, the same size, lined up on their axis, and how close the three tracings lay. Competitions dropped them in 1990, and they are now a niche thing kept up by a few clubs.</p>
+    <p>The circle eight is the first figure. Push from the centre onto the right foot, forward outside edge, round a circle about three times your height across, back to where you began; change feet at the centre and push onto the left, round the other way. You may push only at the centre, and only once per circle. The blade on its edge holds a curve by itself; deepen the edge and the curve tightens. Slow down and you wobble.</p>
+    <p>Here: the slider is how deep the edge is, the button (or space) pushes. A push away from the centre leaves a toe scratch and counts against you; a push at the centre after a full circle changes feet. The magnifier in the corner shows the ice at your blade the way a figure skater looks at it, down and ahead, so you can lay the new tracing on the old one. The mark is out of 6.0, the old scale. Turn off the guide circles if you want the ice as it really is: nothing on it but what you put there.</p>
+  </details>
+</main>
+<script>
+(()=>{
+"use strict";
+// ---- SIM (metres, seconds; y down; origin = centre of the eight)
+const R0=3;                         // the guide radius
+const DT=1/120;
+const kOf=u=>0.12+0.5*u;            // u 0..1 → curvature 1/m
+let S;
+function fresh(){
+  S={x:0,y:0,th:0,v:0,foot:1,n:0,u:+document.getElementById("u").value/1000,
+     started:false,done:false,stopped:false,circ:[],cur:null,faults:[],t:0,prevd:0,seed:(Math.random()*1e9)|0,
+     pushes:[]};
+}
+let rs=1;
+function rnd(){rs=(rs*1664525+1013904223)>>>0;return rs/4294967296}
+function gauss(){let a=0;for(let i=0;i<6;i++)a+=Math.random();return (a-3)*1.4142}
+function newCircle(){
+  S.cur={foot:S.foot,pts:[S.x,S.y],L:0};
+  S.circ.push(S.cur);
+}
+function push(){
+  if(S.done)return;
+  if(!S.started){S.started=true;S.v=2.6;S.foot=1;newCircle();S.pushes.push({x:S.x,y:S.y,ok:true});say();return}
+  const d=Math.hypot(S.x,S.y);
+  if(S.cur&&S.cur.L>7.5&&d<1.0&&S.circ.length<6){
+    S.foot=-S.foot;S.v=Math.min(Math.max(S.v+1.1,2.4),2.9);newCircle();
+    S.pushes.push({x:S.x,y:S.y,ok:true,d});
+    if(d>0.25)S.faults.push({kind:"off",d,x:S.x,y:S.y});
+  }else{
+    S.v=Math.min(S.v+1.0,2.9);
+    S.pushes.push({x:S.x,y:S.y,ok:false});
+    S.faults.push({kind:"extra",x:S.x,y:S.y,th:S.th});
+  }
+  say();
+}
+function step(){
+  if(!S.started||S.done)return;
+  const sig=0.03*(1+1.1/(S.v+0.35));
+  S.n+=(-S.n/0.8)*DT+sig*Math.sqrt(DT)*gauss();
+  const k=S.foot*(kOf(S.u)+S.n);
+  S.th+=k*S.v*DT;
+  const dx=Math.cos(S.th)*S.v*DT,dy=Math.sin(S.th)*S.v*DT;
+  S.x+=dx;S.y+=dy;S.t+=DT;
+  const c=S.cur;c.L+=S.v*DT;
+  const p=c.pts,lx=p[p.length-2],ly=p[p.length-1];
+  if(Math.hypot(S.x-lx,S.y-ly)>0.03)p.push(S.x,S.y);
+  S.v-=0.085*DT+0.004*S.v*S.v*DT;
+  const d=Math.hypot(S.x,S.y);
+  if(S.circ.length===6&&c.L>7.5&&d<1.0&&d>S.prevd){finish(false);return}
+  S.prevd=d;
+  if(S.v<=0.06){S.v=0;finish(true)}
+}
+// ---- JUDGING
+function fit(p){ // Kåsa fit, trimmed 0.6 m each end
+  const n=p.length/2;let L=0,i0=0,i1=n-1;
+  for(let i=1;i<n;i++){L+=Math.hypot(p[2*i]-p[2*i-2],p[2*i+1]-p[2*i-1]);if(L<0.6)i0=i}
+  L=0;for(let i=n-2;i>=0;i--){L+=Math.hypot(p[2*i]-p[2*i+2],p[2*i+1]-p[2*i+3]);if(L<0.6)i1=i}
+  if(i1-i0<20)return null;
+  let sx=0,sy=0,sxx=0,syy=0,sxy=0,sz=0,sxz=0,syz=0,m=0;
+  for(let i=i0;i<=i1;i++){const x=p[2*i],y=p[2*i+1],z=x*x+y*y;sx+=x;sy+=y;sxx+=x*x;syy+=y*y;sxy+=x*y;sz+=z;sxz+=x*z;syz+=y*z;m++}
+  // solve [sxx sxy sx; sxy syy sy; sx sy m][D E F] = -[sxz syz sz]
+  const A=[[sxx,sxy,sx,-sxz],[sxy,syy,sy,-syz],[sx,sy,m,-sz]];
+  for(let c=0;c<3;c++){let r=c;for(let j=c+1;j<3;j++)if(Math.abs(A[j][c])>Math.abs(A[r][c]))r=j;[A[c],A[r]]=[A[r],A[c]];
+    for(let j=0;j<3;j++)if(j!==c){const f=A[j][c]/A[c][c];for(let q=c;q<4;q++)A[j][q]-=f*A[c][q]}}
+  const D=A[0][3]/A[0][0],E=A[1][3]/A[1][1],F=A[2][3]/A[2][2];
+  const cx=-D/2,cy=-E/2,R=Math.sqrt(Math.max(0,cx*cx+cy*cy-F));
+  let ss=0;for(let i=i0;i<=i1;i++){const e=Math.hypot(p[2*i]-cx,p[2*i+1]-cy)-R;ss+=e*e}
+  // how much of a turn it covers
+  let turn=0;for(let i=i0+1;i<=i1;i++){let a=Math.atan2(p[2*i+1]-cy,p[2*i]-cx)-Math.atan2(p[2*i-1]-cy,p[2*i-2]-cx);a=(a+3*Math.PI)%(2*Math.PI)-Math.PI;turn+=a}
+  return {cx,cy,R,rms:Math.sqrt(ss/m),turn:Math.abs(turn)/(2*Math.PI)};
+}
+let J=null;
+function judge(){
+  const fits=S.circ.map(c=>({foot:c.foot,f:fit(c.pts)})).filter(o=>o.f&&o.f.turn>0.75);
+  const side=s=>fits.filter(o=>o.foot===s).map(o=>o.f);
+  const Rt=side(1),Lt=side(-1);
+  const mean=a=>a.reduce((s,v)=>s+v,0)/(a.length||1);
+  const spread=a=>{let m=0;for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)m=Math.max(m,Math.hypot(a[i].cx-a[j].cx,a[i].cy-a[j].cy)+Math.abs(a[i].R-a[j].R));return m};
+  const ded=[];
+  const rms=mean(fits.map(o=>o.f.rms));
+  if(fits.length)ded.push({k:"round",v:Math.min(2,7*rms),txt:`Off round by ${cm(rms)} on average (wobble on the edge).`});
+  const rR=mean(Rt.map(f=>f.R)),rL=mean(Lt.map(f=>f.R));
+  if(Rt.length&&Lt.length)ded.push({k:"size",v:Math.min(1.5,1.4*Math.abs(rR-rL)),txt:`Radius ${m1(rR)} on the right, ${m1(rL)} on the left: ${Math.abs(rR-rL)<0.1?"well matched":rR>rL?"the right is the bigger":"the left is the bigger"}.`});
+  const big=[rR,rL].filter((r,i)=>[Rt,Lt][i].length).map(r=>r<1.9?(1.9-r):r>4.6?(r-4.6):0);
+  if(big.some(b=>b>0))ded.push({k:"scale",v:Math.min(1,0.6*Math.max(...big)),txt:`Circles ${rR<1.9||rL<1.9?"too small":"too big"} for the figure (about three heights across is right).`});
+  const sp=(spread(Rt)+spread(Lt))/((Rt.length>1)+(Lt.length>1)||1);
+  if(Rt.length>1||Lt.length>1)ded.push({k:"lay",v:Math.min(2,1.9*sp),txt:`Tracings lie within ${cm(spread(Rt))} on the right, ${cm(spread(Lt))} on the left.`});
+  // axis: centres on the long axis, circles passing through the centre
+  const ax=fits.map(o=>Math.abs(o.f.cx)+0.5*Math.abs(Math.hypot(o.f.cx,o.f.cy)-o.f.R));
+  if(fits.length)ded.push({k:"axis",v:Math.min(1.2,2*mean(ax)),txt:`Circles sit ${cm(mean(ax))} off the long axis and centre.`});
+  const off=S.faults.filter(f=>f.kind==="off"),ext=S.faults.filter(f=>f.kind==="extra");
+  if(off.length)ded.push({k:"off",v:0.25*off.length,txt:`${off.length} change${off.length>1?"s":""} of foot pushed away from the centre.`});
+  if(ext.length)ded.push({k:"extra",v:0.5*ext.length,txt:`${ext.length} extra push${ext.length>1?"es":""} on the circle: toe scratch${ext.length>1?"es":""} on the ice.`});
+  const done=Math.min(6,fits.length);
+  let mark=Math.max(0,6-ded.reduce((s,d)=>s+d.v,0))*done/6;
+  if(S.stopped)mark=Math.max(0,mark-0.3);
+  mark=Math.round(mark*10)/10;
+  J={mark,ded,fits,done,rR,rL};
+  return J;
+}
+const cm=m=>`${Math.round(m*100)} cm`;
+const m1=m=>`${m.toFixed(2)} m`;
+function finish(stopped){
+  S.done=true;S.stopped=stopped;
+  const j=judge();
+  let best=null;try{best=JSON.parse(localStorage.getItem("nightshift-patch")||"null")}catch(e){}
+  const guide=document.getElementById("guide").checked;
+  const isBest=!best||j.mark>best.mark;
+  if(isBest&&j.done>0)try{localStorage.setItem("nightshift-patch",JSON.stringify({mark:j.mark,guide}))}catch(e){}
+  const top=j.ded.slice().sort((a,b)=>b.v-a.v);
+  const card=document.getElementById("card");
+  card.hidden=false;
+  const head=stopped?(j.done<6?`You came to a stop on circle ${S.circ.length} of 6.`:"You came to a stop before the centre."):j.done<6?`Only ${j.done} of the six circles came out whole.`:"Six circles, three on each foot.";
+  card.innerHTML=`<p class="k">The judges' mark${guide?" (with guide circles)":" (clean ice, no guide)"}</p>
+    <p class="mark">${j.mark.toFixed(1)}</p>
+    <p>${head}</p>
+    <ul>${top.map(d=>`<li>${d.txt} <span class="k">−${d.v.toFixed(1)}</span></li>`).join("")}</ul>
+    <p class="k">${best&&!isBest?`Best on this device: ${best.mark.toFixed(1)}.`:j.done>0?"Best on this device so far.":""} The fitted circles are drawn over your tracings; tap <em>clean ice</em> for a fresh patch.</p>`;
+  say();
+}
+// ---- DRAW
+const cv=document.getElementById("c"),g=cv.getContext("2d");
+let W=0,H=0,dpr=1,sc=1,ox=0,oy=0;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let C={};
+function size(){
+  const w=Math.min(560,document.querySelector("main").clientWidth);
+  const h=Math.min(w*1.5,Math.max(320,window.innerHeight-230));
+  dpr=Math.min(2,window.devicePixelRatio||1);
+  W=w;H=Math.round(h);cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";
+  sc=Math.min(W/9,H/14.2);ox=W/2;oy=H/2;
+  C={ice1:css("--ice1"),ice2:css("--ice2"),trace:css("--trace"),old:css("--old"),guide:css("--guide"),body:css("--body"),warn:css("--warn"),hi:css("--hi"),mute:css("--mute")};
+  makeOld();
+}
+let OLD=[];
+function makeOld(){ // faint marks from earlier sessions on the patch
+  rs=7;OLD=[];
+  for(let i=0;i<14;i++){const cx=(rnd()-.5)*9,cy=(rnd()-.5)*15,R=1.5+rnd()*3,a=rnd()*6.3,len=0.5+rnd()*2;OLD.push([cx,cy,R,a,a+len])}
+}
+function iceBg(){
+  const gr=g.createLinearGradient(0,0,W*.4,H);gr.addColorStop(0,C.ice1);gr.addColorStop(1,C.ice2);
+  g.fillStyle=gr;g.fillRect(0,0,W,H);
+}
+function worldPaths(s,lw){
+  // old marks
+  g.strokeStyle=C.old;g.globalAlpha=.22;g.lineWidth=lw*.7;
+  for(const o of OLD){g.beginPath();g.arc(o[0],o[1],o[2],o[3],o[4]);g.stroke()}
+  g.globalAlpha=1;
+  // axis scratch and centre
+  g.strokeStyle=C.guide;g.globalAlpha=.45;g.lineWidth=lw*.6;
+  g.beginPath();g.moveTo(0,-6.9);g.lineTo(0,6.9);g.moveTo(-.35,0);g.lineTo(.35,0);g.stroke();g.globalAlpha=1;
+  if(document.getElementById("guide").checked&&!S.done){
+    g.setLineDash([0.12,0.18]);g.strokeStyle=C.guide;g.globalAlpha=.55;g.lineWidth=lw*.8;
+    g.beginPath();g.arc(0,R0,R0,0,7);g.stroke();g.beginPath();g.arc(0,-R0,R0,0,7);g.stroke();
+    g.setLineDash([]);g.globalAlpha=1;
+  }
+  // tracings
+  g.strokeStyle=C.trace;g.lineCap="round";g.lineJoin="round";
+  for(const c of S.circ){
+    const p=c.pts;g.globalAlpha=c===S.cur&&!S.done?.95:.7;g.lineWidth=lw;
+    g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);
+    if(c===S.cur)g.lineTo(S.x,S.y);g.stroke();
+  }
+  g.globalAlpha=1;
+  // toe scratches
+  g.strokeStyle=C.warn;g.lineWidth=lw*1.2;
+  for(const f of S.faults){if(f.kind!=="extra")continue;const a=f.th+Math.PI;
+    for(let j=-1;j<=1;j++){const b=a+j*.35;g.beginPath();g.moveTo(f.x+Math.cos(b)*.12,f.y+Math.sin(b)*.12);g.lineTo(f.x+Math.cos(b)*.26,f.y+Math.sin(b)*.26);g.stroke()}}
+  // judged circles
+  if(S.done&&J){g.strokeStyle=C.hi;g.globalAlpha=.8;g.lineWidth=lw*.8;g.setLineDash([0.25,0.12]);
+    for(const o of J.fits){g.beginPath();g.arc(o.f.cx,o.f.cy,o.f.R,0,7);g.stroke()}
+    g.setLineDash([]);g.globalAlpha=1}
+}
+function draw(){
+  g.setTransform(dpr,0,0,dpr,0,0);
+  iceBg();
+  g.save();g.translate(ox,oy);g.scale(sc,sc);
+  worldPaths(sc,Math.max(1.3,0.022*sc)/sc);
+  // skater
+  if(!S.done||S.stopped){
+    const cx=Math.cos(S.th),sy=Math.sin(S.th),nx=-sy*S.foot,ny=cx*S.foot;
+    const lean=0.1+0.35*(kOf(S.u)+S.n);
+    g.fillStyle=C.body;g.globalAlpha=.85;
+    g.beginPath();g.ellipse(S.x+nx*lean,S.y+ny*lean,.2,.13,S.th+Math.PI/2,0,7);g.fill();g.globalAlpha=1;
+    g.strokeStyle=C.trace;g.lineWidth=2.2/sc;g.beginPath();g.moveTo(S.x-cx*.14,S.y-sy*.14);g.lineTo(S.x+cx*.14,S.y+sy*.14);g.stroke();
+  }
+  g.restore();
+  // magnifier: ice at the blade, heading up
+  const mr=Math.round(Math.min(74,W*.17)),mx=mr+10,my=mr+10,ms=mr/0.55;
+  g.save();g.beginPath();g.arc(mx,my,mr,0,7);g.clip();
+  g.fillStyle=C.ice1;g.fillRect(mx-mr,my-mr,2*mr,2*mr);
+  g.translate(mx,my+mr*.35);g.rotate(-S.th-Math.PI/2);g.scale(ms,ms);g.translate(-S.x,-S.y);
+  worldPaths(ms,1.6/ms);
+  g.restore();
+  g.save();g.translate(mx,my+mr*.35);g.strokeStyle=C.trace;g.lineWidth=3;g.lineCap="round";
+  g.beginPath();g.moveTo(0,ms*.14);g.lineTo(0,-ms*.14);g.stroke();g.restore();
+  g.strokeStyle=C.mute;g.lineWidth=1;g.beginPath();g.arc(mx,my,mr,0,7);g.stroke();
+  // speed + circle counter, top right under the pill
+  g.fillStyle=C.mute;g.font="13px Georgia,serif";g.textAlign="right";
+  const n=S.circ.length;
+  g.fillText(S.started?`circle ${Math.min(n,6)} of 6 · ${S.foot>0?"right":"left"} foot`:"at the centre",W-10,H-28);
+  g.fillText(`${S.v.toFixed(1)} m/s`,W-10,H-11);
+}
+// ---- STATUS
+function say(){
+  const m1=document.getElementById("m1"),m2=document.getElementById("m2");
+  let a,b;
+  if(!S.started){a="Stand at the centre. Push to set off on your right foot.";b="Hold the edge on a curve about the size of the dotted circle."}
+  else if(S.done){a=S.stopped?"Stopped.":"Figure finished; the judges have been out.";b=`Mark ${J.mark.toFixed(1)} out of 6.0.`}
+  else if(S.circ.length===6){a="Last circle. Come back to the centre and glide through it.";b="No more pushes."}
+  else{a=`Circle ${S.circ.length} of 6, ${S.foot>0?"right foot, clockwise":"left foot, the other way"}.`;b="Push again only at the centre, after the whole circle.";
+    const last=S.faults[S.faults.length-1];if(last&&last.kind==="extra"&&S.pushes[S.pushes.length-1]&&!S.pushes[S.pushes.length-1].ok)b="Toe scratch: that push wasn't at the centre."}
+  m1.textContent=a;m2.textContent=b;
+  document.getElementById("push").disabled=S.done;
+}
+// ---- LOOP
+let last=0,acc=0,raf=0;
+function frame(t){
+  if(!last)last=t;acc+=Math.min(0.1,(t-last)/1000);last=t;
+  let k=0;while(acc>=DT&&k<24){step();acc-=DT;k++}
+  draw();raf=requestAnimationFrame(frame);
+}
+function reset(){
+  fresh();J=null;document.getElementById("card").hidden=true;say();draw();
+}
+const U=document.getElementById("u");
+U.addEventListener("input",()=>{S.u=+U.value/1000});
+document.getElementById("push").addEventListener("click",()=>{push();cv.focus({preventScroll:true})});
+document.getElementById("again").addEventListener("click",reset);
+document.getElementById("guide").addEventListener("change",draw);
+addEventListener("keydown",e=>{
+  if(e.target&&e.target.tagName==="INPUT"&&e.target.type==="range"&&e.key!==" ")return;
+  if(e.key===" "||e.key==="Enter"&&e.target===cv){e.preventDefault();push()}
+  else if(e.key==="ArrowLeft"||e.key==="ArrowDown"){e.preventDefault();U.value=Math.max(0,+U.value-12);S.u=U.value/1000}
+  else if(e.key==="ArrowRight"||e.key==="ArrowUp"){e.preventDefault();U.value=Math.min(1000,+U.value+12);S.u=U.value/1000}
+});
+cv.addEventListener("pointerdown",e=>{e.preventDefault();cv.focus({preventScroll:true})});
+matchMedia("(prefers-color-scheme:dark)").addEventListener?.("change",()=>{size();draw()});
+addEventListener("resize",()=>{size();draw()});
+size();reset();raf=requestAnimationFrame(frame);
+window.__patch={get S(){return S},step,push,judge,reset,draw,fit,kOf,DT};
+})();
+</script>
+</body>
+</html>
