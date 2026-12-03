@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peerie</title>
+<style>
+:root{--bg:#efe9df;--fg:#231f1b;--mute:#6d665b;--line:#c9bfae;--hi:#a33a26;--bench:#e0d7c7;--paper:#f8f4ec;--ink:#3a332c}
+@media (prefers-color-scheme:dark){:root{--bg:#161412;--fg:#ebe4d8;--mute:#9d9488;--line:#3c352d;--hi:#e48d6a;--bench:#221e1a;--paper:#2a2520;--ink:#d8cfc2}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:16px/1.55 Georgia,"Iowan Old Style",serif;padding:16px 16px 84px}
+main{max-width:660px;margin:0 auto}
+h1{font-size:24px;font-weight:normal;margin:0;letter-spacing:.02em}
+.sub{color:var(--mute);margin:2px 0 12px;font-style:italic}
+p{margin:0 0 .8em}
+.panel{background:var(--bench);border-radius:6px;padding:10px;margin:12px 0 0}
+canvas{display:block;width:100%;height:auto;border-radius:3px}
+#chart{touch-action:none;cursor:pointer;background:var(--paper)}
+.row{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 0;align-items:center}
+.lab{color:var(--mute);font-size:14px;min-width:3.6em}
+button.b{font:inherit;font-size:14px;color:var(--fg);background:none;border:1px solid var(--line);border-radius:4px;padding:4px 10px;cursor:pointer}
+button.b:disabled{opacity:.4;cursor:default}
+button.b[aria-pressed="true"]{border-color:var(--hi);color:var(--hi)}
+button.sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+button.sw[aria-pressed="true"]{border-color:var(--fg);box-shadow:0 0 0 2px var(--bench) inset}
+button:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;min-width:1.6em;text-align:center;font-size:14px}
+#yarn{font-size:14px;color:var(--mute);font-style:italic}
+#stat{min-height:2.6em;margin:10px 0 0;padding:8px 12px;border-left:3px solid var(--hi);font-size:15px}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
+.notes{margin-top:30px;border-top:1px solid var(--line);padding-top:14px;font-size:15px}
+.notes h2{font-size:17px;font-weight:normal;font-style:italic;margin:0 0 8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Peerie</h1>
+<div class="sub">a Fair Isle chart, knitted up, and the back of it</div>
+<p>In Fair Isle knitting every round uses two colours and no more: one for the ground, one for the pattern. The yarn that isn't being knitted is carried along behind the work until it's wanted again. Draw on the chart; the swatch above it is knitted from it, round after round. Turn it over to see what the carried yarn is doing.</p>
+
+<div class="panel">
+  <canvas id="sw" width="1200" height="800" aria-label="the knitted swatch"></canvas>
+  <div class="row" role="group" aria-label="view">
+    <button class="b" id="vRS" aria-pressed="true">right side</button>
+    <button class="b" id="vWS" aria-pressed="false">wrong side</button>
+    <button class="b" id="catch" aria-pressed="false">catch long floats</button>
+    <button class="b" id="knit">knit it</button>
+  </div>
+  <div id="stat" aria-live="polite"></div>
+</div>
+
+<div class="panel">
+  <canvas id="chart" width="800" height="600" aria-label="the chart: tap or drag squares to mark pattern stitches; tap the two round chips at a row's end to give it the chosen yarn"></canvas>
+  <div class="hint">Read from the bottom right, right to left, every round. The two chips at the end of each row are its ground and pattern yarns: pick a yarn below, then tap a chip.</div>
+  <div class="row" id="pal" role="group" aria-label="yarns"></div>
+  <div class="row"><span id="yarn"></span></div>
+  <div class="row" role="group" aria-label="chart size">
+    <span class="lab">repeat</span>
+    <button class="b" id="wm" aria-label="narrower">−</button><span class="num" id="wn"></span><button class="b" id="wp" aria-label="wider">+</button>
+    <span class="lab" style="margin-left:10px">rows</span>
+    <button class="b" id="hm" aria-label="fewer rows">−</button><span class="num" id="hn"></span><button class="b" id="hp" aria-label="more rows">+</button>
+  </div>
+  <div class="row" role="group" aria-label="charts">
+    <span class="lab">charts</span>
+    <button class="b pre" data-p="peerie">peerie</button>
+    <button class="b pre" data-p="lice">lice</button>
+    <button class="b pre" data-p="oxo">OXO</button>
+    <button class="b pre" data-p="star">star</button>
+    <button class="b" id="clear">clear</button>
+  </div>
+</div>
+
+<div class="notes">
+<h2>Notes</h2>
+<p><b>Two in hand.</b> A round of Fair Isle never has more than two colours in it, which is why the patterns are built in bands, and why so much of the colour comes from changing the ground and pattern yarns from one round to the next: a band can pass through five or six shades while the knitter only ever holds two.</p>
+<p><b>Floats.</b> On the back, the yarn not in use runs straight across behind the stitches of the other colour. Short floats are what make the fabric thick and warm. Long ones snag on fingers and rings and pull the stitches in front tight, so knitters keep them to about five stitches, an inch or so at a fine gauge, and past that they <i>catch</i> the float: twist it once round the working yarn so it is held at the back halfway along. Catches pinned in the same place every round can peek through to the front as little flecks, so they're staggered. Turn the swatch over: long floats are ringed in red until you catch them.</p>
+<p><b>Why the star looks flat.</b> The chart is square, but a knitted stitch isn't: at a usual Shetland gauge it is a little wider than it is tall, about seven stitches to eight rounds in an inch. So whatever you draw comes out squatter than you drew it. Charts for things that must stay round are drawn tall to allow for it.</p>
+<p><b>The names.</b> A <i>peerie</i> pattern, in Shetland, is a small one, a few rounds high, used between the wider bands. <i>Lice</i> are single stitches of the pattern colour scattered over the ground, the plainest pattern there is. OXO is an old border: an O and an X side by side, repeated round. The eight-pointed star is more often Norwegian, but it travels. The yarns are named for Shetland sheep colours and the old dyes: moorit is the reddish brown, shaela the dark grey; madder and indigo are what made the reds and blues.</p>
+<p>The chart is kept in this browser and nowhere else.</p>
+</div>
+</main>
+
+<script>
+(()=>{
+'use strict';
+const PAL=[
+  {n:'Shetland white',h:'#ebe2cf'},{n:'fawn',h:'#c7a477'},{n:'moorit',h:'#74492f'},
+  {n:'shaela',h:'#55504b'},{n:'Shetland black',h:'#2b2320'},{n:'madder',h:'#a83829'},
+  {n:'indigo',h:'#2e4675'},{n:'weld gold',h:'#d3a12e'},{n:'moss',h:'#5c7040'}
+];
+const MAXF=5;
+const KEY='nightshift-peerie';
+
+// ---- presets: strings top→bottom as seen; rows bottom→top as [ground, pattern]
+const PRE={
+  peerie:{g:['..#...','.#.#..','#...#.','.#.#..','..#...'],
+          c:[[0,2],[1,5],[1,6],[1,5],[0,2]]},
+  lice:{g:['#...','....','..#.','....'],c:[[2,0],[2,0],[2,0],[2,0]]},
+  oxo:{g:['#.#.#.#.#.#.#.#.',
+          '..###...#.....#.','.#...#...#...#..','#.....#...#.#...','#.....#....#....','#.....#...#.#...','.#...#...#...#..','..###...#.....#.',
+          '#.#.#.#.#.#.#.#.'],
+       c:[[0,6],[0,5],[1,5],[7,6],[7,6],[7,6],[1,5],[0,5],[0,6]]},
+  star:{g:['.......#.......','......###......','.##...###...##.','.###..###..###.','..###.###.###..','...###.#.###...','.####.....####.',
+           '######.#.######',
+           '.####.....####.','...###.#.###...','..###.###.###..','.###..###..###.','.##...###...##.','......###......','.......#.......'],
+        c:Array.from({length:15},(_,i)=>{const d=Math.abs(i-7);return [d>4?3:4, d<=1?7:(d<=4?1:0)]})}
+};
+
+let W,H,G,RC; // G[r][c] r=0 bottom row, c=0 rightmost stitch; RC[r]=[ground,pattern]
+function load(name){
+  const p=PRE[name];H=p.g.length;W=p.g[0].length;
+  G=[];for(let r=0;r<H;r++){const s=p.g[H-1-r];G.push(Array.from({length:W},(_,c)=>s[W-1-c]==='#'?1:0))}
+  RC=p.c.map(x=>x.slice());
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({W,H,G,RC}))}catch(e){}}
+function restore(){
+  try{const s=JSON.parse(localStorage.getItem(KEY));
+    if(s&&s.W>=2&&s.W<=24&&s.H>=1&&s.H<=25&&s.G.length===s.H&&s.RC.length===s.H){W=s.W;H=s.H;G=s.G;RC=s.RC;return true}}catch(e){}
+  return false;
+}
+if(!restore())load('peerie');
+
+let sel=5, side='RS', catchOn=false, prog=Infinity, anim=null;
+
+// ---- colour helpers
+const cache=new Map();
+function rgb(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
+function shade(h,t){const k=h+'|'+t.toFixed(3);let v=cache.get(k);if(v)return v;
+  const c=rgb(h).map(x=>t<0?x*(1+t):x+(255-x)*t);v='rgb('+c.map(x=>Math.round(Math.max(0,Math.min(255,x)))).join(',')+')';cache.set(k,v);return v}
+function hash(a,b){let x=(a*374761393+b*668265263)|0;x=(x^(x>>>13))*1274126177|0;return ((x^(x>>>16))>>>0)/4294967296}
+
+// ---- float analysis (circular within the repeat)
+function colourAt(r,c){return RC[r][G[r][c]?1:0]}
+function runs(r){ // runs of stitches NOT knitted in yarn side q (0 ground,1 pattern); circular period W
+  const out={0:[],1:[]};
+  for(const q of [0,1]){
+    const has=G[r].some(v=>v===q);const other=G[r].some(v=>v!==q);
+    if(!has||!other)continue;
+    // find a start where position is q
+    let s=G[r].findIndex(v=>v===q);
+    let i=0,len=0,st=-1;
+    for(i=1;i<=W;i++){const c=(s+i)%W;if(G[r][c]!==q){if(len===0)st=c;len++}else if(len){out[q].push({st,len});len=0}}
+  }
+  return out;
+}
+function longest(){let best={len:0,row:-1,n:0};
+  for(let r=0;r<H;r++){const R=runs(r);for(const q of [0,1])for(const f of R[q]){if(f.len>MAXF)best.n++;if(f.len>best.len)best={len:f.len,row:r,n:best.n}}}
+  return best}
+
+// ---- swatch
+const cv=document.getElementById('sw'),cx=cv.getContext('2d');
+let geo=null;
+function geometry(){
+  const reps=Math.max(1,Math.round(44/W)),tot=W*reps;
+  const k=Math.max(1,Math.floor(36/H)),R=H*k;
+  const sw=cv.width/tot,rh=sw*0.86;
+  const hgt=Math.ceil(R*rh+sw*0.5);
+  if(cv.height!==hgt)cv.height=hgt;
+  geo={reps,tot,k,R,sw,rh,top:sw*0.25};
+}
+function leafV(x,y,sw,rh,col,j){
+  const base=shade(col,(j-0.5)*0.09);
+  for(const s of [-1,1]){
+    const ex=x+sw*(0.5+s*0.235),ey=y+rh*0.58,rx=sw*0.27,ry=rh*0.64,a=s*0.42;
+    cx.beginPath();cx.ellipse(ex,ey,rx,ry,a,0,7);cx.fillStyle=base;cx.fill();
+    cx.lineWidth=sw*0.055;cx.strokeStyle=shade(col,-0.42);cx.stroke();
+    cx.beginPath();cx.ellipse(ex-s*sw*0.03,ey-rh*0.12,rx*0.42,ry*0.55,a,0,7);cx.fillStyle=shade(col,0.16);cx.globalAlpha=0.45;cx.fill();cx.globalAlpha=1;
+  }
+}
+function bump(x,y,sw,rh,col,j){
+  const ex=x+sw*0.5,ey=y+rh*0.52;
+  cx.beginPath();cx.ellipse(ex,ey,sw*0.56,rh*0.5,0,0,7);cx.fillStyle=shade(col,(j-0.5)*0.09-0.04);cx.fill();
+  cx.lineWidth=sw*0.05;cx.strokeStyle=shade(col,-0.45);cx.stroke();
+  cx.beginPath();cx.ellipse(ex,ey-rh*0.14,sw*0.32,rh*0.16,0,0,7);cx.fillStyle=shade(col,0.28);cx.globalAlpha=0.45;cx.fill();cx.globalAlpha=1;
+}
+function drawSwatch(){
+  if(!geo)geometry();
+  const {tot,R,sw,rh,top}=geo;
+  cx.clearRect(0,0,cv.width,cv.height);
+  {const rows=Math.min(R,Math.ceil(Math.min(prog,R*tot)/tot));const y0=rows>=R?0:top+(R-rows)*rh;cx.fillStyle='#1c1815';if(rows>0)cx.fillRect(0,y0,cv.width,cv.height-y0)}
+  const done=i=>i<prog;
+  const X=i=>side==='RS'?i*sw:(tot-1-i)*sw;
+  for(let rr=0;rr<R;rr++){
+    const r=rr%H,y=top+(R-1-rr)*rh;
+    for(let i=tot-1;i>=0;i--){
+      const idx=rr*tot+(tot-1-i);if(!done(idx))continue;
+      const c=W-1-(i%W),col=PAL[colourAt(r,c)].h,j=hash(i,rr);
+      if(side==='RS')leafV(X(i),y,sw,rh,col,j);else bump(X(i),y,sw,rh,col,j);
+    }
+    if(side==='WS'&&done(rr*tot+tot-1))floats(rr,r,y);
+  }
+  // needle line where knitting stops
+  if(prog<R*tot){const rr=Math.floor(prog/tot);const y=top+(R-1-rr)*rh+rh*0.2;
+    cx.strokeStyle='#bfb6a6';cx.lineWidth=sw*0.14;cx.lineCap='round';cx.beginPath();cx.moveTo(4,y);cx.lineTo(cv.width-4,y);cx.stroke();}
+}
+function floats(rr,r,y){
+  const {tot,sw,rh}=geo;const R=runs(r);
+  const X=i=>(tot-1-i+0.5)*sw; // centre of RS stitch i, seen from the back
+  // stitch i on the swatch corresponds to chart column c=W-1-(i%W); runs are in c
+  for(const q of [1,0]){ // pattern float sits a touch lower
+    const col=PAL[RC[r][q]].h,yy=y+rh*(q?0.64:0.4);
+    for(const f of R[q]){
+      // run covers chart columns st, st+1, ... (len) moving right→left in knitting order (c increasing)
+      // in swatch index i, c increasing means i decreasing. For every repeat place it.
+      for(let rep=-1;rep<=geo.reps;rep++){
+        const iStart=rep*W+(W-1-f.st); // i of first stitch in run (rightmost in RS)
+        const iEnd=iStart-(f.len-1);
+        const a=X(iStart+1),b=X(iEnd-1); // from the stitch before to the stitch after
+        if(Math.max(a,b)<-sw||Math.min(a,b)>cv.width+sw)continue;
+        const long=f.len>MAXF;
+        let pts=[[a,yy],[b,yy]];
+        const catches=[];
+        if(long&&catchOn){const n=Math.ceil(f.len/4)-1;const step=(f.len)/(n+1);const off=((rr*3)%2)?0.5:0;
+          for(let m=1;m<=n;m++){catches.push(iStart-Math.min(f.len-1,Math.round(m*step-1+off)))}}
+        cx.lineCap='round';
+        if(long&&!catchOn){cx.strokeStyle='#e0533a';cx.lineWidth=rh*0.34;line(pts)}
+        cx.strokeStyle=shade(col,-0.4);cx.lineWidth=rh*0.22;line(pts);
+        cx.strokeStyle=shade(col,0.02);cx.lineWidth=rh*0.14;line(pts);
+        cx.strokeStyle=shade(col,0.32);cx.lineWidth=rh*0.06;cx.globalAlpha=0.7;line([[a,yy-rh*0.05],[b,yy-rh*0.05]]);cx.globalAlpha=1;
+        for(const ci of catches){const c=W-1-(((ci%W)+W)%W);const k=PAL[colourAt(r,c)].h;
+          // the working stitch's bump laps over the float where it was caught
+          const x=X(ci)-sw*0.5;cx.beginPath();cx.ellipse(x+sw*0.5,yy,sw*0.34,rh*0.22,0,0,7);cx.fillStyle=shade(k,-0.04);cx.fill();cx.lineWidth=sw*0.05;cx.strokeStyle=shade(k,-0.45);cx.stroke()}
+      }
+    }
+  }
+}
+function line(p){cx.beginPath();cx.moveTo(p[0][0],p[0][1]);cx.lineTo(p[1][0],p[1][1]);cx.stroke()}
+
+// ---- chart
+const ch=document.getElementById('chart'),hx=ch.getContext('2d');
+let cg=null;
+function chartGeo(){
+  const cs=40,L=6,gap=12,chip=34,num=34,T=26,B=30;
+  const w=Math.round(L+W*cs+gap+chip*2+10+num),h=Math.round(T+H*cs+B);
+  if(ch.width!==w)ch.width=w;if(ch.height!==h)ch.height=h;
+  cg={cs,L,gap,chip,num,T,B,cx0:L+W*cs+gap};
+}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function drawChart(){
+  chartGeo();const {cs,L,T,chip,cx0}=cg;
+  hx.clearRect(0,0,ch.width,ch.height);hx.fillStyle=css('--paper');hx.fillRect(0,0,ch.width,ch.height);
+  const ink=css('--ink'),mute=css('--mute'),hi=css('--hi');
+  for(let r=0;r<H;r++){const y=T+(H-1-r)*cs;
+    for(let c=0;c<W;c++){const x=L+(W-1-c)*cs;
+      hx.fillStyle=PAL[RC[r][G[r][c]]].h;hx.fillRect(x,y,cs,cs);
+      if(G[r][c]){hx.strokeStyle='rgba(0,0,0,.28)';hx.lineWidth=2;hx.beginPath();hx.moveTo(x+cs*.3,y+cs*.3);hx.lineTo(x+cs*.7,y+cs*.7);hx.moveTo(x+cs*.7,y+cs*.3);hx.lineTo(x+cs*.3,y+cs*.7);hx.stroke()}
+    }
+    for(const q of [0,1]){const ccx=cx0+chip/2+q*(chip+6),ccy=y+cs/2;
+      hx.beginPath();hx.arc(ccx,ccy,chip/2-1,0,7);hx.fillStyle=PAL[RC[r][q]].h;hx.fill();hx.lineWidth=1.5;hx.strokeStyle=ink;hx.stroke();}
+    hx.fillStyle=mute;hx.font='16px Georgia,serif';hx.textAlign='left';hx.textBaseline='middle';hx.fillText(String(r+1),cx0+chip*2+14,y+cs/2+1);
+  }
+  // long floats marked at row end
+  for(let r=0;r<H;r++){const R=runs(r);if([...R[0],...R[1]].some(f=>f.len>MAXF)){const y=T+(H-1-r)*cs;hx.fillStyle=hi;hx.fillRect(L+W*cs+3,y+6,4,cs-12)}}
+  // grid
+  hx.strokeStyle=ink;hx.globalAlpha=.35;hx.lineWidth=1;
+  for(let c=0;c<=W;c++){const x=L+c*cs+.5;hx.beginPath();hx.moveTo(x,T);hx.lineTo(x,T+H*cs);hx.stroke()}
+  for(let r=0;r<=H;r++){const y=T+r*cs+.5;hx.beginPath();hx.moveTo(L,y);hx.lineTo(L+W*cs,y);hx.stroke()}
+  hx.globalAlpha=1;hx.lineWidth=2;hx.strokeRect(L,T,W*cs,H*cs);
+  hx.fillStyle=mute;hx.font='14px Georgia,serif';hx.textAlign='center';hx.textBaseline='alphabetic';
+  for(let c=0;c<W;c++)if(W<=16||c%2===0)hx.fillText(String(c+1),L+(W-1-c)*cs+cs/2,T+H*cs+20);
+  hx.fillText('gr',cx0+chip/2,T-8);hx.fillText('pat',cx0+chip*1.5+6,T-8);
+}
+function hit(e){
+  const b=ch.getBoundingClientRect(),sx=ch.width/b.width,x=(e.clientX-b.left)*sx,y=(e.clientY-b.top)*sx;
+  const {cs,L,T,chip,cx0}=cg;const jr=Math.floor((y-T)/cs);if(jr<0||jr>=H)return null;const r=H-1-jr;
+  if(x>=L&&x<L+W*cs)return {k:'cell',r,c:W-1-Math.floor((x-L)/cs)};
+  if(x>=cx0-4&&x<cx0+chip+3)return {k:'chip',r,q:0};
+  if(x>=cx0+chip+3&&x<cx0+chip*2+14)return {k:'chip',r,q:1};
+  return null;
+}
+let paint=null;
+ch.addEventListener('pointerdown',e=>{const h=hit(e);if(!h)return;e.preventDefault();stopAnim();
+  if(h.k==='cell'){paint=G[h.r][h.c]?0:1;G[h.r][h.c]=paint;try{ch.setPointerCapture(e.pointerId)}catch(_){}changed()}
+  else{RC[h.r][h.q]=sel;changed()}});
+ch.addEventListener('pointermove',e=>{if(paint===null)return;const h=hit(e);if(h&&h.k==='cell'&&G[h.r][h.c]!==paint){G[h.r][h.c]=paint;changed()}});
+const up=()=>{paint=null};ch.addEventListener('pointerup',up);ch.addEventListener('pointercancel',up);
+
+// ---- status
+const st=document.getElementById('stat');
+function status(){
+  const f=longest(),{tot,R}=geo;
+  let s=tot+' stitches round, '+R+' rounds ('+(tot/W)+' repeats of '+W+'). ';
+  if(f.len===0)s+='No floats at all: every round is a single colour.';
+  else if(f.len<=MAXF)s+='Longest float '+f.len+' stitch'+(f.len>1?'es':'')+', in round '+(f.row+1)+'. Nothing to catch.';
+  else s+='Longest float '+f.len+' stitches, in round '+(f.row+1)+(f.n>1?' ('+f.n+' floats over '+MAXF+')':'')+(catchOn?'. Caught at the back every three or four stitches.':'. Too long to leave loose: catch it, or add a stitch of pattern colour to break it.');
+  st.textContent=s;
+}
+
+// ---- controls
+let raf=0;
+function changed(){save();if(raf)return;raf=requestAnimationFrame(()=>{raf=0;geometry();drawChart();drawSwatch();status();sizes()})}
+function sizes(){document.getElementById('wn').textContent=W;document.getElementById('hn').textContent=H;
+  wm.disabled=W<=2;wp.disabled=W>=24;hm.disabled=H<=1;hp.disabled=H>=25}
+const $=id=>document.getElementById(id);const wm=$('wm'),wp=$('wp'),hm=$('hm'),hp=$('hp');
+wm.onclick=()=>{stopAnim();W--;G.forEach(row=>row.length=W);changed()};
+wp.onclick=()=>{stopAnim();W++;G.forEach(row=>row.push(0));changed()};
+hm.onclick=()=>{stopAnim();H--;G.length=H;RC.length=H;changed()};
+hp.onclick=()=>{stopAnim();H++;G.push(new Array(W).fill(0));RC.push(RC[H-2].slice());changed()};
+document.querySelectorAll('.pre').forEach(b=>b.onclick=()=>{stopAnim();load(b.dataset.p);changed()});
+$('clear').onclick=()=>{stopAnim();G=G.map(r=>r.map(()=>0));changed()};
+function setSide(s){side=s;$('vRS').setAttribute('aria-pressed',s==='RS');$('vWS').setAttribute('aria-pressed',s==='WS');drawSwatch()}
+$('vRS').onclick=()=>setSide('RS');$('vWS').onclick=()=>setSide('WS');
+$('catch').onclick=()=>{catchOn=!catchOn;$('catch').setAttribute('aria-pressed',catchOn);drawSwatch();status()};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function stopAnim(){if(anim){cancelAnimationFrame(anim);anim=null}prog=Infinity;$('knit').textContent='knit it'}
+$('knit').onclick=()=>{
+  if(anim){stopAnim();drawSwatch();return}
+  if(reduce){prog=Infinity;drawSwatch();return}
+  const total=geo.R*geo.tot,dur=Math.min(9000,Math.max(4000,total*4));const t0=performance.now();
+  $('knit').textContent='stop';
+  const f=t=>{prog=Math.floor(total*Math.min(1,(t-t0)/dur));drawSwatch();if(prog<total)anim=requestAnimationFrame(f);else{anim=null;prog=Infinity;$('knit').textContent='knit it'}};
+  anim=requestAnimationFrame(f);
+};
+const pal=$('pal');
+PAL.forEach((p,i)=>{const b=document.createElement('button');b.className='sw';b.style.background=p.h;b.title=p.n;b.setAttribute('aria-label',p.n);
+  b.onclick=()=>{sel=i;pal.querySelectorAll('.sw').forEach((x,k)=>x.setAttribute('aria-pressed',k===sel));$('yarn').textContent='yarn: '+p.n};pal.appendChild(b)});
+pal.children[sel].click();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>drawChart());
+
+geometry();drawChart();drawSwatch();status();sizes();
+window.__peerie={get W(){return W},get H(){return H},G:()=>G,RC:()=>RC,runs,longest,load,changed,setSide,setCatch:v=>{catchOn=v;drawSwatch();status()},setProg:p=>{prog=p;drawSwatch()}};
+})();
+</script>
+</body>
+</html>

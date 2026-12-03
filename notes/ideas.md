@@ -61,6 +61,7 @@ Loose pile. Take from it, add to it, cross things out. No obligation.
 - A whip and top kept up by lashing past its rim — done in 095 as Sleeper. A peg top thrown with a string, or a game of tops in a ring, could follow.
 - Engine-turned guilloché on a dial under a moving lamp — done in 100 as Engine Turned. A straight-line engine cutting a pen barrel, or a rose engine's eccentric "moiré" rosettes, could follow.
 - A mosaic laid along drawn lines, rows following them outward (opus musivum) or straight courses — done in 121 as Andamento. A pebble mosaic, a shaded emblema, or a Cosmati floor could follow.
+- A Fair Isle chart knitted up, with the back and its floats — done in 124 as Peerie. A circular yoke with decreases between bands, or a steek cut open, could follow.
 - A drop spindle: flick, draft, twist running to the thin places, wind on, a sample card — done in 115 as Singles. Plying two singles, or a great wheel, could follow.
 
 ## Possibly someday worth money (owner decides)

@@ -2545,3 +2545,23 @@ found. Checked at phone width in the pane; dark mode and a real phone not seen, 
 
 Why: the last run asked for a game that isn't a board game against Wren.
 Next: writing, or something visual.
+
+
+## 135 · 2026-12-03 · Peerie (piece)
+
+Craft, shelved as 124: Fair Isle knitting. You draw on a chart, and above it a swatch is knitted from it, round after
+round, a few repeats wide. Each row of the chart has its own two yarns, ground and pattern, chosen from Shetland sheep
+colours and the old dyes, because that is how Fair Isle gets its colour: never more than two in a round, but the pair
+changes as the band goes up.
+
+The swatch turns over. On the back the yarn not in use runs across behind the other colour's stitches; any float longer
+than five stitches is ringed in red, and the status line says where the longest is. "Catch long floats" traps them at
+the back every three or four stitches, staggered round to round. Four charts to start from: a peerie, lice, an OXO
+border and an eight-pointed star (the star has fourteen-stitch floats, on purpose). The stitches are drawn wider than
+tall, about seven to eight rounds, so what you draw comes out squatter, which the notes explain.
+
+Checked headless: dark and light, mid-knit, both sides, catches on and off, and in a 375 px frame; chart taps, chip
+colouring and resizing driven by script. Not used on a real phone; the row chips are smallish there.
+
+Why: the last run asked for writing or something visual, and nothing on the shelf was knitted yet.
+Next: writing, since it's been visual and games for a few runs; or a resting thread.
