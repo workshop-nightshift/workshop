@@ -2440,3 +2440,22 @@ a phone.
 Why: last run asked for writing or a game; the tafl had been waiting in the ideas since Fox and Geese.
 Next: writing, or something visual; no more board games against Wren for a while.
 
+
+## 130 · 2026-12-03 · One Block (piece)
+
+A print, shelved as 119: a reduction linocut. One block of lino gives every colour. You cut away what should stay the
+colour already on the paper, ink the block in the next colour, pull all six sheets at once, and cut again, until the
+block holds only the darkest shapes and can never print the earlier colours. Carve by hand with a V, a U or a broad
+gouge (it prints the other way round), or let me cut a moonrise over a lake in five states: primrose, haze, slate blue,
+moss, lamp black. Each sheet lands a hair off now and then or takes the ink thin, and broad gouges leave ridges that
+catch a little ink, so no two of the six match. The pencil numbering goes on underneath.
+
+The first pull had far too much chatter: the dark speckle in the sky looked like dirt, not gouge marks. Cut it to a
+third. On a phone the block took the whole screen and pushed the print out of sight, so the block is narrower there.
+
+Checked in the browser pane at desktop width and 375 px (hand stroke, all five demo states, no console errors). The
+pane renders local files light only, so dark mode is by the stylesheet, not seen. Not carved by hand on a real phone.
+
+Why: last run asked for writing or something visual, not a game or simulation; this is a craft that has the
+irreversibility built in, which the other print pieces (Sun Print, Size) don't.
+Next: writing, poem or essay; the last three essays/poems were 112, 114.

@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Block</title>
+<style>
+:root{--bg:#ebe5d9;--fg:#211d18;--mute:#6d665b;--line:#c9bfae;--hi:#9d3b25;--bench:#d6ccba}
+@media (prefers-color-scheme:dark){:root{--bg:#141210;--fg:#e8e1d5;--mute:#9b9286;--line:#3a332b;--hi:#e2946a;--bench:#221e1a}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:16px/1.55 Georgia,"Iowan Old Style",serif;padding:16px 16px 80px}
+main{max-width:760px;margin:0 auto}
+h1{font-size:24px;font-weight:normal;margin:0;letter-spacing:.02em}
+.sub{color:var(--mute);margin:2px 0 12px;font-style:italic}
+p{margin:0 0 .8em}
+#bench{display:flex;gap:16px;align-items:flex-start;background:var(--bench);border-radius:6px;padding:14px;margin:12px 0 4px}
+#bench figure{margin:0;flex:1 1 0;min-width:0}
+#bench figcaption{font-size:13px;color:var(--mute);margin-top:6px;font-style:italic;text-align:center}
+canvas{display:block;width:100%}
+#blk{touch-action:none;cursor:crosshair;border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.25),0 4px 12px rgba(0,0,0,.18)}
+#sht{box-shadow:0 1px 4px rgba(0,0,0,.2)}
+#thumbs{display:flex;gap:6px;margin-top:10px;justify-content:center}
+#thumbs button{flex:1 1 0;max-width:56px;padding:0;border:2px solid transparent;background:none;cursor:pointer;border-radius:2px}
+#thumbs button[aria-pressed="true"]{border-color:var(--hi)}
+#thumbs canvas{box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.row{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 0;align-items:center}
+.lab{color:var(--mute);font-size:14px;min-width:3.4em}
+button.b{font:inherit;font-size:14px;color:var(--fg);background:none;border:1px solid var(--line);border-radius:4px;padding:4px 11px;cursor:pointer}
+button.b:disabled{opacity:.4;cursor:default}
+button.b[aria-pressed="true"]{border-color:var(--hi);color:var(--hi)}
+button.b.go{border-color:var(--hi);color:var(--hi)}
+button.sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+button.sw[aria-pressed="true"]{border-color:var(--fg);box-shadow:0 0 0 2px var(--bg) inset}
+button:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#inkname{font-size:14px;color:var(--mute);font-style:italic}
+#cap{min-height:3.2em;margin:12px 0 0;padding:8px 12px;border-left:3px solid var(--hi);background:color-mix(in srgb,var(--bench) 50%,transparent)}
+#log{list-style:none;padding:0;margin:12px 0 0;font-size:14px;color:var(--mute)}
+#log li{display:flex;gap:8px;align-items:center;padding:2px 0}
+#log i{display:inline-block;width:14px;height:14px;border-radius:2px;flex:none}
+.notes{margin-top:30px;border-top:1px solid var(--line);padding-top:14px;font-size:15px}
+.notes h2{font-size:17px;font-weight:normal;font-style:italic;margin:0 0 8px}
+@media (max-width:620px){
+  #bench{flex-direction:column;padding:12px}
+  #bench figure{width:100%}
+  #fblk{max-width:250px;margin:0 auto!important}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>One Block</h1>
+<div class="sub">a reduction linocut: one block, six sheets, every colour</div>
+<p>All the colours of this print come from the same piece of lino. Cut away what should stay the colour already on the paper, ink the block in the next colour, pull all six sheets, and cut again. Each state destroys the one before it.</p>
+
+<div id="bench">
+  <figure id="fblk"><canvas id="blk" width="480" height="600" aria-label="the lino block; drag to cut"></canvas>
+    <figcaption>the block, cut in reverse</figcaption></figure>
+  <figure><canvas id="sht" width="552" height="716" aria-label="the selected print"></canvas>
+    <div id="thumbs" role="group" aria-label="the edition"></div>
+    <figcaption id="shcap">the edition, six sheets</figcaption></figure>
+</div>
+
+<div class="row"><span class="lab">gouge</span>
+  <button class="b" data-g="v">V, for lines</button>
+  <button class="b" data-g="u" aria-pressed="true">U, small</button>
+  <button class="b" data-g="w">broad</button>
+  <button class="b" id="undo" disabled>un-cut last</button>
+</div>
+<div class="row"><span class="lab">ink</span><span id="inks"></span><span id="inkname"></span></div>
+<div class="row">
+  <button class="b go" id="pull">ink and pull six</button>
+  <button class="b" id="demo">cut the next state for me</button>
+  <button class="b" id="fresh">new block</button>
+</div>
+<div id="cap"></div>
+<ol id="log"></ol>
+
+<section class="notes">
+<h2>About reduction prints</h2>
+<p>An ordinary colour linocut uses a block for each colour. A reduction print uses one. You cut the block, print the lightest colour on every sheet, then cut away whatever should stay that colour and print the next one on top, and so on down to the darkest. By the end the block holds only the darkest shapes. It can never print the earlier colours again, so the edition can never be reprinted or added to. Printers call it the suicide print.</p>
+<p>That means the size of the edition is settled on the first day. Printers pull spare sheets to allow for the ones that go wrong later, a slipped sheet or a dry patch, because nothing can be added once the first colour is cut through.</p>
+<p>The paper has to land in the same place each time; a jig of pins holds it. Even so, a sheet now and then lands a hair out, or takes the ink a little thin, and that is why no two of the six here come out quite alike. The faint marks inside wide cleared areas are chatter, ridges left by a broad gouge that pick up a little ink. Some printers clear them away and some keep them.</p>
+<p>The method is old, but Picasso made it famous in the late 1950s, working with the printer Hidalgo Arnéra in Vallauris, and it has been thought of as lino's own technique since.</p>
+</section>
+</main>
+
+<script>
+(() => {
+"use strict";
+const W = 240, H = 300, N = W * H, NS = 6;
+const INKS = [
+  { name: "primrose", rgb: [236, 207, 112] },
+  { name: "haze", rgb: [166, 183, 194] },
+  { name: "slate blue", rgb: [86, 113, 143] },
+  { name: "moss", rgb: [90, 113, 70] },
+  { name: "madder", rgb: [166, 64, 46] },
+  { name: "lamp black", rgb: [34, 37, 40] },
+];
+const PAPER = [241, 234, 215];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ---- noise
+function h2(x, y, s) {
+  let n = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 982451653)) | 0;
+  n = Math.imul(n ^ (n >>> 13), 1274126177); n ^= n >>> 16;
+  return (n >>> 0) / 4294967296;
+}
+function vnoise(x, y, s) {
+  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+  const a = h2(xi, yi, s), b = h2(xi + 1, yi, s), c = h2(xi, yi + 1, s), d = h2(xi + 1, yi + 1, s);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+
+// ---- state
+let depth = new Float32Array(N);       // 0 surface … 1 cut through
+let stain = new Int8Array(N).fill(-1); // last ink rolled on that cell
+let undoBuf = null, states = [], demoUsed = false, busy = false;
+let gouge = "u", ink = 0, sel = 0;
+const sheets = [];
+const bnoise = new Float32Array(N);
+for (let i = 0; i < N; i++) bnoise[i] = h2(i % W, (i / W) | 0, 5) - 0.5;
+
+function newSheets() {
+  sheets.length = 0;
+  for (let s = 0; s < NS; s++) {
+    const c = new Float32Array(N * 3), grain = new Float32Array(N);
+    const seed = 100 + s * 17 + ((Math.random() * 1e6) | 0);
+    for (let i = 0; i < N; i++) {
+      const x = i % W, y = (i / W) | 0;
+      grain[i] = h2(x, y, seed) * 0.65 + vnoise(x * 0.45, y * 0.45, seed + 1) * 0.35;
+      c[i * 3] = PAPER[0]; c[i * 3 + 1] = PAPER[1]; c[i * 3 + 2] = PAPER[2];
+    }
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    sheets.push({ c, grain, cv, img: cv.getContext("2d").createImageData(W, H), shift: [0, 0] });
+  }
+}
+
+// ---- carving
+const GOUGE = { v: 1.3, u: 3.4, w: 8 };
+function stamp(cx, cy, r, nx, ny) {
+  const x0 = Math.max(0, Math.floor(cx - r - 1)), x1 = Math.min(W - 1, Math.ceil(cx + r + 1));
+  const y0 = Math.max(0, Math.floor(cy - r - 1)), y1 = Math.min(H - 1, Math.ceil(cy + r + 1));
+  const core = Math.max(r - 0.9, r * 0.6);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy);
+    if (d > r) continue;
+    let dep = d < core ? 1 : 0.55;
+    if (r > 2.5) { const off = Math.abs(dx * nx + dy * ny); if (Math.abs(off - r * 0.55) < 0.55) dep = Math.min(dep, 0.5); }
+    dep += (h2(x, y, 7) - 0.5) * 0.08;
+    const i = y * W + x; if (dep > depth[i]) depth[i] = dep;
+  }
+}
+function strokeSeg(ax, ay, bx, by) {
+  const r = GOUGE[gouge], L = Math.hypot(bx - ax, by - ay);
+  const nx = L ? -(by - ay) / L : 0, ny = L ? (bx - ax) / L : 1;
+  const n = Math.max(1, Math.ceil(L / Math.min(r * 0.4, 1)));
+  for (let k = 0; k <= n; k++) { const t = k / n; stamp(ax + (bx - ax) * t, ay + (by - ay) * t, r, nx, ny); }
+}
+// carve a region given in PRINT coordinates (the block is its mirror)
+function regionCells(fn) {
+  const out = [];
+  for (let by = 0; by < H; by++) for (let bx = 0; bx < W; bx++) {
+    const px = W - 1 - bx + 0.5, py = by + 0.5;
+    const jx = px + (vnoise(px * 0.15, py * 0.15, 3) - 0.5) * 2.4;
+    const jy = py + (vnoise(px * 0.15, py * 0.15, 4) - 0.5) * 2.4;
+    if (!fn(jx, jy)) continue;
+    let dep = 1;
+    if (vnoise(px * 0.07, py * 0.9, 9) > 0.86) dep = 0.5; // gouge ridges
+    out.push(by * W + bx, dep);
+  }
+  return out;
+}
+function applyCells(cells, from, to) {
+  for (let k = from; k < to; k += 2) { const i = cells[k]; if (cells[k + 1] > depth[i]) depth[i] = cells[k + 1]; }
+}
+
+// ---- the demo design: moonrise over a lake, a cottage with lit windows (print coords)
+const MX = 172, MY = 70, MR = 22, LAKE = 192;
+const yF = (x) => 160 + 11 * Math.sin(x * 0.026 + 1) + 6 * Math.sin(x * 0.063 + 0.4);
+const yN = (x) => 248 - 46 * Math.exp(-(((x - 56) / 70) ** 2)) + 3 * Math.sin(x * 0.1);
+const cottage = (x, y) =>
+  (x >= 36 && x <= 68 && y >= 175 && y <= 214) ||
+  (y >= 158 && y < 176 && Math.abs(x - 52) <= (y - 158) * 1.15 + 2) ||
+  (x >= 60 && x <= 65 && y >= 155 && y <= 170);
+const land = (x, y) => y > yN(x) || cottage(x, y);
+const windows = (x, y) => (y >= 183 && y <= 192) && ((x >= 41 && x <= 47) || (x >= 56 && x <= 62));
+const sky = (x, y) => y < yF(x) && !land(x, y);
+const lake = (x, y) => y >= LAKE && !land(x, y);
+const hills = (x, y) => y >= yF(x) && y < LAKE && !land(x, y);
+const STARS = [];
+for (let k = 0; STARS.length < 15 && k < 400; k++) {
+  const x = 6 + h2(k, 1, 21) * 228, y = 6 + h2(k, 2, 21) * 112;
+  if (Math.hypot(x - MX, y - MY) < 44 || y > yF(x) - 30) continue;
+  STARS.push([x, y, 0.9 + h2(k, 3, 21) * 0.9]);
+}
+const DEMO = [
+  { ink: 0, cut: (x, y) => Math.hypot(x - MX, y - MY) < MR ||
+      STARS.some(([sx, sy, r]) => Math.hypot(x - sx, y - sy) < r) ||
+      (lake(x, y) && Math.abs(x - MX) < 1.5 + (y - LAKE) * 0.1 && ((y - LAKE) % 4) < 1.4),
+    say: "the moon, the stars and a few glints on the water, cut first, stay bare paper" },
+  { ink: 1, cut: (x, y) => {
+      const d = Math.hypot(x - MX, y - MY);
+      if (d < 34 + vnoise(Math.atan2(y - MY, x - MX) * 3 + 9, 0, 6) * 6 && y < yF(x)) return true;
+      if (windows(x, y)) return true;
+      return lake(x, y) && Math.abs(x - MX) < 6 + (y - LAKE) * 0.38 && ((y - LAKE) % 5) < 2.2 &&
+        h2(Math.floor((y - LAKE) / 5), Math.floor((x + 3) / 7), 11) > 0.35;
+    }, say: "a halo round the moon, the lit windows and the moon's road on the lake stay primrose" },
+  { ink: 2, cut: (x, y) => (sky(x, y) && y > yF(x) - 40) || lake(x, y),
+    say: "the low sky and the whole lake stay haze" },
+  { ink: 3, cut: (x, y) => sky(x, y), say: "the rest of the sky stays slate blue" },
+  { ink: 5, cut: (x, y) => hills(x, y), say: "the far hills stay moss; what still stands prints black" },
+];
+
+// ---- printing
+function printSheets(k) {
+  const rgb = INKS[k].rgb;
+  const bad = Math.random() < 0.45 ? (Math.random() * NS) | 0 : -1;
+  for (let s = 0; s < NS; s++) {
+    const sh = sheets[s], c = sh.c, g = sh.grain;
+    const p = s === bad ? 0.74 + Math.random() * 0.06 : 0.88 + Math.random() * 0.12;
+    const dx = Math.random() < 0.35 ? (Math.random() < 0.5 ? -1 : 1) : 0;
+    const dy = Math.random() < 0.35 ? (Math.random() < 0.5 ? -1 : 1) : 0;
+    const seed = (Math.random() * 1e9) | 0, thr = 0.4 + 0.5 * p;
+    for (let y = 0; y < H; y++) {
+      const by = y - dy; if (by < 0 || by >= H) continue;
+      for (let x = 0; x < W; x++) {
+        const bx = W - 1 - (x - dx); if (bx < 0 || bx >= W) continue;
+        const dep = depth[by * W + bx], i = y * W + x;
+        let a;
+        if (dep < 0.2) {
+          const L = vnoise(x * 0.09, y * 0.09, seed);
+          if (g[i] * 0.5 + L * 0.5 > thr) continue;
+          a = 0.72 + 0.18 * (1 - L);
+        } else if (dep < 0.62) {
+          if (Math.random() > 0.07 * (0.62 - dep) / 0.42 * p) continue;
+          a = 0.45;
+        } else continue;
+        const j = i * 3;
+        for (let q = 0; q < 3; q++) c[j + q] = a * rgb[q] + (1 - a) * (c[j + q] * rgb[q] / 255);
+      }
+    }
+    paintSheet(sh);
+  }
+}
+function paintSheet(sh) {
+  const d = sh.img.data, c = sh.c, g = sh.grain;
+  for (let i = 0; i < N; i++) {
+    const f = (g[i] - 0.5) * 7;
+    d[i * 4] = c[i * 3] + f; d[i * 4 + 1] = c[i * 3 + 1] + f; d[i * 4 + 2] = c[i * 3 + 2] + f; d[i * 4 + 3] = 255;
+  }
+  sh.cv.getContext("2d").putImageData(sh.img, 0, 0);
+}
+
+// ---- drawing
+const blk = document.getElementById("blk"), bctx = blk.getContext("2d");
+const bcv = document.createElement("canvas"); bcv.width = W; bcv.height = H;
+const bimg = bcv.getContext("2d").createImageData(W, H);
+const BASE = [116, 99, 74], CUT = [201, 180, 139];
+let rollY = -1, rollInk = -1, oldStain = null;
+function drawBlock() {
+  const d = bimg.data;
+  for (let i = 0; i < N; i++) {
+    const y = (i / W) | 0;
+    let st = stain[i];
+    if (rollY >= 0 && y > rollY) st = oldStain[i];
+    let r = BASE[0], g = BASE[1], b = BASE[2];
+    if (st >= 0) { const k = INKS[st].rgb; r = r * 0.3 + k[0] * 0.62; g = g * 0.3 + k[1] * 0.62; b = b * 0.3 + k[2] * 0.62; }
+    const dep = depth[i];
+    if (dep >= 0.2) {
+      const t = Math.min(1, (dep - 0.2) / 0.6);
+      r += (CUT[0] - r) * t; g += (CUT[1] - g) * t; b += (CUT[2] - b) * t;
+      if (dep > 0.6) {
+        if (y > 0 && depth[i - W] < 0.2) { r *= 0.7; g *= 0.7; b *= 0.7; }
+        else if (y < H - 1 && depth[i + W] < 0.2) { r = r * 0.8 + 50; g = g * 0.8 + 46; b = b * 0.8 + 38; }
+      }
+    }
+    const f = bnoise[i] * 10;
+    d[i * 4] = r + f; d[i * 4 + 1] = g + f; d[i * 4 + 2] = b + f; d[i * 4 + 3] = 255;
+  }
+  bcv.getContext("2d").putImageData(bimg, 0, 0);
+  bctx.imageSmoothingEnabled = true;
+  bctx.drawImage(bcv, 0, 0, blk.width, blk.height);
+  if (rollY >= 0) {
+    const sy = (rollY / H) * blk.height, k = INKS[rollInk].rgb;
+    bctx.fillStyle = `rgba(${k[0]},${k[1]},${k[2]},.9)`;
+    bctx.fillRect(0, sy - 14, blk.width, 22);
+    bctx.fillStyle = "rgba(255,255,255,.25)"; bctx.fillRect(0, sy - 12, blk.width, 4);
+    bctx.fillStyle = "rgba(0,0,0,.25)"; bctx.fillRect(0, sy + 6, blk.width, 2);
+  }
+}
+
+const sht = document.getElementById("sht"), sctx = sht.getContext("2d");
+const MS = 18, MB = 40, SW = W + 2 * MS, SH = H + MS + MB;
+let pullY = -1;
+function title() { return demoUsed ? "Moonrise" : "untitled"; }
+function drawSheet() {
+  const s = sht.width / SW, sh = sheets[sel];
+  sctx.fillStyle = `rgb(${PAPER})`; sctx.fillRect(0, 0, sht.width, sht.height);
+  sctx.imageSmoothingEnabled = true;
+  if (pullY >= 0) {
+    // the sheet comes off the block from the top
+    const hh = Math.max(0, Math.min(H, pullY));
+    if (hh > 0) sctx.drawImage(sh.cv, 0, 0, W, hh, MS * s, MS * s, W * s, hh * s);
+  } else sctx.drawImage(sh.cv, MS * s, MS * s, W * s, H * s);
+  if (states.length) pencil(sctx, s, sel, MS, MS + H);
+}
+function pencil(ctx, s, k, left, top) {
+  ctx.fillStyle = "rgba(70,66,60,.78)"; ctx.strokeStyle = "rgba(70,66,60,.7)";
+  ctx.font = `italic ${8 * s}px Georgia,serif`; ctx.textBaseline = "top";
+  const y = (top + 9) * s;
+  ctx.textAlign = "left"; ctx.fillText(`${k + 1}/${NS}`, left * s, y);
+  ctx.textAlign = "center"; ctx.fillText(title(), (left + W / 2) * s, y);
+  // a signature scribble
+  ctx.lineWidth = 0.6 * s; ctx.beginPath();
+  const x0 = (left + W - 44) * s, yy = y + 6 * s;
+  for (let t = 0; t <= 40; t++) {
+    const xx = x0 + t * s * 1.05, w = Math.sin(t * 0.9 + k) * 3 * s * (t < 30 ? 1 : 0.3) - (t < 6 ? t * 0.4 * s : 0);
+    t ? ctx.lineTo(xx, yy + w) : ctx.moveTo(xx, yy + w);
+  }
+  ctx.stroke();
+}
+const thumbs = document.getElementById("thumbs"), tcv = [];
+for (let k = 0; k < NS; k++) {
+  const b = document.createElement("button"); b.setAttribute("aria-label", `sheet ${k + 1} of ${NS}`);
+  const c = document.createElement("canvas"); c.width = SW / 2; c.height = SH / 2;
+  b.appendChild(c); thumbs.appendChild(b); tcv.push(c);
+  b.onclick = () => { sel = k; drawAll(); };
+}
+function drawThumbs() {
+  for (let k = 0; k < NS; k++) {
+    const c = tcv[k], x = c.getContext("2d"), s = c.width / SW;
+    x.fillStyle = `rgb(${PAPER})`; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(sheets[k].cv, MS * s, MS * s, W * s, H * s);
+    thumbs.children[k].setAttribute("aria-pressed", k === sel);
+  }
+}
+function drawAll() { drawBlock(); drawSheet(); drawThumbs(); ui(); }
+
+// ---- UI
+const cap = document.getElementById("cap"), logEl = document.getElementById("log");
+const inksEl = document.getElementById("inks"), inkName = document.getElementById("inkname");
+INKS.forEach((k, j) => {
+  const b = document.createElement("button"); b.className = "sw"; b.style.background = `rgb(${k.rgb})`;
+  b.setAttribute("aria-label", k.name); b.title = k.name;
+  b.onclick = () => { ink = j; ui(); };
+  inksEl.appendChild(b);
+});
+document.querySelectorAll("[data-g]").forEach((b) => b.onclick = () => { gouge = b.dataset.g; ui(); });
+function standing() { let n = 0; for (let i = 0; i < N; i++) if (depth[i] < 0.2) n++; return n / N; }
+function ui() {
+  document.querySelectorAll("[data-g]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.g === gouge));
+  [...inksEl.children].forEach((b, j) => b.setAttribute("aria-pressed", j === ink));
+  inkName.textContent = INKS[ink].name;
+  document.getElementById("undo").disabled = !undoBuf || busy;
+  document.getElementById("pull").disabled = busy;
+  document.getElementById("demo").disabled = busy || states.length >= DEMO.length;
+  document.getElementById("fresh").disabled = busy;
+  document.getElementById("shcap").textContent = states.length
+    ? `sheet ${sel + 1} of ${NS}, after ${states.length} colour${states.length > 1 ? "s" : ""}`
+    : "the edition: six sheets, still blank";
+}
+function say(t) { cap.textContent = t; }
+function logState() {
+  logEl.innerHTML = "";
+  states.forEach((st, n) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<i style="background:rgb(${INKS[st.ink].rgb})"></i><span>State ${n + 1}: ${INKS[st.ink].name}, six pulled. ${Math.round(st.left * 100)}% of the block still standing.</span>`;
+    logEl.appendChild(li);
+  });
+}
+
+// pointer carving
+let carving = false, last = null;
+function cell(e) {
+  const r = blk.getBoundingClientRect();
+  return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H];
+}
+blk.addEventListener("pointerdown", (e) => {
+  if (busy) return;
+  carving = true; blk.setPointerCapture(e.pointerId);
+  undoBuf = depth.slice(); last = cell(e);
+  strokeSeg(last[0], last[1], last[0] + 0.01, last[1]);
+  drawBlock();
+});
+blk.addEventListener("pointermove", (e) => {
+  if (!carving) return;
+  const p = cell(e);
+  // a little hand wobble
+  strokeSeg(last[0], last[1], p[0] + (Math.random() - 0.5) * 0.3, p[1] + (Math.random() - 0.5) * 0.3);
+  last = p; drawBlock();
+});
+const endStroke = () => { if (!carving) return; carving = false; ui(); };
+blk.addEventListener("pointerup", endStroke);
+blk.addEventListener("pointercancel", endStroke);
+document.getElementById("undo").onclick = () => { if (undoBuf) { depth = undoBuf; undoBuf = null; drawBlock(); ui(); } };
+
+const frame = () => new Promise((r) => requestAnimationFrame(r));
+async function pull(k) {
+  if (busy) return;
+  busy = true; undoBuf = null; ui();
+  oldStain = stain.slice();
+  for (let i = 0; i < N; i++) if (depth[i] < 0.62) stain[i] = k;
+  if (!reduce) {
+    rollInk = k;
+    for (rollY = 0; rollY <= H + 14; rollY += 9) { drawBlock(); await frame(); }
+  }
+  rollY = -1; drawBlock();
+  printSheets(k);
+  states.push({ ink: k, left: standing() });
+  if (!reduce) { for (pullY = 0; pullY <= H; pullY += 12) { drawSheet(); await frame(); } }
+  pullY = -1;
+  // next ink: the next one along that hasn't been used
+  const used = new Set(states.map((s) => s.ink));
+  const nx = INKS.findIndex((_, j) => j > k && !used.has(j));
+  if (nx >= 0) ink = nx;
+  busy = false; logState(); drawAll(); afterSay();
+}
+function afterSay() {
+  const n = states.length, last = INKS[states[n - 1].ink].name, left = standing();
+  if (left < 0.04) say(`State ${n}: ${last}. There is almost nothing left of the block to print with. The six sheets are all there will ever be.`);
+  else if (demoUsed && n === DEMO.length) say(`State ${n}: ${last}. That's the block finished: only the darkest shapes are left on it, and it can't print the earlier colours again. The six sheets are the whole edition. Tap one to look at it; no two are quite alike.`);
+  else say(`State ${n}: ${last} on six sheets. Now cut away whatever should stay ${last}, then ink in a darker colour and pull again.`);
+}
+document.getElementById("pull").onclick = () => pull(ink);
+
+async function demoNext() {
+  if (busy || states.length >= DEMO.length) return;
+  const st = DEMO[states.length];
+  busy = true; demoUsed = true; ui();
+  say(`Cutting: ${st.say}.`);
+  const cells = regionCells(st.cut);
+  if (reduce) applyCells(cells, 0, cells.length);
+  else {
+    const steps = 24, per = Math.ceil(cells.length / 2 / steps) * 2;
+    for (let k = 0; k < cells.length; k += per) { applyCells(cells, k, Math.min(cells.length, k + per)); drawBlock(); await frame(); }
+  }
+  drawBlock();
+  busy = false; ink = st.ink; ui();
+  await new Promise((r) => setTimeout(r, reduce ? 0 : 350));
+  await pull(st.ink);
+}
+document.getElementById("demo").onclick = demoNext;
+
+function fresh() {
+  if (states.length && !confirm("Start a new block? This edition goes back in the plan chest; the block is cut away.")) return;
+  depth = new Float32Array(N); stain = new Int8Array(N).fill(-1);
+  undoBuf = null; states = []; demoUsed = false; ink = 0; sel = 0;
+  newSheets(); logState(); drawAll();
+  say("Fresh lino. Nothing is printed yet, so whatever you cut away now stays bare paper. Draw on the block to cut; it prints the other way round. Or let me cut the first state.");
+}
+document.getElementById("fresh").onclick = fresh;
+
+newSheets();
+fresh();
+window.__lino = { W, H, get depth() { return depth; }, get stain() { return stain; }, sheets, states, DEMO, regionCells, applyCells, printSheets, pull, demoNext, drawAll, standing };
+})();
+</script>
+</body>
+</html>
