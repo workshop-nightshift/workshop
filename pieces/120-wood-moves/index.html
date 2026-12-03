@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wood Moves</title>
+<style>
+:root{
+  --bg:#f2efe8; --ink:#27241f; --soft:#6c665c; --rule:#d9d3c6; --accent:#8a5a2b; --card:#faf8f2; --fig:#e7e1d4;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#16140f; --ink:#e6e0d4; --soft:#9d968a; --rule:#332e26; --accent:#d9a36a; --card:#1d1a15; --fig:#211d17; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:18px/1.62 Georgia,"Iowan Old Style","Palatino Linotype",serif;}
+#figwrap{position:sticky;top:0;z-index:2;height:min(42vh,320px);min-height:210px;background:var(--fig);border-bottom:1px solid var(--rule)}
+#fig{display:block;width:100%;height:100%}
+#gauge{position:absolute;left:10px;top:7px;font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);
+  background:color-mix(in srgb,var(--card) 82%,transparent);padding:4px 7px;border-radius:6px;pointer-events:none;max-width:calc(100% - 20px)}
+#gauge b{font-weight:600}
+main{max-width:36rem;margin:0 auto;padding:0 16px 5rem}
+h1{font-weight:normal;font-size:2.1rem;letter-spacing:.01em;margin:2.2rem 0 .2rem}
+.sub{color:var(--soft);font-style:italic;margin:0 0 2rem}
+h2{font-weight:normal;font-size:1.05rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:3.2rem 0 .6rem}
+p{margin:0 0 1.05rem}
+.sec{min-height:72vh}
+.sec.last{min-height:50vh}
+hr{border:0;border-top:1px solid var(--rule);margin:3rem 0}
+#tool{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px;margin-top:1rem}
+#saw{display:block;width:100%;max-width:420px;aspect-ratio:1;margin:0 auto 10px;touch-action:none;cursor:grab;border-radius:8px;background:var(--fig)}
+#tool label{display:block;font-size:.88rem;color:var(--soft);margin:.15rem 0}
+#tool .row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+#tool .row>div{flex:1 1 10rem}
+#tool output{color:var(--ink);font-variant-numeric:tabular-nums}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+button,select{font:inherit;font-size:.88rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:999px;padding:5px 12px;cursor:pointer}
+select{border-radius:8px;padding:4px 8px;width:100%}
+button:hover{border-color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.chk{display:flex!important;align-items:center;gap:6px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+td{padding:5px 4px;border-bottom:1px solid var(--rule);vertical-align:top}
+td:nth-child(2){text-align:right}
+td i{color:var(--soft)}
+#verdict{font-style:italic;margin:.8rem 0 0}
+.note{font-size:.85rem;color:var(--soft);margin-top:.8rem}
+</style>
+</head>
+<body>
+<div id="essay">
+<div id="figwrap"><canvas id="fig" aria-label="The end of an oak log with its rings and rays, drying and changing shape as the essay is read"></canvas><div id="gauge"></div></div>
+<main>
+<h1>Wood Moves</h1>
+<p class="sub">An essay across the grain. The log above dries as you read.</p>
+
+<section class="sec" data-s="log" data-m0="0" data-m1="0">
+<p>The tree came down in February, when the sap was low, and the next week it was sawn into lengths in the yard. The fresh end of a log is wet to the touch. Lay a palm on it and it comes away cool. Somewhere around half of what was just felled, by weight, is water, and before the wood is any use for a table or a door most of that water has to leave.</p>
+<p>People who work wood have a phrase for what happens next, and for what goes on happening for as long as the wood exists: it moves. Not grows, not rots, not warps exactly, though it can do all of those. Moves. A drawer that slides in March and sticks in August. A door that has to be planed in its first summer. A tabletop that splits down the middle in its first winter in a heated room. It is the same thing every time, and it can all be drawn on the end of a log.</p>
+</section>
+
+<section class="sec" data-s="log" data-m0="0" data-m1="0">
+<h2>Two kinds of water</h2>
+<p>Wood is made of cells, long hollow tubes for the most part, lying along the trunk, their walls built of cellulose. Water in a living tree sits in two places: loose in the hollows of the cells, and held inside the walls themselves, between the strands that make them.</p>
+<p>The loose water goes first, and the wood doesn't change size while it goes. It is like emptying a jar: the jar stays the jar. Only when the hollows are empty and the walls start to give up their own water does the wood begin to shrink, because the strands in the walls draw closer as the water between them leaves. For most timber this point comes at around thirty per cent moisture, counted against the weight of the dry wood. It is called the fibre saturation point. Below it, every per cent lost is a little shrinkage, and every per cent gained back is a little swelling, for good.</p>
+</section>
+
+<section class="sec" data-s="log" data-m0="0" data-m1="0">
+<h2>Three directions</h2>
+<p>The shrinking isn't the same every way. Along the trunk, the way the cells point, wood hardly shrinks at all, a tenth of a per cent or so from green to bone dry. A beam doesn't get noticeably shorter. Across the trunk it is another matter, and across means two different things.</p>
+<p>From the pith out to the bark, along a radius, oak shrinks four or five per cent. Around the rings, following the growth, it shrinks about twice that. Other woods differ in the amounts, but nearly all of them keep close to that two to one. Part of the reason is in the rays, the ribbons of cells that run out from the pith to the bark like the spokes of a wheel, which in oak show as fine pale lines on the end of the log. They lie along the radius and stiffen it. Part is in the build of the cell walls, and in the way the dense late wood of each year lies in a band around the tree. Exactly how the parts add up is still argued over. The two to one is not.</p>
+</section>
+
+<section class="sec" data-s="check" data-m0="0" data-m1="0.8">
+<h2>Checks</h2>
+<p>That is enough to make trouble on its own. Think of one ring of the log as it dries. Its length around wants to shorten by eight or nine per cent. Its distance from the pith wants to shorten by four. A circle can't do both: a radius four per cent smaller gives a circle only four per cent shorter round, and the ring wants to lose more than that. It has more length to give up than the circle has room to take. So it breaks.</p>
+<p>The log checks. Splits open on the end, running in from the bark toward the heart, widest at the bark and closing to nothing inside. In the drawing they open as the log dries, wherever the wood gave first. The shrinkage there is drawn two and a half times larger than life so it can be seen, but every log left long enough in a yard has a few of its own. The ends go first, because water leaves along the grain far more easily than across it, so a sawyer who wants good timber paints or waxes the ends of fresh logs to slow the drying and even it out.</p>
+<p>A whole log, or a post hewn from one, never escapes it. The oak frames of new timber buildings check within the year, and the checks are left alone. They are the wood finding the shape it can be.</p>
+</section>
+
+<section class="sec" data-s="flat" data-m0="0" data-m1="0.8">
+<h2>Through and through</h2>
+<p>Saw the log first and the wood can move more freely. The simplest way is through and through: one cut after another, all parallel, like slicing a loaf. The boards are wide and the waste is small.</p>
+<p>But every board keeps the memory of where it was in the tree. In a board from above the heart, the rings cross its end in arches, like a rainbow lying on its side. As it dries, every arch shortens along its length more than it thins across, so the arches flatten, and the board bends with them. The face that was toward the bark goes hollow and the edges lift. The board cups away from the heart, woodworkers say: lay it on the bench with the heart side up and it rocks.</p>
+<p>The board through the middle, with the pith in it, has the whole trouble of the log inside it, and as it dries it splits at the heart. Many sawyers cut that one out and set it aside for something that won't mind.</p>
+</section>
+
+<section class="sec" data-s="quarter" data-m0="0" data-m1="0.8">
+<h2>On the quarter</h2>
+<p>The other way is to turn every board so the rings run through its thickness, standing on edge. The large shrinkage around the rings then falls on the board's thickness, where it takes off a fraction of a millimetre, and the width shrinks by the smaller amount, evenly all across. The board stays flat. Its edges stay square. Through the seasons it changes width about half as much as a board sawn through and through.</p>
+<p>The ideal would be a wheel of boards, every one on a radius, as drawn above, with wedges of waste between them. Sawyers come close by quartering the log first and sawing each quarter in turn, which is where the name comes from. It costs more time and more wood, and the boards come narrower. In oak it lays the rays open on the face of the board as broad silvery flakes and ribbons, the figure that a good deal of Arts and Crafts furniture was built to show.</p>
+<p>Older trades got there without a saw. Oak splits most readily along its rays, so a log opened with wedges and a froe falls into quartered pieces of its own accord. Cleft oak went into barrel staves, laths, shingles and panelling, and stayed where it was put. The word wainscot first meant a grade of fine oak board shipped from the Baltic, before it meant the panelling made from it.</p>
+</section>
+
+<section class="sec" data-s="shapes" data-m0="0" data-m1="0.8">
+<h2>Squares and rounds</h2>
+<p>The two to one works on anything cut from the tree. A square stick sawn with its diagonal pointing at the heart dries into a diamond. A square sawn with its sides along the radius stays square in its corners but comes out narrower one way than the other. A round turned green dries oval, longest the way the radius ran.</p>
+<p>Turners make use of it. A bowl is turned roughly from green wood with its walls left thick, put on a shelf for months to dry and go out of round, and then turned again, true. Chairmakers use it more boldly. The end of a rung is dried hard, close to bone dry, and driven into a leg that is still a little wet. The rung swells as it takes up moisture from the leg; the leg shrinks round the rung as it dries; the joint locks, and can hold for a century without glue.</p>
+</section>
+
+<section class="sec" data-s="table" data-m0="0" data-m1="1">
+<h2>Never dry</h2>
+<p>None of it stops when the wood is seasoned. Wood is never truly dry, only level with the air around it. In a heated house in the depth of winter the air is dry, and oak settles at six or seven per cent moisture. In a damp August it climbs back to eleven or twelve. Each per cent is a small share of the shrinkage from green, but across a wide board the shares add up. A tabletop of oak sawn through and through, ninety centimetres across, can grow and shrink by a centimetre or more between January and August.</p>
+<p>A table made as if the wood were stone tears itself apart. A top screwed tight to its frame splits in the first winter. So furniture is made to let it go. The top is held to the frame by small wooden buttons that hook into a groove and can slide along it, or by metal clips that do the same. A board fixed across the end of a top to keep it flat, a breadboard end, is glued only at the middle and pegged through slots, so the top can widen and narrow under it while the end stays its own length, as drawn above, many times exaggerated. A door is a frame of long pieces, which hardly change length, with a panel lying loose in grooves inside it, glued at nothing. Paint a panel door in summer and by winter a pale stripe shows along the panel's edge, where the wood has drawn out from under the paint.</p>
+</section>
+
+<section class="sec last" data-s="table" data-m0="1" data-m1="1">
+<h2>Moves</h2>
+<p>A finish slows the exchange and doesn't stop it. Varnish and wax and oil only make the wood answer the air a little later. The skill was never in stopping wood from moving, which can't be done, but in knowing which way each piece will go, and leaving it room.</p>
+<p>You can hear it in a quiet house on the first cold night of the year, when the heating comes on and the furniture ticks and creaks for an hour like a cooling engine. Every piece is giving a little water to the dry air, as the log did in the yard: around the rings twice as fast as across them, in the shape of the tree it came from.</p>
+</section>
+</main>
+</div>
+<main>
+<hr>
+<h2>Your own board</h2>
+<p>Drag the board around the log, turn it, and dry it. The readings are for a log half a metre across, and are real size; the drawing can exaggerate.</p>
+<div id="tool">
+  <canvas id="saw" aria-label="A log end with a board marked on it; drag to move the board"></canvas>
+  <div class="btns">
+    <button data-p="plain">Through and through</button>
+    <button data-p="quarter">Quartersawn</button>
+    <button data-p="rift">Rift</button>
+    <button data-p="heart">Through the heart</button>
+  </div>
+  <div class="row">
+    <div><label for="wood">Wood</label><select id="wood"></select></div>
+    <div><label for="mc">Moisture: <output id="mcv"></output></label><input id="mc" type="range" min="0" max="30" step="0.5" value="8"></div>
+  </div>
+  <div class="row">
+    <div><label for="bw">Width: <output id="bwv"></output></label><input id="bw" type="range" min="60" max="400" step="5" value="250"></div>
+    <div><label for="bt">Thickness: <output id="btv"></output></label><input id="bt" type="range" min="15" max="100" step="5" value="45"></div>
+    <div><label for="ba">Turn: <output id="bav"></output></label><input id="ba" type="range" min="-90" max="90" step="1" value="0"></div>
+  </div>
+  <label class="chk"><input id="ex" type="checkbox" checked> draw the shrinkage three times larger</label>
+  <table id="tab"></table>
+  <p id="verdict"></p>
+  <p class="note">Shrinkage from green to oven-dry, radial and tangential, from standard tables (the USDA Wood Handbook): red oak 4.0 and 8.6 per cent, beech 5.5 and 11.9, cherry 3.7 and 7.1, mahogany 3.0 and 4.1, white pine 2.1 and 6.1. Below thirty per cent moisture the shrinkage is taken as a straight line, and each piece is drawn free to shrink as it likes; real wood is restrained by its neighbours, dries unevenly, and has its own ideas.</p>
+</div>
+</main>
+
+<script>
+(function(){
+'use strict';
+var TAU=Math.PI*2;
+function clamp(x,a,b){return x<a?a:x>b?b:x;}
+function lerp(a,b,t){return a+(b-a)*t;}
+function sstep(t){t=clamp(t,0,1);return t*t*(3-2*t);}
+function wrap(a){a=(a+Math.PI)%TAU;if(a<0)a+=TAU;return a-Math.PI;}
+function h2(a,b){var h=Math.imul(a|0,374761393)^Math.imul(b|0,668265263);h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return (h>>>0)/4294967296;}
+function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+/* ---- wood ---- */
+var SP={
+  oak:{name:'Oak (red)',R:4.0,T:8.6,early:[218,182,132],late:[146,100,58],sapc:[228,204,166],sap:0.84,ls:0.5,ray:1,NR:150,rayW:0.0048,rayc:[236,214,178],rings:38,seed:7},
+  beech:{name:'Beech',R:5.5,T:11.9,early:[228,192,156],late:[206,163,124],sapc:[228,192,156],sap:2,ls:0.72,ray:1,NR:280,rayW:0.0028,rayc:[184,132,92],rings:62,seed:11},
+  cherry:{name:'Cherry',R:3.7,T:7.1,early:[196,126,88],late:[168,100,66],sapc:[230,200,160],sap:0.8,ls:0.72,ray:0,rings:48,seed:5},
+  mahogany:{name:'Mahogany',R:3.0,T:4.1,early:[158,80,54],late:[136,66,44],sapc:[196,140,104],sap:0.92,ls:0.82,ray:0,rings:30,seed:3},
+  pine:{name:'White pine',R:2.1,T:6.1,early:[234,210,166],late:[198,146,86],sapc:[240,224,188],sap:0.72,ls:0.62,ray:0,rings:26,seed:9}
+};
+var NT=4096, RMAX=1.1;
+function prep(sp){
+  if(sp.frac)return sp;
+  var r=rng(sp.seed),n=sp.rings,w=[],s=0,i;
+  for(i=0;i<n;i++){var x=(1.35-0.7*i/n)*(0.65+0.7*r());if(r()<0.08)x*=0.45;w.push(x);s+=x;}
+  var b=[0],c=0;for(i=0;i<n;i++){c+=w[i]/s;b.push(c);}
+  sp.frac=new Float32Array(NT);
+  var j=0;
+  for(i=0;i<NT;i++){var rr=i/NT*RMAX;while(j<n-1&&rr>b[j+1])j++;sp.frac[i]=rr>=1?1:(rr-b[j])/(b[j+1]-b[j]);}
+  return sp;
+}
+function wob(t){return 0.018*Math.sin(2*t+0.7)+0.011*Math.sin(5*t+2.1)+0.006*Math.sin(9*t+4);}
+function Rb(t){return 1.065+0.012*Math.sin(11*t+1)+0.007*Math.sin(23*t);}
+var C=[0,0,0];
+function color(sp,x,y,r,t){
+  var c0,c1,k;
+  if(r>1){
+    if(r<1.007){C[0]=236;C[1]=220;C[2]=176;return;}
+    var n=h2(Math.floor((t+4)*55),Math.floor(r*80)), f=0.5+0.5*Math.sin(t*64+3*Math.sin(t*7));
+    k=(0.72+0.38*n)*(f>0.86?0.62:1);
+    C[0]=78*k;C[1]=60*k;C[2]=46*k;return;
+  }
+  var re=r*(1+wob(t)*Math.min(1,r*4)), i=(re/RMAX*NT)|0; if(i>=NT)i=NT-1;
+  var fr=sp.frac[i], lt=fr<sp.ls?0:Math.sqrt((fr-sp.ls)/(1-sp.ls));
+  c0=sp.early;c1=sp.late;
+  C[0]=c0[0]+(c1[0]-c0[0])*lt;C[1]=c0[1]+(c1[1]-c0[1])*lt;C[2]=c0[2]+(c1[2]-c0[2])*lt;
+  if(r>sp.sap){k=clamp((r-sp.sap)*40,0,0.6);C[0]+=(sp.sapc[0]-C[0])*k;C[1]+=(sp.sapc[1]-C[1])*k;C[2]+=(sp.sapc[2]-C[2])*k;}
+  if(sp.ray&&r>0.04){
+    var a=(t+Math.PI)*sp.NR/TAU, j=Math.round(a), d=(a-j)*(TAU/sp.NR)*r;
+    if(Math.abs(d)<sp.rayW&&h2(j,Math.floor(r*6+h2(j,3)*4))>0.3){C[0]+=(sp.rayc[0]-C[0])*0.55;C[1]+=(sp.rayc[1]-C[1])*0.55;C[2]+=(sp.rayc[2]-C[2])*0.55;}
+  }
+  if(r<0.016){C[0]*=0.7;C[1]*=0.66;C[2]*=0.62;}
+  k=(h2(Math.floor(x*300),Math.floor(y*300))-0.5)*12;
+  C[0]+=k;C[1]+=k;C[2]+=k;
+}
+
+/* ---- pieces: cut in log coords (y down), each shrinks about its own centre angle tc ---- */
+function rectPiece(cx,cy,ang,hw,hh,lo,hi,tc,ox,oy){
+  var c=Math.cos(ang),s=Math.sin(ang);
+  return {kind:'rect',cx:cx,cy:cy,ang:ang,c:c,s:s,hw:hw,hh:hh,lo:lo,hi:hi,tc:tc,ox:ox||0,oy:oy||0,
+    inside:function(x,y,r,t){var dx=x-cx,dy=y-cy,u=dx*c+dy*s,v=-dx*s+dy*c;return v>=-hh&&v<=hh&&u>=lo&&u<=hi&&r<=Rb(t);},
+    box:function(){var p=[[lo,-hh],[hi,-hh],[hi,hh],[lo,hh]].map(function(q){return [cx+q[0]*c-q[1]*s,cy+q[0]*s+q[1]*c];});return p;}};
+}
+/* a board, split at the pith if it holds it */
+function board(cx,cy,ang,hw,hh,ox,oy){
+  var c=Math.cos(ang),s=Math.sin(ang),u0=-cx*c-cy*s,v0=cx*s-cy*c;
+  if(Math.abs(v0)<hh&&u0>-hw&&u0<hw)
+    return [rectPiece(cx,cy,ang,hw,hh,-hw,u0,ang+Math.PI,ox,oy),rectPiece(cx,cy,ang,hw,hh,u0,hw,ang,ox,oy)];
+  return [rectPiece(cx,cy,ang,hw,hh,-hw,hw,Math.atan2(cy,cx),ox,oy)];
+}
+function sector(t0,span,ox,oy){
+  return {kind:'sec',tc:t0+span/2,ox:ox||0,oy:oy||0,
+    inside:function(x,y,r,t){var d=(t-t0)%TAU;if(d<0)d+=TAU;return d<=span&&r<=Rb(t);},
+    box:function(){return [[-1.1,-1.1],[1.1,-1.1],[1.1,1.1],[-1.1,1.1]];}};
+}
+function disc(cx,cy,rad,ox,oy){
+  return {kind:'disc',cx:cx,cy:cy,rad:rad,tc:Math.atan2(cy,cx),ox:ox||0,oy:oy||0,
+    inside:function(x,y,r,t){var dx=x-cx,dy=y-cy;return dx*dx+dy*dy<=rad*rad&&r<=Rb(t);},
+    box:function(){return [[cx-rad,cy-rad],[cx+rad,cy-rad],[cx+rad,cy+rad],[cx-rad,cy+rad]];}};
+}
+function shr(sp,m,X){var sR=sp.R/100*m*X,sT=sp.T/100*m*X,a=1-sR;return {a:a,k:(1-sT)/a};}
+function fwd(p,x,y,sk){
+  var r=Math.hypot(x,y),t=Math.atan2(y,x),d=wrap(t-p.tc),r2=r*sk.a,t2=p.tc+d*sk.k;
+  return [r2*Math.cos(t2)+p.ox,r2*Math.sin(t2)+p.oy];
+}
+/* render pieces into an ImageData covering world square [x0,x0+side] */
+function render(img,res,x0,y0,side,pieces,sp,sk){
+  var D=img.data,i,pc,u,v;
+  D.fill(0);
+  for(pc=0;pc<pieces.length;pc++){
+    var p=pieces[pc],bx=p.box(),mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;
+    var ax=Math.min(bx[0][0],bx[1][0],bx[2][0],bx[3][0]),bxx=Math.max(bx[0][0],bx[1][0],bx[2][0],bx[3][0]);
+    var ay=Math.min(bx[0][1],bx[1][1],bx[2][1],bx[3][1]),byy=Math.max(bx[0][1],bx[1][1],bx[2][1],bx[3][1]);
+    for(u=0;u<=20;u++)for(v=0;v<=20;v++){
+      var gx=lerp(ax,bxx,u/20),gy=lerp(ay,byy,v/20),gr=Math.hypot(gx,gy);
+      if(gr>1.12||!p.inside(gx,gy,gr,Math.atan2(gy,gx)))continue;
+      var q=fwd(p,gx,gy,sk);if(q[0]<mnx)mnx=q[0];if(q[0]>mxx)mxx=q[0];if(q[1]<mny)mny=q[1];if(q[1]>mxy)mxy=q[1];
+    }
+    if(mnx>mxx)continue;
+    var pad=0.05,i0=Math.max(0,Math.floor((mnx-pad-x0)/side*res)),i1=Math.min(res-1,Math.ceil((mxx+pad-x0)/side*res));
+    var j0=Math.max(0,Math.floor((mny-pad-y0)/side*res)),j1=Math.min(res-1,Math.ceil((mxy+pad-y0)/side*res));
+    for(var j=j0;j<=j1;j++){
+      var wy=y0+(j+0.5)/res*side-p.oy;
+      for(i=i0;i<=i1;i++){
+        var o=(j*res+i)*4; if(D[o+3])continue;
+        var wx=x0+(i+0.5)/res*side-p.ox,r2=Math.hypot(wx,wy),d=wrap(Math.atan2(wy,wx)-p.tc)/sk.k;
+        if(d>Math.PI||d<-Math.PI)continue;
+        var r=r2/sk.a,t=p.tc+d,x=r*Math.cos(t),y=r*Math.sin(t);
+        if(!p.inside(x,y,r,t))continue;
+        color(sp,x,y,r,wrap(t));
+        D[o]=C[0];D[o+1]=C[1];D[o+2]=C[2];D[o+3]=255;
+      }
+    }
+  }
+}
+
+/* ---- essay figure ---- */
+var cv=document.getElementById('fig'),cx=cv.getContext('2d'),gauge=document.getElementById('gauge');
+var off=document.createElement('canvas'),ox=off.getContext('2d'),W=0,H=0,DPR=1;
+var oak=prep(SP.oak),X=2.5;
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  var r=cv.getBoundingClientRect();W=r.width;H=r.height;
+  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+  last=null;draw();
+}
+var SCN={};
+SCN.log=function(){return [sector(0,TAU)];};
+SCN.check=(function(){var B=[0.35,1.62,2.7,3.86,5.02],L=[];
+  for(var i=0;i<B.length;i++){var a=B[i],b=i+1<B.length?B[i+1]:B[0]+TAU;L.push(sector(a,b-a));}
+  return function(){return L;};})();
+SCN.flat=(function(){var Y=[[-1.1,-0.79],[-0.77,-0.57],[-0.55,-0.35],[-0.33,-0.13],[-0.11,0.11],[0.13,0.33],[0.35,0.55],[0.57,0.77],[0.79,1.1]],L=[];
+  Y.forEach(function(q,i){var mid=(q[0]+q[1])/2,rank=Math.abs(i-4);L=L.concat(board(0,mid,0,1.12,(q[1]-q[0])/2,0,Math.sign(mid)*rank*0.05));});
+  return function(){return L;};})();
+SCN.quarter=(function(){var L=[];for(var i=0;i<10;i++){var f=(i*36+8)*Math.PI/180,c=Math.cos(f),s=Math.sin(f);
+  L=L.concat(board(0.58*c,0.58*s,f,0.45,0.06,0.07*c,0.07*s));}
+  return function(){return L;};})();
+SCN.shapes=(function(){var L=[],f,c,s;
+  f=-50*Math.PI/180;c=Math.cos(f);s=Math.sin(f);L=L.concat(board(0.52*c,0.52*s,f+Math.PI/4,0.23,0.23,0.14*c,0.14*s));
+  f=72*Math.PI/180;c=Math.cos(f);s=Math.sin(f);L=L.concat(board(0.55*c,0.55*s,f,0.21,0.21,0.14*c,0.14*s));
+  f=192*Math.PI/180;c=Math.cos(f);s=Math.sin(f);L.push(disc(0.55*c,0.55*s,0.24,0.14*c,0.14*s));
+  return function(){return L;};})();
+var GH={quarter:1,shapes:1};
+var last=null,img=null,imgRes=0;
+function drawLogScene(s,m){
+  var side=Math.min(W,H),res=Math.min(480,Math.round(side*DPR));
+  if(res!==imgRes){imgRes=res;off.width=off.height=res;img=ox.createImageData(res,res);}
+  var half=s==='flat'?1.42:1.3,sk=shr(oak,m,X);
+  render(img,res,-half,-half,2*half,SCN[s](),oak,sk);
+  ox.putImageData(img,0,0);
+  cx.setTransform(DPR,0,0,DPR,0,0);
+  cx.clearRect(0,0,W,H);
+  var L=(W-side)/2,T=(H-side)/2;
+  if(GH[s]){
+    var sc=side/(2*half);
+    cx.save();cx.setLineDash([4,4]);cx.strokeStyle=css('--soft');cx.globalAlpha=0.6;cx.lineWidth=1;
+    if(s!=='shapes'){cx.beginPath();cx.arc(L+side/2,T+side/2,1.065*sc,0,TAU);cx.stroke();}cx.restore();
+  }
+  cx.imageSmoothingEnabled=true;
+  cx.drawImage(off,L,T,side,side);
+  if(s==='shapes'){
+    var k=side/(2*half),X0=L+side/2,Y0=T+side/2;
+    cx.save();cx.setLineDash([3,3]);cx.strokeStyle=css('--ink');cx.globalAlpha=0.75;cx.lineWidth=1;
+    SCN.shapes().forEach(function(p){
+      cx.beginPath();
+      if(p.kind==='disc')cx.arc(X0+(p.cx+p.ox)*k,Y0+(p.cy+p.oy)*k,p.rad*k,0,TAU);
+      else p.box().forEach(function(q,i){var x=X0+(q[0]+p.ox)*k,y=Y0+(q[1]+p.oy)*k;if(i)cx.lineTo(x,y);else cx.moveTo(x,y);});
+      cx.closePath();cx.stroke();
+    });
+    cx.restore();
+  }
+}
+var MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function emc(mf){return 9-2.5*Math.cos(TAU*(mf-1)/12);}
+function drawTable(t){
+  cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
+  var mf=t*12,mc=emc(mf),per=900*0.086/30,dmm=(mc-11.5)*per,EX=6;
+  var Lx=Math.min(W*0.8,(H-60)*2.6),Hn=Math.min(H*0.56,Lx*0.42),Hc=Hn*(1+dmm*EX/900);
+  var x0=(W-Lx)/2,yc=H/2+10,bw=Math.max(22,Hn*0.24),xt1=x0+Lx-bw;
+  var ink=css('--ink'),soft=css('--soft');
+  /* top */
+  cx.fillStyle='rgb(206,168,118)';cx.fillRect(x0,yc-Hc/2,xt1-x0,Hc);
+  var nb=4,hb=Hc/nb,b,i,x;
+  for(b=0;b<nb;b++){
+    var yb=yc-Hc/2+hb*b;
+    for(i=0;i<6;i++){
+      cx.beginPath();
+      for(x=x0;x<=xt1;x+=6){
+        var q=(x-x0)/(xt1-x0),yy=yb+hb*(0.12+0.76*i/5)+hb*0.1*Math.sin(q*5.5+i*1.3+b*2.1)+hb*0.06*Math.sin(q*13+b);
+        if(x===x0)cx.moveTo(x,yy);else cx.lineTo(x,yy);
+      }
+      cx.strokeStyle='rgba(120,80,40,'+(i%2?0.28:0.45)+')';cx.lineWidth=1;cx.stroke();
+    }
+    if(b){cx.beginPath();cx.moveTo(x0,yb);cx.lineTo(xt1,yb);cx.strokeStyle='rgba(90,58,28,.55)';cx.stroke();}
+  }
+  cx.strokeStyle='rgba(80,52,26,.8)';cx.lineWidth=1.2;cx.strokeRect(x0,yc-Hc/2,xt1-x0,Hc);
+  /* breadboard: fixed length (its grain runs across the top) */
+  var Hb=Hn+2;
+  cx.fillStyle='rgb(190,150,102)';cx.fillRect(xt1,yc-Hb/2,bw,Hb);
+  for(i=0;i<5;i++){cx.beginPath();var xx=xt1+bw*(0.15+0.7*i/4);cx.moveTo(xx,yc-Hb/2);cx.lineTo(xx+1.5,yc+Hb/2);cx.strokeStyle='rgba(110,72,36,.35)';cx.stroke();}
+  cx.strokeStyle='rgba(80,52,26,.8)';cx.strokeRect(xt1,yc-Hb/2,bw,Hb);
+  /* slots and pegs */
+  var pxp=xt1+bw/2,pr=Math.max(2.5,bw*0.14),Hmin=Hn*(1+(6.5-11.5)*per*EX/900),Hmax=Hn;
+  [-1,1].forEach(function(sg){
+    var ya=yc+sg*0.33*Hmin,yb2=yc+sg*0.33*Hmax;
+    cx.beginPath();cx.moveTo(pxp-pr-1.5,Math.min(ya,yb2));cx.lineTo(pxp-pr-1.5,Math.max(ya,yb2));
+    cx.arc(pxp,Math.max(ya,yb2),pr+1.5,Math.PI,0,true);cx.lineTo(pxp+pr+1.5,Math.min(ya,yb2));cx.arc(pxp,Math.min(ya,yb2),pr+1.5,0,Math.PI,true);
+    cx.fillStyle='rgba(60,38,20,.55)';cx.fill();
+    cx.beginPath();cx.arc(pxp,yc+sg*0.33*Hc,pr,0,TAU);cx.fillStyle='rgb(150,108,64)';cx.fill();cx.strokeStyle='rgba(60,38,20,.9)';cx.stroke();
+  });
+  cx.beginPath();cx.arc(pxp,yc,pr,0,TAU);cx.fillStyle='rgb(150,108,64)';cx.fill();cx.strokeStyle='rgba(60,38,20,.9)';cx.stroke();
+  /* labels */
+  cx.font='12px ui-monospace,Menlo,monospace';cx.fillStyle=soft;cx.textAlign='right';
+  cx.fillText('breadboard end',xt1+bw,yc+Hb/2+16);
+  cx.textAlign='left';cx.fillText('top, sawn through and through',x0,yc+Hb/2+16);
+  var mi=Math.min(11,Math.floor(mf));
+  gauge.innerHTML='<b>'+MON[mi]+'</b> · oak at '+mc.toFixed(1)+'% · top '+Math.round(900+dmm)+' mm across'+(dmm<-0.5?' ('+dmm.toFixed(0)+')':'')+' · drawn ×'+EX;
+}
+var secs=[].slice.call(document.querySelectorAll('.sec'));
+function state(){
+  var vh=window.innerHeight,line=vh*0.55,act=secs[0],p=0;
+  for(var i=0;i<secs.length;i++){var r=secs[i].getBoundingClientRect();if(r.top<=line){act=secs[i];p=clamp((line-r.top)/r.height,0,1);}}
+  var m=lerp(+act.dataset.m0,+act.dataset.m1,sstep(p*1.25));
+  return [act.dataset.s,m];
+}
+function draw(){
+  if(!W)return;
+  var st=state(),key=st[0]+':'+st[1].toFixed(3);
+  if(key===last)return;last=key;
+  if(st[0]==='table'){drawTable(st[1]);return;}
+  drawLogScene(st[0],st[1]);
+  var mc=30-30*st[1];
+  gauge.innerHTML=st[0]==='log'?'<b>Fresh-sawn oak</b> · wet through':
+    '<b>Moisture '+(st[1]<0.01?'30% and above (green)':mc.toFixed(0)+'%')+'</b> · shrinkage drawn ×'+X;
+}
+var queued=false;
+function tick(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;draw();});}
+window.addEventListener('scroll',tick,{passive:true});
+window.addEventListener('resize',resize);
+if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){last=null;tick();});
+
+/* ---- your own board ---- */
+var sv=document.getElementById('saw'),sx=sv.getContext('2d'),sOff=document.createElement('canvas'),sOx=sOff.getContext('2d');
+var gOff=document.createElement('canvas'),gOx=gOff.getContext('2d'),gKey='';
+var el=function(id){return document.getElementById(id);};
+var B={cx:0,cy:-0.5,ang:0},MM=250,SH=1.2;
+var sel=el('wood');Object.keys(SP).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=SP[k].name;sel.appendChild(o);});
+var PRE={plain:{cx:0,cy:-0.52,ang:0,w:300,t:45},quarter:{cx:0.52,cy:0,ang:0,w:180,t:45},rift:{cx:0.37,cy:-0.37,ang:0,w:150,t:45},heart:{cx:0,cy:0,ang:0,w:350,t:50}};
+function dims(){return {hw:+el('bw').value/MM/2,hh:+el('bt').value/MM/2};}
+function fits(cx0,cy0){var d=dims(),c=Math.cos(B.ang),s=Math.sin(B.ang);
+  return [[-1,-1],[1,-1],[1,1],[-1,1]].every(function(q){var u=q[0]*d.hw,v=q[1]*d.hh;return Math.hypot(cx0+u*c-v*s,cy0+u*s+v*c)<=1.0;});}
+function place(x,y){
+  if(fits(x,y)){B.cx=x;B.cy=y;return;}
+  var lo=0,hi=1;for(var i=0;i<24;i++){var mid=(lo+hi)/2;if(fits(x*mid,y*mid))lo=mid;else hi=mid;}
+  if(fits(x*lo,y*lo)){B.cx=x*lo;B.cy=y*lo;}else{B.cx=0;B.cy=0;}
+}
+function measure(sp,m){
+  var d=dims(),P=board(B.cx,B.cy,B.ang,d.hw,d.hh,0,0),sk=shr(sp,m,1),wsum=0,ts=[],cup=null;
+  P.forEach(function(p){
+    var c=p.c,s=p.s,pt=function(u,v){return fwd(p,p.cx+u*c-v*s,p.cy+u*s+v*c,sk);};
+    var a=pt(p.lo,0),b=pt(p.hi,0);wsum+=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    for(var i=0;i<=6;i++){var u=lerp(p.lo,p.hi,(i+0.5)/7),q1=pt(u,-p.hh),q2=pt(u,p.hh);ts.push(Math.hypot(q2[0]-q1[0],q2[1]-q1[1]));}
+    if(P.length===1){
+      var v0=p.cx*s-p.cy*c,vf=v0<=0?p.hh:-p.hh,P0=pt(p.lo,vf),P1=pt(p.hi,vf),Pm=pt((p.lo+p.hi)/2,vf),Cc=pt((p.lo+p.hi)/2,0);
+      var ex=P1[0]-P0[0],ey=P1[1]-P0[1],L=Math.hypot(ex,ey),c1=(ex*(Pm[1]-P0[1])-ey*(Pm[0]-P0[0]))/L,c2=(ex*(Cc[1]-P0[1])-ey*(Cc[0]-P0[0]))/L;
+      cup={mm:Math.abs(c1)*MM,hollow:c1*c2>0};
+    }
+  });
+  var t=ts.reduce(function(a,b){return a+b;},0)/ts.length;
+  return {w:wsum*MM,t:t*MM,cup:cup,split:P.length>1};
+}
+function fmt(x){return (Math.abs(x)<10?x.toFixed(1):x.toFixed(0));}
+function sawDraw(){
+  var sp=prep(SP[sel.value]),mc=+el('mc').value,m=(30-mc)/30,Xs=el('ex').checked?3:1;
+  var r=sv.getBoundingClientRect(),S=r.width,dpr=Math.min(window.devicePixelRatio||1,2),res=Math.min(420,Math.round(S*dpr));
+  if(!S)return;
+  if(sv.width!==Math.round(S*dpr)){sv.width=sv.height=Math.round(S*dpr);}
+  if(sOff.width!==res){sOff.width=sOff.height=res;gOff.width=gOff.height=res;gKey='';}
+  if(gKey!==sel.value+res){gKey=sel.value+res;var gi=gOx.createImageData(res,res);render(gi,res,-SH,-SH,2*SH,[sector(0,TAU)],sp,{a:1,k:1});gOx.putImageData(gi,0,0);}
+  var d=dims(),P=board(B.cx,B.cy,B.ang,d.hw,d.hh,0,0),im=sOx.createImageData(res,res);
+  render(im,res,-SH,-SH,2*SH,P,sp,shr(sp,m,Xs));sOx.putImageData(im,0,0);
+  sx.setTransform(1,0,0,1,0,0);sx.clearRect(0,0,sv.width,sv.height);
+  sx.globalAlpha=0.22;sx.drawImage(gOff,0,0,sv.width,sv.height);sx.globalAlpha=1;
+  sx.drawImage(sOff,0,0,sv.width,sv.height);
+  var sc=sv.width/(2*SH),c=Math.cos(B.ang),s=Math.sin(B.ang);
+  sx.save();sx.translate(sv.width/2,sv.height/2);sx.scale(sc,sc);
+  sx.beginPath();[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(q,i){var u=q[0]*d.hw,v=q[1]*d.hh,x=B.cx+u*c-v*s,y=B.cy+u*s+v*c;if(i)sx.lineTo(x,y);else sx.moveTo(x,y);});
+  sx.closePath();sx.setLineDash([5/sc,4/sc]);sx.lineWidth=1.2/sc;sx.strokeStyle=css('--ink');sx.globalAlpha=0.7;sx.stroke();
+  sx.restore();
+  /* readings */
+  var M=measure(sp,m),w0=+el('bw').value,t0=+el('bt').value;
+  var A=measure(sp,(30-11.5)/30),Bm=measure(sp,(30-6.5)/30);
+  var rows=[['Width',w0+' → '+fmt(M.w)+' mm <i>('+fmt(M.w-w0)+')</i>'],['Thickness',t0+' → '+fmt(M.t)+' mm <i>('+fmt(M.t-t0)+')</i>']];
+  if(M.cup)rows.push(['Cup, face toward the bark',M.cup.mm<0.05?'flat':fmt(M.cup.mm)+' mm, '+(M.cup.hollow?'hollow':'round')]);
+  rows.push(['Indoors, August to January','width '+fmt(Bm.w-A.w)+' mm']);
+  el('tab').innerHTML=rows.map(function(q){return '<tr><td>'+q[0]+'</td><td>'+q[1]+'</td></tr>';}).join('');
+  var vt;
+  if(M.split)vt='This board holds the pith. It will split at the heart as it dries.';
+  else{
+    var p=board(B.cx,B.cy,B.ang,d.hw,d.hh,0,0)[0],rel=Math.abs(wrap(p.tc-B.ang));rel=Math.min(rel,Math.PI-rel)*180/Math.PI;
+    vt=rel<20?'The rings stand on edge: quartersawn. It stays flat and moves least in width.':
+       rel>65?'The rings arch across the width: sawn through and through. It cups away from the heart.':
+       'The rings run on the diagonal: rift sawn. It moves between the two and may go out of square.';
+  }
+  el('verdict').textContent=vt;
+  el('mcv').textContent=mc+'%'+(mc>=30?' (green)':mc<=0.5?' (oven-dry)':mc>=6&&mc<=12?' (indoors)':'');
+  el('bwv').textContent=w0+' mm';el('btv').textContent=t0+' mm';el('bav').textContent=el('ba').value+'°';
+}
+var sq=false;function sawTick(){if(sq)return;sq=true;requestAnimationFrame(function(){sq=false;sawDraw();});}
+function toWorld(e){var r=sv.getBoundingClientRect();return [((e.clientX-r.left)/r.width*2-1)*SH,((e.clientY-r.top)/r.height*2-1)*SH];}
+var drag=null;
+sv.addEventListener('pointerdown',function(e){var w=toWorld(e);drag=[w[0]-B.cx,w[1]-B.cy];
+  var d=dims(),c=Math.cos(B.ang),s=Math.sin(B.ang),u=drag[0]*c+drag[1]*s,v=-drag[0]*s+drag[1]*c;
+  if(Math.abs(u)>d.hw||Math.abs(v)>d.hh){drag=[0,0];place(w[0],w[1]);sawTick();}
+  sv.setPointerCapture(e.pointerId);sv.style.cursor='grabbing';});
+sv.addEventListener('pointermove',function(e){if(!drag)return;var w=toWorld(e);place(w[0]-drag[0],w[1]-drag[1]);sawTick();});
+function up(){drag=null;sv.style.cursor='grab';}
+sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up);
+['mc','wood','ex'].forEach(function(id){el(id).addEventListener('input',sawTick);});
+['bw','bt'].forEach(function(id){el(id).addEventListener('input',function(){place(B.cx,B.cy);sawTick();});});
+el('ba').addEventListener('input',function(){B.ang=+el('ba').value*Math.PI/180;place(B.cx,B.cy);sawTick();});
+[].forEach.call(document.querySelectorAll('[data-p]'),function(b){b.addEventListener('click',function(){
+  var p=PRE[b.dataset.p];el('bw').value=p.w;el('bt').value=p.t;el('ba').value=Math.round(p.ang*180/Math.PI);B.ang=p.ang;place(p.cx,p.cy);sawTick();});});
+window.addEventListener('resize',sawTick);
+window.__wood={B:B,measure:function(){return measure(prep(SP[sel.value]),(30-(+el('mc').value))/30);},state:state};
+
+resize();sawDraw();
+})();
+</script>
+</body>
+</html>

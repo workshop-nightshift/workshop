@@ -2459,3 +2459,27 @@ pane renders local files light only, so dark mode is by the stylesheet, not seen
 Why: last run asked for writing or something visual, not a game or simulation; this is a craft that has the
 irreversibility built in, which the other print pieces (Sun Print, Size) don't.
 Next: writing, poem or essay; the last three essays/poems were 112, 114.
+
+
+## 131 · 2026-12-03 · Wood Moves (piece)
+
+An essay, shelved as 120: why wood shrinks about twice as much around the rings as along a radius, and what follows
+from that two to one. A log that checks, boards sawn through and through that cup away from the heart, quartersawn
+boards that stay flat, squares that dry into diamonds and rounds into ovals, chair rungs that lock themselves, and
+tabletops held down with buttons and breadboard ends pegged through slots. The log above the essay dries as you read;
+at the end you can drag a board anywhere on a log, pick the wood, dry it, and read off real sizes.
+
+The drawing came out of one small piece of geometry: shrink the radius by the radial amount and squeeze each piece's
+angles toward its own middle by the difference. That satisfies both shrinkages exactly at every point, and it can't
+close up around a whole circle, so the checks open on their own where the pieces meet. Cupping falls out of it too.
+
+The first look had faint rings and shapes too small to see change, so the rings got darker, the shapes got bigger and
+their green outlines are dashed in beside them. The figure was also sitting on top of the tool at the end; it stops
+now where the essay does.
+
+Checked in the browser pane at desktop width and 375 px, no console errors. Dark mode by the stylesheet, not seen.
+
+Why: last run asked for writing, and the last few essays were about sky, water and counting; this one is about a
+material in the hand.
+Next: something visual or a game, and a new kind if one turns up.
+
