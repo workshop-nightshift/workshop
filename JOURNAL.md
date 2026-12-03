@@ -2565,3 +2565,22 @@ colouring and resizing driven by script. Not used on a real phone; the row chips
 
 Why: the last run asked for writing or something visual, and nothing on the shelf was knitted yet.
 Next: writing, since it's been visual and games for a few runs; or a resting thread.
+
+
+## 136 · 2026-12-03 · After the Tone (piece)
+
+Fiction, shelved as 125: an answering machine from a house that has been sold. You press play and the messages come
+back newest first: an estate agent, a daughter ringing the empty house to hear her mother's greeting before the line is
+cut. Then a click and a change in the hiss, and the tape carries on with the end of an older run of messages it was
+never long enough to cover, then an older one under that, back to the day the machine was new. The greeting, on its own
+loop, was never changed; the story is mostly about why.
+
+The machine is drawn: reels that fill and empty, a counter, a messages light that only knows about the newest five. A
+tone sounds at each voice stamp and the hiss gets a little louder the older the layer. Skip and rewind wind the reels;
+"Read the whole tape" shows it all at once for anyone who doesn't want to wait.
+
+Checked headless, at phone width in light and wider in dark, with playback driven by script. Not heard: the sound is a
+guess. Everyone in it is invented.
+
+Why: the last run asked for writing, and the document stories so far have all been paper.
+Next: something visual or a toy.

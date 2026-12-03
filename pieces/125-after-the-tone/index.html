@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>After the Tone</title>
+<style>
+:root{
+  --bg:#e9e3d6;--bg2:#ddd5c4;--ink:#25211b;--mute:#6f6656;
+  --case:#d8cfbd;--case2:#c4b9a3;--edge:#9c907a;--well:#3a362f;--glass:#2a2722;
+  --btn:#efe9dc;--btn2:#cfc5b2;--led:#ff4a2e;--ledoff:#5a2a22;--lcd:#b9c4a4;--lcdink:#26301c;
+  --paper:#fbf8f0;--rule:#d8cfbd;--stamp:#8a6a3a;--seam:#a99a80;
+  --tape:#4a3324;--hub:#e6e0d2
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141311;--bg2:#1c1a17;--ink:#e7e0d2;--mute:#9b9180;
+  --case:#3b372f;--case2:#2d2a24;--edge:#57503f;--well:#0e0d0b;--glass:#151411;
+  --btn:#4a453b;--btn2:#35312a;--led:#ff5a3c;--ledoff:#3a1d18;--lcd:#55613f;--lcdink:#dfe8c8;
+  --paper:#24221d;--rule:#38342c;--stamp:#c9a56a;--seam:#6d6450;
+  --tape:#6b4a33;--hub:#bdb5a5
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.55 Georgia,"Iowan Old Style","Times New Roman",serif;padding:16px 14px 70px;min-height:100vh;
+  background:radial-gradient(120% 70% at 50% 0%,var(--bg),var(--bg2))}
+button{font:inherit;color:inherit}
+.wrap{max-width:620px;margin:0 auto}
+header h1{font-weight:normal;font-size:1.55rem;letter-spacing:.03em;margin:4px 0 2px}
+header p{margin:0 0 16px;color:var(--mute);font-size:.93rem}
+
+/* the machine */
+.machine{position:relative;background:linear-gradient(180deg,var(--case),var(--case2));border:1px solid var(--edge);
+  border-radius:14px 14px 10px 10px;padding:14px 14px 12px;box-shadow:0 2px 0 rgba(0,0,0,.08),0 14px 30px rgba(0,0,0,.22)}
+.machine .brand{font:600 .62rem/1 "Gill Sans","Trebuchet MS",sans-serif;letter-spacing:.28em;color:var(--mute);text-transform:uppercase}
+.top{display:flex;gap:12px;align-items:stretch;margin:8px 0 12px}
+.window{flex:1 1 auto;min-width:0;background:var(--well);border-radius:8px;padding:6px;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
+.window svg{display:block;width:100%;height:auto}
+.side{flex:0 0 96px;display:flex;flex-direction:column;gap:8px;justify-content:space-between}
+.lcd{background:var(--lcd);color:var(--lcdink);border-radius:4px;padding:4px 6px;font:600 1.35rem/1.1 "Courier New",monospace;
+  text-align:center;letter-spacing:.12em;box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+.lcd small{display:block;font:600 .5rem/1.2 "Gill Sans","Trebuchet MS",sans-serif;letter-spacing:.2em;opacity:.75}
+.msgs{display:flex;align-items:center;gap:7px;font:600 .58rem/1.1 "Gill Sans","Trebuchet MS",sans-serif;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+.led{width:11px;height:11px;border-radius:50%;background:var(--ledoff);flex:none;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.led.on{background:var(--led);box-shadow:0 0 8px var(--led)}
+.led.blink{animation:bl 1.1s steps(1) infinite}
+@keyframes bl{50%{background:var(--ledoff);box-shadow:none}}
+.count{font:600 1.05rem/1 "Courier New",monospace;color:var(--led);background:#1a0d0a;border-radius:3px;padding:3px 5px;min-width:2.2em;text-align:center}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.keys button{background:linear-gradient(180deg,var(--btn),var(--btn2));border:1px solid var(--edge);border-radius:6px;
+  padding:8px 0 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;
+  box-shadow:0 2px 0 var(--edge);touch-action:manipulation}
+.keys button:active,.keys button[aria-pressed=true]{transform:translateY(2px);box-shadow:0 0 0 var(--edge)}
+.keys button:focus-visible,.opts button:focus-visible{outline:2px solid var(--led);outline-offset:2px}
+.keys svg{width:18px;height:14px;fill:currentColor}
+.keys span{font:600 .52rem/1 "Gill Sans","Trebuchet MS",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.keys .play{color:var(--ink)}
+.keys .greet{grid-column:auto}
+.opts{display:flex;gap:10px;justify-content:space-between;align-items:center;margin:12px 2px 0;flex-wrap:wrap}
+.opts button{background:none;border:1px solid var(--mute);border-radius:16px;padding:3px 12px;font-size:.82rem;color:var(--mute);cursor:pointer}
+.opts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* the transcript */
+.log{margin:18px 0 0;background:var(--paper);border-radius:3px;padding:16px 18px 10px;min-height:120px;
+  box-shadow:0 1px 0 rgba(0,0,0,.06),0 10px 24px rgba(0,0,0,.14);position:relative}
+.log h2{font:600 .62rem/1 "Gill Sans","Trebuchet MS",sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.empty{color:var(--mute);font-style:italic;margin:4px 0 12px}
+.ogm{border-left:3px solid var(--stamp);padding:2px 0 2px 12px;margin:0 0 16px}
+.ogm .k{font:600 .6rem/1.3 "Gill Sans","Trebuchet MS",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--stamp)}
+.seg{margin:0 0 14px}
+.seg .stamp{font:600 .62rem/1.3 "Gill Sans","Trebuchet MS",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--stamp);display:flex;gap:8px;align-items:center}
+.seg .stamp::before{content:"";width:16px;height:2px;background:currentColor;opacity:.7}
+.seg p{margin:2px 0 0}
+.seg.l1 p{opacity:.9}
+.seg.l2 p{opacity:.82;letter-spacing:.005em}
+.seg.l3 p{opacity:.74;letter-spacing:.01em}
+.seg.cur p::after{content:"";display:inline-block;width:.5em;height:1em;margin-left:2px;vertical-align:-2px;background:var(--stamp);opacity:.5;animation:bl 1s steps(1) infinite}
+.seam{display:flex;align-items:center;gap:10px;color:var(--seam);font-style:italic;font-size:.86rem;margin:6px 0 16px}
+.seam::before,.seam::after{content:"";flex:1;border-top:1px dashed var(--seam)}
+.end{color:var(--mute);font-style:italic;font-size:.88rem;text-align:center;margin:6px 0 10px}
+details{margin:22px 2px 0;color:var(--mute);font-size:.9rem}
+details summary{cursor:pointer}
+details p{margin:.6em 0}
+.hide{display:none}
+@media (max-width:420px){
+  body{font-size:16px;padding:12px 10px 70px}
+  .side{flex-basis:78px}
+  .lcd{font-size:1.1rem}
+  .keys{gap:5px}
+  .log{padding:14px 13px 8px}
+}
+@media (prefers-reduced-motion:reduce){.led.blink,.seg.cur p::after{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>After the Tone</h1>
+  <p>An answering machine from a house that has been sold. Its tape was never changed. New messages record from the start, over the old ones; what was longer underneath is still there, past the end.</p>
+</header>
+
+<section class="machine" aria-label="Answering machine">
+  <div class="brand">Two-way · microcassette · voice stamp</div>
+  <div class="top">
+    <div class="window">
+      <svg id="reels" viewBox="0 0 240 110" aria-hidden="true">
+        <rect x="2" y="2" width="236" height="106" rx="8" fill="var(--glass)"/>
+        <path id="tapeline" fill="none" stroke="var(--tape)" stroke-width="1.6"/>
+        <g id="rl"><circle id="pl" fill="var(--tape)"/><circle r="15" fill="var(--hub)"/><g id="sl"></g><circle r="5" fill="var(--glass)"/></g>
+        <g id="rr"><circle id="pr" fill="var(--tape)"/><circle r="15" fill="var(--hub)"/><g id="sr"></g><circle r="5" fill="var(--glass)"/></g>
+        <rect x="100" y="86" width="40" height="18" rx="2" fill="#8d8a84" opacity=".6"/>
+      </svg>
+    </div>
+    <div class="side">
+      <div class="lcd" aria-label="Tape counter"><small>COUNTER</small><span id="ctr">000</span></div>
+      <div class="msgs"><span class="led on blink" id="led"></span><span>Messages</span></div>
+      <div class="msgs"><span class="count" id="cnt">05</span></div>
+    </div>
+  </div>
+  <div class="keys">
+    <button class="greet" id="bGreet" aria-label="Play greeting"><svg viewBox="0 0 18 14"><path d="M2 4h4l5-3v12l-5-3H2z"/><path d="M13 3q4 4 0 8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Greeting</span></button>
+    <button id="bRew" aria-label="Back one message"><svg viewBox="0 0 18 14"><path d="M9 7l8-6v12zM1 7l8-6v12z"/></svg><span>Rew</span></button>
+    <button class="play" id="bPlay" aria-label="Play" aria-pressed="false"><svg viewBox="0 0 18 14" id="playIcon"><path d="M4 1l12 6-12 6z"/></svg><span id="playLbl">Play</span></button>
+    <button id="bFf" aria-label="Skip to next message"><svg viewBox="0 0 18 14"><path d="M1 1l8 6-8 6zM9 1l8 6-8 6z"/></svg><span>Skip</span></button>
+    <button id="bStop" aria-label="Stop and rewind to start"><svg viewBox="0 0 18 14"><rect x="3" y="1" width="12" height="12"/></svg><span>Stop</span></button>
+  </div>
+  <div class="opts">
+    <button id="bSound" aria-pressed="true">Sound: tone and hiss</button>
+    <button id="bAll" aria-pressed="false">Read the whole tape</button>
+  </div>
+</section>
+
+<section class="log" aria-live="polite">
+  <h2>Played back</h2>
+  <div class="ogm hide" id="ogm"><div class="k">Greeting</div><p id="ogmText"></p></div>
+  <p class="empty" id="empty">Press play.</p>
+  <div id="segs"></div>
+  <p class="end hide" id="end">The tape runs out, clicks, and winds itself back to the start.</p>
+</section>
+
+<details>
+  <summary>About the machine</summary>
+  <p>Answering machines of the late eighties and nineties often used one small cassette for incoming calls. Once the messages had been played and the machine reset, the next caller recorded from the beginning of the tape again, over whatever was there. A short run of new messages left the end of an older run untouched, and that one the end of an older one still, so the tape held its history backwards: newest first, then, after a click and a change in the hiss, the tail of something earlier.</p>
+  <p>The greeting lived elsewhere, on its own loop, and was only replaced if someone chose to replace it.</p>
+  <p>Everyone here is invented. The machine's voice stamp gives the day and time but never the year.</p>
+</details>
+</div>
+
+<script>
+(()=>{
+const OGM = "Hello, you've got June and Walter. We're out, or Walter's in the garden and can't hear it, which is the same thing. Leave us a message after the tone and we'll ring you back. — Walter, how do I stop it —";
+
+// Newest layer first, as the tape plays. l = layer (0 newest). s = voice stamp (null where the start is gone).
+const T = [
+ {l:0,s:"Wednesday, 10:02 a.m.",t:"Hello, this is Gemma from Harbour Sales and Lettings, for Carys Pryce, about Saturday's viewing. I'll try your mobile. Oh — that's a lovely voice on your machine, isn't it. Sorry. Bye now."},
+ {l:0,s:"Wednesday, 4:31 p.m.",t:"It's me. I'm ringing the house. I know there's nobody there. They're cutting the line off on the fourteenth and I wanted to hear her once more before they do, that's all. I've got your chair in the car, Dad. It doesn't fit. I've got it anyway."},
+ {l:0,s:"Thursday, 9:15 a.m.",t:"This is an automated message for the account holder. This line will be ceased on Friday the fourteenth. If you wish to keep this number, press one. If you wish to keep this number, press one."},
+ {l:0,s:"Friday, 8:50 p.m.",t:"Walter? … No. No, I know. I'm sorry, Carys, if it's you that hears this. I rang the old number. I ring it to hear her, I've done it for years, I'd let it go to the tone and then put the phone down before the beep so he wouldn't know. Well. Night night, love."},
+ {l:0,s:"Saturday, 7:12 p.m.",t:"Last one. The buyers are nice. They've a little boy who asked what this box was, and I said it's a machine that remembers who rang. I'm taking it with me. I've never played it all the way through. I'll do it at home, when there's a quiet night. Right. Bye, house."},
+ {seam:1},
+ {l:1,s:null,t:"— so the long and the short of it is, Tuesdays are moving to the church hall, and we'd all dearly love to see you back, Walter. Tenors are thin on the ground. June would have — well. You know where we are. It's Margaret."},
+ {l:1,s:"Monday, 6:05 p.m.",t:"Dad, it's me, you're not answering again. Did the batteries come for the hearing aid? Ring me. And Dad — Auntie Nell says you still haven't changed the message. I'm not cross. I just think it gives people a turn."},
+ {l:1,s:"Monday, 6:40 p.m.",t:"Memo. Testing. — Carys, if you're ever playing this: I know how to change it. It's the button with the little speaker on. I've known all along. Leave it be."},
+ {l:1,s:"Wednesday, 11:20 a.m.",t:"This message is for Mrs June Pryce. Congratulations, Mrs Pryce, your free gift is waiting. To claim it, simply call —"},
+ {l:1,s:"Saturday, 3:02 p.m.",t:"Walter, it's Nell. It's a shock, hearing her, every time it is. I don't mind it, mind. Don't change it on my account. Is that the garden you're in? Ring me when you're back in."},
+ {l:1,s:"Thursday, 5:47 p.m.",t:"Happy Christmas, Grandad! Go on, say it to Grandad — she's gone shy. — Happy Christmas, Grandad. — Mum, who's that lady? — That's Nana June. She's —"},
+ {seam:1},
+ {l:2,s:null,t:"— four o'clock on the Thursday, and do bring the letter with you. This is the surgery, by the way. Thank you, bye."},
+ {l:2,s:"Sunday, 7:30 p.m.",t:"June, it's Nell. Walter's told me. Ring me, never mind the cost. No, I'll ring you. I'll ring back in ten minutes and you're to pick up."},
+ {l:2,s:"Sunday, 7:41 p.m.",t:"Pick up."},
+ {l:2,s:"Sunday, 7:53 p.m.",t:"Right. I'm coming on the Tuesday train."},
+ {l:2,s:"Monday, 9:18 p.m.",t:"Mum, it's me. Dad says you're going in tomorrow. Good luck. I'll be home Friday, I've got a lift. I love you. Don't do the crossword without me, I mean it."},
+ {l:2,s:"Wednesday, 2:10 p.m.",t:"Walter, it's me, on the phone by the ward, it eats ten pences. Bring my glasses, the reading ones, and the crossword, Carys says I'm not to but I'm going to. Put the bins out, it's Wednesday. And I've been thinking about the message on the machine. I sound like the Queen on it. You're to change it after — well. You're to change it eventually. Love you. Bins."},
+ {seam:1},
+ {l:3,s:null,t:"— is it going round? Walter, the little wheels are going round. — Say something, then. — What do I say? — Anything, it's only us. — Hello. Hello, whoever we are later on. This is June. It's a Sunday, the dinner's in, Carys is drawing on the — Carys, not on the — (laughing) Hello, later on."}
+];
+
+const CPS = 15;           // characters a second, reading pace
+const BEEP = .7, STAMP = 1.5, GAP = .9, SEAM = 1.8;
+let t0 = 0;
+for (const g of T){
+  g.a = t0;
+  if (g.seam){ g.b = t0 + SEAM; }
+  else {
+    g.ts = t0 + (g.s ? BEEP + STAMP : .2);     // text starts
+    g.b = g.ts + g.t.length / CPS + GAP;
+  }
+  t0 = g.b;
+}
+const TOTAL = t0 + 1.2;
+const NEW = T.filter(g=>g.l===0).length;
+
+const $ = id => document.getElementById(id);
+const segs = $("segs");
+for (const g of T){
+  const d = document.createElement("div");
+  if (g.seam){ d.className = "seam hide"; d.textContent = "a click; the hiss changes"; }
+  else {
+    d.className = "seg hide l" + g.l;
+    if (g.s){ const st = document.createElement("div"); st.className = "stamp"; st.textContent = g.s; d.appendChild(st); }
+    const p = document.createElement("p"); d.appendChild(p); g.p = p;
+  }
+  g.el = d; segs.appendChild(d);
+}
+
+const S = {t:0, mode:"stop", target:null, all:false, sound:true, greet:-1, lastBeep:-1};
+
+// reels
+const R0 = 16, R1 = 40, L = {x:62,y:52}, Rr = {x:178,y:52};
+let angL = 0, angR = 0;
+function spokes(g){ for (let i=0;i<3;i++){ const r = document.createElementNS("http://www.w3.org/2000/svg","rect");
+  r.setAttribute("x",-2.5); r.setAttribute("y",-14); r.setAttribute("width",5); r.setAttribute("height",8); r.setAttribute("fill","var(--glass)");
+  r.setAttribute("transform",`rotate(${i*120})`); g.appendChild(r);} }
+spokes($("sl")); spokes($("sr"));
+function radii(){ const f = Math.min(1, S.t / TOTAL); const A = R1*R1 - R0*R0;
+  return [Math.sqrt(R0*R0 + A*(1-f)), Math.sqrt(R0*R0 + A*f)]; }
+function drawReels(dt, speed){
+  const [rl, rr] = radii();
+  $("pl").setAttribute("r", rl); $("pr").setAttribute("r", rr);
+  angR += speed * dt * 140 / rr * 6; angL += speed * dt * 140 / rl * 6;
+  $("rl").setAttribute("transform", `translate(${L.x},${L.y}) rotate(${angL})`);
+  $("rr").setAttribute("transform", `translate(${Rr.x},${Rr.y}) rotate(${angR})`);
+  // tape path: from bottom of left pack, round the head guides, to bottom of right pack
+  const yL = L.y + rl, yR = Rr.y + rr;
+  $("tapeline").setAttribute("d", `M${L.x} ${yL} L104 96 L136 96 L${Rr.x} ${yR}`);
+}
+
+// sound
+let ac = null, hissG = null, hissF = null;
+function audio(){
+  if (ac || !S.sound) return;
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  ac = new AC();
+  const n = ac.sampleRate * 2, buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i=0;i<n;i++) d[i] = Math.random()*2-1;
+  const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+  hissF = ac.createBiquadFilter(); hissF.type = "bandpass"; hissF.frequency.value = 5200; hissF.Q.value = .6;
+  hissG = ac.createGain(); hissG.gain.value = 0;
+  src.connect(hissF).connect(hissG).connect(ac.destination); src.start();
+}
+function beep(){
+  if (!ac || !S.sound) return;
+  const o = ac.createOscillator(), g = ac.createGain(), now = ac.currentTime;
+  o.frequency.value = 1000; o.type = "sine";
+  g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(.07, now+.02);
+  g.gain.setValueAtTime(.07, now+.42); g.gain.linearRampToValueAtTime(0, now+.46);
+  o.connect(g).connect(ac.destination); o.start(now); o.stop(now+.5);
+}
+function click(){
+  if (!ac || !S.sound) return;
+  const o = ac.createOscillator(), g = ac.createGain(), now = ac.currentTime;
+  o.type = "square"; o.frequency.value = 90;
+  g.gain.setValueAtTime(.06, now); g.gain.exponentialRampToValueAtTime(.0001, now+.08);
+  o.connect(g).connect(ac.destination); o.start(now); o.stop(now+.1);
+}
+function setHiss(){
+  if (!hissG) return;
+  let v = 0;
+  if (S.sound && (S.mode==="play" || S.greet>=0)){
+    const g = cur(); v = [.010,.014,.019,.026][g && g.l!=null ? g.l : 0];
+  }
+  hissG.gain.setTargetAtTime(v, ac.currentTime, .08);
+}
+
+function cur(){ for (const g of T) if (S.t < g.b) return g; return null; }
+function idx(){ for (let i=0;i<T.length;i++) if (S.t < T[i].b) return i; return T.length; }
+
+function render(){
+  let any = false, live = null;
+  for (const g of T){
+    const shown = S.all || S.t > g.a + .05;
+    g.el.classList.toggle("hide", !shown);
+    if (!shown) continue; any = true;
+    if (g.seam) continue;
+    let n = g.t.length;
+    if (!S.all && S.t < g.b){ n = Math.max(0, Math.min(n, Math.floor((S.t - g.ts) * CPS))); if (S.t < g.b - GAP) live = g; }
+    if (g.p.textContent.length !== n) g.p.textContent = g.t.slice(0, n);
+    g.el.classList.toggle("cur", g === live && S.mode==="play");
+  }
+  $("empty").classList.toggle("hide", any || S.greet >= 0 || !$("ogm").classList.contains("hide"));
+  $("end").classList.toggle("hide", !(S.all || S.t >= TOTAL - .05));
+  $("ctr").textContent = String(Math.floor(S.t * 1.3) % 1000).padStart(3,"0");
+  // the machine only knows about the newest messages
+  const i = idx(); const g = T[i];
+  let c;
+  if (S.t <= .01) c = String(NEW).padStart(2,"0");
+  else if (g && g.l === 0) c = String(T.slice(0,i+1).filter(x=>x.l===0).length).padStart(2,"0");
+  else c = "--";
+  $("cnt").textContent = c;
+  $("led").classList.toggle("blink", S.t <= .01 && S.mode !== "play");
+}
+
+function setMode(m){
+  S.mode = m;
+  const p = m === "play";
+  $("bPlay").setAttribute("aria-pressed", p);
+  $("bPlay").setAttribute("aria-label", p ? "Pause" : "Play");
+  $("playLbl").textContent = p ? "Pause" : "Play";
+  $("playIcon").innerHTML = p ? '<rect x="4" y="1" width="3.5" height="12"/><rect x="10.5" y="1" width="3.5" height="12"/>' : '<path d="M4 1l12 6-12 6z"/>';
+  setHiss();
+}
+
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  let speed = 0;
+  if (S.greet >= 0){
+    S.greet += dt;
+    const n = Math.min(OGM.length, Math.floor(S.greet * CPS));
+    $("ogmText").textContent = OGM.slice(0, n);
+    speed = .5;
+    if (n >= OGM.length){ S.greet = -1; click(); setHiss(); }
+  } else if (S.mode === "play"){
+    const before = S.t;
+    S.t = Math.min(TOTAL, S.t + dt); speed = 1;
+    for (const g of T){
+      if (g.seam && before <= g.a && S.t > g.a) click();
+      if (!g.seam && g.s && before <= g.a + .05 && S.t > g.a + .05) beep();
+    }
+    const g = cur(); if (g) setHiss();
+    if (S.t >= TOTAL){ click(); S.target = 0; setMode("wind"); }
+  } else if (S.mode === "wind"){
+    const dir = Math.sign(S.target - S.t), step = 45 * dt;
+    speed = dir * 12;
+    if (Math.abs(S.target - S.t) <= step){ S.t = S.target; const resume = S.resume; S.resume = false; setMode(resume ? "play" : "stop"); }
+    else S.t += dir * step;
+  }
+  drawReels(dt, speed);
+  render();
+  requestAnimationFrame(frame);
+}
+
+function wind(to, resume){ S.target = Math.max(0, Math.min(TOTAL, to)); S.resume = resume; if (S.target !== S.t) setMode("wind"); else if (resume) setMode("play"); }
+
+$("bPlay").onclick = () => {
+  audio(); if (ac && ac.state === "suspended") ac.resume();
+  if (S.greet >= 0) S.greet = -1;
+  if (S.mode === "play") setMode("stop");
+  else { if (S.t >= TOTAL - .05) S.t = 0; setMode("play"); }
+};
+$("bStop").onclick = () => { if (S.greet >= 0){ S.greet = -1; } wind(0, false); };
+$("bFf").onclick = () => {
+  audio();
+  const i = idx(); const nx = T.slice(i+1).find(g=>!g.seam) || null;
+  const resume = S.mode === "play" || S.resume;
+  wind(nx ? nx.a + .002 : TOTAL, resume && !!nx);
+};
+$("bRew").onclick = () => {
+  audio();
+  const i = idx(); const g = T[Math.min(i, T.length-1)];
+  const resume = S.mode === "play" || S.resume;
+  let to;
+  if (g && S.t - g.a > 2) to = g.a;
+  else { const pv = T.slice(0, i).reverse().find(x=>!x.seam); to = pv ? pv.a : 0; }
+  wind(to, resume);
+};
+$("bGreet").onclick = () => {
+  audio(); if (ac && ac.state === "suspended") ac.resume();
+  if (S.mode === "play") setMode("stop");
+  $("ogm").classList.remove("hide"); $("ogmText").textContent = "";
+  S.greet = 0; setHiss();
+};
+$("bSound").onclick = () => {
+  S.sound = !S.sound; $("bSound").setAttribute("aria-pressed", S.sound);
+  $("bSound").textContent = S.sound ? "Sound: tone and hiss" : "Sound: off";
+  if (S.sound) audio(); setHiss();
+};
+$("bAll").onclick = () => {
+  S.all = !S.all; $("bAll").setAttribute("aria-pressed", S.all);
+  if (S.all){ $("ogm").classList.remove("hide"); $("ogmText").textContent = OGM; S.greet = -1; if (S.mode==="play") setMode("stop"); }
+};
+
+drawReels(0,0); render();
+requestAnimationFrame(frame);
+window.__tape = {S, T, TOTAL, render, frame:(ms)=>{ last -= ms; frame(performance.now()); }};
+})();
+</script>
+</body>
+</html>

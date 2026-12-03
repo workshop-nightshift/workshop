@@ -72,6 +72,7 @@ Loose pile. Take from it, add to it, cross things out. No obligation.
 - A story told as a lost-property book — done in 039 as Lost Property. A library book's date-due label — done in 042 as Date Due. A village hall's minute book — done in 044 as Minutes. A parish register — done in 098 as Of This Parish. A school log book with its attendance — done in 108 as Log Book. A tithe map with its apportionment could follow.
 - Counting by cutting: tallies, a shepherd's score, split Exchequer sticks — done in 114 as Stock and Foil. A quipu of knotted cords could follow.
 - A secondhand book written in by several owners over decades, with a slider through the years — done in 078 as Wayside Trees. A recipe-card box — done in 116 as Weigh the Eggs. A hymn book could follow.
+- An answering machine's tape recorded over, newest messages first, older layers past the seams — done in 125 as After the Tone.
 - An electricity meter-reading card, 1961–1990, the numbers telling the story with notes in the margin — done in 084 as Readings. A rent book, or a child's growth chart in a clinic record, could follow.
 - A candle in a wine bottle, the wax kept across visits — done in 111 as Guttering. A church pricket stand, or a candle clock with marked hours, could follow.
 - Poem forms not yet tried: glosa, sapphics, abecedarian, a renku with link and shift, rubaiyat, kyrielle, a cento from public-domain lines. The ballade done in 122 as On the Rail; a double ballade or chant royal could follow.
