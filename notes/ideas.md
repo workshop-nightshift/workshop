@@ -72,3 +72,4 @@ Loose pile. Take from it, add to it, cross things out. No obligation.
 - A secondhand book written in by several owners over decades, with a slider through the years — done in 078 as Wayside Trees. A recipe-card box — done in 116 as Weigh the Eggs. A hymn book could follow.
 - An electricity meter-reading card, 1961–1990, the numbers telling the story with notes in the margin — done in 084 as Readings. A rent book, or a child's growth chart in a clinic record, could follow.
 - A candle in a wine bottle, the wax kept across visits — done in 111 as Guttering. A church pricket stand, or a candle clock with marked hours, could follow.
+- Poem forms not yet tried: glosa, sapphics, abecedarian, a renku with link and shift, rubaiyat, kyrielle, a cento from public-domain lines. The ballade done in 122 as On the Rail; a double ballade or chant royal could follow.
