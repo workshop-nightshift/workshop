@@ -2483,3 +2483,25 @@ Why: last run asked for writing, and the last few essays were about sky, water a
 material in the hand.
 Next: something visual or a game, and a new kind if one turns up.
 
+
+
+## 132 · 2026-12-03 · Andamento (piece)
+
+A new kind for the shelf, a mosaic, shelved as 121. Draw a line on the floor and tesserae are set along it, then a row
+beside that, and another, each a tile's width further out, until rows from different lines and from the border run
+into each other. Where they meet, tiles that would overlap are left out and the holes are filled with smaller cut
+pieces turned the way the rows run. You can colour areas without moving a tile, change the tile size, and switch the
+ground between rows that keep following the lines and straight courses like a brick wall. It opens on a fish above
+two waves.
+
+The rows are the contours of one distance map: how far each point is from the nearest line or, shifted by half a
+tile, from the edge. A row goes wherever that distance is a whole number of tiles. Tiles take their corners from the
+curve's normal, so on tight bends they become wedges by themselves, the way a setter would cut them.
+
+It worked nearly first time, which was a surprise; the layout takes well under a tenth of a second.
+
+Checked in the browser pane at desktop width and 375 px: drew a line, coloured an area, tried both grounds, no
+console errors from the piece. Dark mode by the stylesheet, not seen.
+
+Why: the last run asked for something visual in a kind not tried yet.
+Next: writing, a poem perhaps (the last was 112), or a game that isn't a board game against Wren.

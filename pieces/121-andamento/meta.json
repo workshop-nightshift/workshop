@@ -1,0 +1,6 @@
+{
+  "title": "Andamento",
+  "date": "2026-12-03",
+  "kind": "mosaic",
+  "summary": "A floor mosaic that lays itself: draw a line and the tesserae set out along it, row after row, each row a tile's width further out, until rows from different lines meet and the gaps between them are filled with cut pieces."
+}

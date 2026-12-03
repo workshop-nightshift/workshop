@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Andamento</title>
+<style>
+:root{--bg:#ece7dd;--fg:#221e1a;--mute:#6c655a;--line:#c8bfaf;--hi:#9a3f27;--grout:#b8b0a2;--bench:#ddd5c6}
+@media (prefers-color-scheme:dark){:root{--bg:#151311;--fg:#e9e2d6;--mute:#9c9387;--line:#3b342c;--hi:#e0956c;--grout:#3d3833;--bench:#211d1a}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:16px/1.55 Georgia,"Iowan Old Style",serif;padding:16px 16px 84px}
+main{max-width:640px;margin:0 auto}
+h1{font-size:24px;font-weight:normal;margin:0;letter-spacing:.02em}
+.sub{color:var(--mute);margin:2px 0 12px;font-style:italic}
+p{margin:0 0 .8em}
+#wrap{background:var(--bench);border-radius:6px;padding:10px;margin:10px 0 0}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;border-radius:2px}
+.row{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 0;align-items:center}
+.lab{color:var(--mute);font-size:14px;min-width:3.6em}
+button.b{font:inherit;font-size:14px;color:var(--fg);background:none;border:1px solid var(--line);border-radius:4px;padding:4px 10px;cursor:pointer}
+button.b:disabled{opacity:.4;cursor:default}
+button.b[aria-pressed="true"]{border-color:var(--hi);color:var(--hi)}
+button.sw{width:26px;height:26px;border-radius:4px;border:2px solid var(--line);cursor:pointer;padding:0}
+button.sw[aria-pressed="true"]{border-color:var(--fg);box-shadow:0 0 0 2px var(--bg) inset}
+button:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#stone{font-size:14px;color:var(--mute);font-style:italic}
+#cap{min-height:2.6em;margin:12px 0 0;padding:8px 12px;border-left:3px solid var(--hi);font-size:15px;background:color-mix(in srgb,var(--bench) 50%,transparent)}
+.notes{margin-top:30px;border-top:1px solid var(--line);padding-top:14px;font-size:15px}
+.notes h2{font-size:17px;font-weight:normal;font-style:italic;margin:0 0 8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Andamento</h1>
+<div class="sub">a mosaic that lays itself along the lines you draw</div>
+<p>Draw a line on the floor. The setter lays a row of tesserae on it, then a row beside that, and another, each a tile's width further out, until rows coming from different lines run into each other. Where they meet, the last pieces are cut to fit.</p>
+
+<div id="wrap">
+  <canvas id="cv" width="1200" height="1200" aria-label="the mosaic floor; drag to draw a line or to colour"></canvas>
+  <div class="row" role="group" aria-label="tool">
+    <span class="lab">draw</span>
+    <button class="b" id="tLine" aria-pressed="true">a line</button>
+    <button class="b" id="tPaint" aria-pressed="false">colour</button>
+    <button class="b" id="undo">undo</button>
+    <button class="b" id="clear">clear</button>
+    <button class="b" id="fish">the fish</button>
+  </div>
+  <div class="row" id="sws" role="group" aria-label="stone"></div>
+  <div class="row"><span id="stone"></span></div>
+  <div class="row" role="group" aria-label="tile size">
+    <span class="lab">tiles</span>
+    <button class="b sz" data-s="8" aria-pressed="false">fine</button>
+    <button class="b sz" data-s="11" aria-pressed="true">middling</button>
+    <button class="b sz" data-s="15" aria-pressed="false">coarse</button>
+  </div>
+  <div class="row" role="group" aria-label="the ground">
+    <span class="lab">ground</span>
+    <button class="b md" data-m="m" aria-pressed="true">follows the lines</button>
+    <button class="b md" data-m="t" aria-pressed="false">straight courses</button>
+  </div>
+</div>
+<div id="cap" aria-live="polite"></div>
+
+<div class="notes">
+<h2>Notes</h2>
+<p><em>Andamento</em> is the setter's word for the way the rows of a mosaic move: the flow of the tesserae, which the eye reads before it reads the picture. Roman floors use two habits. The figure is outlined in one or two rows that hug its edge, <em>opus vermiculatum</em>, worm-like; the ground around it is either laid in straight courses, <em>opus tessellatum</em>, like a brick wall, or keeps echoing the outline outward until it meets the border, <em>opus musivum</em>. Byzantine and much modern work takes the second way, and the whole floor ripples like water round a stone.</p>
+<p>Here the floor works out, for every point, how far it is from the nearest line you drew and from the edge. A row is laid wherever that distance is a whole number of tile widths, so each row is the shape of the one inside it, grown by a tile. Rows that start from two different lines meet along a crease, the places that are equally far from both, and that crease is where the cutting happens: tiles that would overlap are left out, and the holes are filled afterwards with smaller cut pieces turned the way the rows run. On a real floor the cut pieces along those creases are the setter's signature; you can usually find them by looking for the place where two patterns of rows give up.</p>
+<p>On a tight curve the tiles become wedges, wider on the outside of the bend, as a setter nips them with the hammer and hardie. The border is laid the same way, from the edge inward: a row of black, a row of yellow, then ground.</p>
+<p>The colour tool only changes which stone goes where; it never moves a tile. The stones are real ones a Roman workshop might have had: white Carrara marble, travertine, the yellow of <em>giallo antico</em>, terracotta, red porphyry, green serpentine, grey-blue <em>bardiglio</em>, and two glass smalti, blue and gold, which came later and catch the light.</p>
+</div>
+</main>
+<script>
+(function(){
+"use strict";
+const N=600, R=2, M=N/R, G=150, GC=N/G;
+const STONES=[
+  ['Carrara marble','#e8e2d4'],['travertine','#cdb88f'],['giallo antico','#c9963a'],['terracotta','#a8492f'],
+  ['red porphyry','#6a2931'],['serpentine','#4c6a4b'],['bardiglio','#717f8c'],['blue smalti','#2c4c85'],
+  ['nero','#22201e'],['gold smalti','#d7b548']];
+const RGB=STONES.map(s=>[1,3,5].map(i=>parseInt(s[1].substr(i,2),16)));
+const FRAME=[8,2];
+let S=11, MODE='m', TOOL='line', lineCol=8, paintCol=3;
+let lines=[], paint=new Uint8Array(G*G), undoStack=[];
+let tiles=[], D=new Float32Array(M*M), F=new Float32Array(M*M), OCC=new Uint8Array(N*N);
+let stats={rows:0,cut:0,ground:0,line:0};
+
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const base=document.createElement('canvas'); base.width=cv.width; base.height=cv.height;
+const bctx=base.getContext('2d');
+const K=cv.width/N;
+
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+// ---------- distance field ----------
+let segs=new Float32Array(0), nseg=0;
+function buildSegs(){
+  const arr=[];
+  for(const L of lines){const p=L.pts;const n=p.length;
+    for(let i=0;i<n-1;i++)arr.push(p[i][0],p[i][1],p[i+1][0],p[i+1][1]);
+    if(L.closed)arr.push(p[n-1][0],p[n-1][1],p[0][0],p[0][1]);}
+  segs=new Float32Array(arr); nseg=arr.length/4;
+}
+function dseg(x,y,s){
+  const o=s*4,ax=segs[o],ay=segs[o+1],bx=segs[o+2],by=segs[o+3];
+  const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;
+  let t=l2>0?((x-ax)*dx+(y-ay)*dy)/l2:0; t=t<0?0:t>1?1:t;
+  const ex=x-ax-t*dx,ey=y-ay-t*dy; return Math.sqrt(ex*ex+ey*ey);
+}
+const SID=new Int32Array(M*M);
+function tryc(ci,s){const x=(ci%M+.5)*R,y=((ci/M|0)+.5)*R;const d=dseg(x,y,s);if(d<D[ci]){D[ci]=d;SID[ci]=s;}}
+function computeD(){
+  D.fill(1e9); SID.fill(-1);
+  for(let s=0;s<nseg;s++){
+    const o=s*4,ax=segs[o],ay=segs[o+1],bx=segs[o+2],by=segs[o+3];
+    const len=Math.hypot(bx-ax,by-ay),st=Math.max(1,Math.ceil(len/(R*.5)));
+    for(let k=0;k<=st;k++){const x=ax+(bx-ax)*k/st,y=ay+(by-ay)*k/st;
+      const ci=Math.floor(x/R),cj=Math.floor(y/R);
+      for(let j=cj-1;j<=cj+1;j++)for(let i=ci-1;i<=ci+1;i++)if(i>=0&&j>=0&&i<M&&j<M)tryc(j*M+i,s);}
+  }
+  if(!nseg)return;
+  for(let pass=0;pass<2;pass++){
+    for(let j=0;j<M;j++)for(let i=0;i<M;i++){const c=j*M+i;
+      if(i>0){const s=SID[c-1];if(s>=0&&s!==SID[c])tryc(c,s);}
+      if(j>0){let s=SID[c-M];if(s>=0&&s!==SID[c])tryc(c,s);
+        if(i>0){s=SID[c-M-1];if(s>=0&&s!==SID[c])tryc(c,s);}
+        if(i<M-1){s=SID[c-M+1];if(s>=0&&s!==SID[c])tryc(c,s);}}}
+    for(let j=M-1;j>=0;j--)for(let i=M-1;i>=0;i--){const c=j*M+i;
+      if(i<M-1){const s=SID[c+1];if(s>=0&&s!==SID[c])tryc(c,s);}
+      if(j<M-1){let s=SID[c+M];if(s>=0&&s!==SID[c])tryc(c,s);
+        if(i<M-1){s=SID[c+M+1];if(s>=0&&s!==SID[c])tryc(c,s);}
+        if(i>0){s=SID[c+M-1];if(s>=0&&s!==SID[c])tryc(c,s);}}}
+  }
+}
+function dframe(x,y){return Math.min(x,y,N-x,N-y);}
+function computeF(){
+  let mx=0;
+  for(let j=0;j<M;j++)for(let i=0;i<M;i++){const c=j*M+i,x=(i+.5)*R,y=(j+.5)*R;
+    const v=Math.min(D[c],dframe(x,y)+S/2);F[c]=v;if(v>mx)mx=v;}
+  return mx;
+}
+function cellAt(x,y){let i=Math.floor(x/R),j=Math.floor(y/R);i=i<0?0:i>=M?M-1:i;j=j<0?0:j>=M?M-1:j;return j*M+i;}
+function gradF(x,y){
+  const e=R;const a=F[cellAt(x+e,y)]-F[cellAt(x-e,y)],b=F[cellAt(x,y+e)]-F[cellAt(x,y-e)];
+  const l=Math.hypot(a,b);return l>1e-6?[a/l,b/l]:[1,0];
+}
+
+// ---------- marching squares ----------
+function contours(L){
+  const segA=[],segB=[],pt=new Map(),adj=new Map();
+  function ep(id){
+    if(pt.has(id))return;
+    const c=id>>1,i=c%M,j=(c/M)|0;let i2=i,j2=j;if(id&1)j2++;else i2++;
+    const va=F[j*M+i],vb=F[j2*M+i2],t=(L-va)/(vb-va);
+    pt.set(id,[(i+.5+(i2-i)*t)*R,(j+.5+(j2-j)*t)*R]);
+  }
+  function add(a,b){ep(a);ep(b);const k=segA.length;segA.push(a);segB.push(b);
+    (adj.get(a)||adj.set(a,[]).get(a)).push(k);(adj.get(b)||adj.set(b,[]).get(b)).push(k);}
+  for(let j=0;j<M-1;j++)for(let i=0;i<M-1;i++){
+    const c=j*M+i,a=F[c],b=F[c+1],cc=F[c+M+1],d=F[c+M];
+    const cs=(a>L?8:0)|(b>L?4:0)|(cc>L?2:0)|(d>L?1:0);
+    if(cs===0||cs===15)continue;
+    const T=c*2,B=(c+M)*2,Le=c*2+1,Ri=(c+1)*2+1;
+    switch(cs){
+      case 1:case 14:add(Le,B);break;
+      case 2:case 13:add(B,Ri);break;
+      case 3:case 12:add(Le,Ri);break;
+      case 4:case 11:add(T,Ri);break;
+      case 6:case 9:add(T,B);break;
+      case 7:case 8:add(T,Le);break;
+      case 5:{const m=(a+b+cc+d)/4;if(m>L){add(T,Le);add(Ri,B);}else{add(T,Ri);add(Le,B);}break;}
+      case 10:{const m=(a+b+cc+d)/4;if(m>L){add(T,Ri);add(Le,B);}else{add(T,Le);add(Ri,B);}break;}
+    }
+  }
+  const used=new Uint8Array(segA.length),out=[];
+  function next(e,k){const l=adj.get(e);for(const s of l)if(!used[s]&&s!==k)return s;return -1;}
+  for(let k0=0;k0<segA.length;k0++){
+    if(used[k0])continue;used[k0]=1;
+    const fw=[segA[k0],segB[k0]];
+    let e=segB[k0],s;
+    while((s=next(e,-1))>=0){used[s]=1;e=segA[s]===e?segB[s]:segA[s];fw.push(e);if(e===fw[0])break;}
+    let closed=fw[fw.length-1]===fw[0];
+    if(!closed){const bw=[];e=segA[k0];
+      while((s=next(e,-1))>=0){used[s]=1;e=segA[s]===e?segB[s]:segA[s];bw.push(e);}
+      bw.reverse();fw.unshift(...bw);}
+    else fw.pop();
+    out.push({pts:fw.map(id=>pt.get(id)),closed});
+  }
+  return out;
+}
+
+// ---------- laying ----------
+function polyArc(pts,closed){
+  const n=pts.length,cum=new Float64Array(n+1);
+  for(let i=1;i<n;i++)cum[i]=cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  cum[n]=cum[n-1]+(closed?Math.hypot(pts[0][0]-pts[n-1][0],pts[0][1]-pts[n-1][1]):0);
+  const P=closed?cum[n]:cum[n-1];
+  function at(s){
+    if(closed){s%=P;if(s<0)s+=P;}else s=s<0?0:s>P?P:s;
+    let lo=0,hi=closed?n:n-1;
+    while(hi-lo>1){const m=(lo+hi)>>1;if(cum[m]<=s)lo=m;else hi=m;}
+    const a=pts[lo],b=pts[(lo+1)%n],seg=cum[lo+1]-cum[lo],t=seg>0?(s-cum[lo])/seg:0;
+    return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+  }
+  return {P,at};
+}
+function tangent(pa,s){const a=pa.at(s-1.2),b=pa.at(s+1.2);const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return [dx/l,dy/l];}
+
+function quadArea(q){let a=0;for(let i=0;i<4;i++){const j=(i+1)%4;a+=q[i*2]*q[j*2+1]-q[j*2]*q[i*2+1];}return a/2;}
+function scan(q,fn){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(let i=0;i<4;i++){const x=q[i*2],y=q[i*2+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+  x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(N-1,Math.ceil(x1));y1=Math.min(N-1,Math.ceil(y1));
+  const sg=quadArea(q)>=0?1:-1;
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    const px=x+.5,py=y+.5;let ok=true;
+    for(let i=0;i<4&&ok;i++){const j=(i+1)%4;
+      const cr=(q[j*2]-q[i*2])*(py-q[i*2+1])-(q[j*2+1]-q[i*2+1])*(px-q[i*2]);
+      if(cr*sg<0)ok=false;}
+    if(ok&&fn(y*N+x)===false)return;
+  }
+}
+function scaleQ(q,f){let cx=0,cy=0;for(let i=0;i<4;i++){cx+=q[i*2];cy+=q[i*2+1];}cx/=4;cy/=4;
+  const r=new Float32Array(8);for(let i=0;i<4;i++){r[i*2]=cx+(q[i*2]-cx)*f;r[i*2+1]=cy+(q[i*2+1]-cy)*f;}return r;}
+function tryPlace(q,thr,info){
+  let tot=0,hit=0;
+  scan(q,c=>{tot++;if(OCC[c])hit++;});
+  if(tot<3||hit>thr*tot)return false;
+  scan(scaleQ(q,1.12),c=>{OCC[c]=1;});
+  let cx=0,cy=0;for(let i=0;i<4;i++){cx+=q[i*2];cy+=q[i*2+1];}
+  info.q=q;info.cx=cx/4;info.cy=cy/4;tiles.push(info);return true;
+}
+function jitterQ(q,rng,a){for(let i=0;i<8;i++)q[i]+=(rng()-.5)*a;return q;}
+function layAlong(pts,closed,rng,mk){
+  if(pts.length<2)return;
+  const pa=polyArc(pts,closed),P=pa.P;if(P<S*.6)return;
+  const ls=[];let acc=0;while(acc<P){const l=S*(.85+rng()*.4);ls.push(l);acc+=l;}
+  if(closed){const f=P/acc;for(let i=0;i<ls.length;i++)ls[i]*=f;}
+  else{const last=ls.length-1;ls[last]-=acc-P;if(ls[last]<S*.4){ls.pop();if(ls.length)ls[ls.length-1]+=P-ls.reduce((a,b)=>a+b,0);}}
+  const g=S*.12,hw=S*.44;
+  let a=closed?rng()*S:0;
+  for(const l of ls){
+    const s0=a+g/2,s1=a+l-g/2;a+=l;
+    const p0=pa.at(s0),p1=pa.at(s1),t0=tangent(pa,s0),t1=tangent(pa,s1);
+    const q=new Float32Array([p0[0]-t0[1]*hw,p0[1]+t0[0]*hw,p1[0]-t1[1]*hw,p1[1]+t1[0]*hw,p1[0]+t1[1]*hw,p1[1]-t1[0]*hw,p0[0]+t0[1]*hw,p0[1]-t0[0]*hw]);
+    jitterQ(q,rng,S*.08);
+    if(tryPlace(q,.12,mk()))stats[mk.kind]++;
+  }
+}
+function squareQ(cx,cy,ux,uy,a,b){
+  return new Float32Array([cx-ux*a-uy*b,cy-uy*a+ux*b, cx+ux*a-uy*b,cy+uy*a+ux*b, cx+ux*a+uy*b,cy+uy*a-ux*b, cx-ux*a+uy*b,cy-uy*a-ux*b]);
+}
+
+function layout(){
+  const rng=mulberry(9173+lines.length*131);
+  buildSegs();computeD();const Fmax=computeF();
+  OCC.fill(0);tiles=[];stats={rows:0,cut:0,ground:0,line:0};
+  for(const L of lines){const col=L.col;const mk=()=>({line:col});mk.kind='line';layAlong(L.pts,L.closed,rng,mk);}
+  const kmax=MODE==='m'?1e9:2;
+  const mkr=()=>({});mkr.kind='rows';
+  for(let k=1;k*S<Fmax-S*.3&&k<=kmax;k++){
+    const ch=contours(k*S);
+    for(const c of ch)layAlong(c.pts,c.closed,rng,mkr);
+  }
+  if(MODE==='t'){
+    const hw=S*.44;
+    for(let r=0,y=S/2;y<N;r++,y+=S){
+      let x=(r%2)?-S*.5:0;
+      while(x<N){const l=S*(.9+rng()*.3),g=S*.12;
+        const q=jitterQ(squareQ(x+l/2,y,1,0,(l-g)/2,hw),rng,S*.06);
+        if(tryPlace(q,.05,{}))stats.ground++;
+        else for(const h of [0,1]){const xs=x+h*l/2+l/4;
+          const q2=jitterQ(squareQ(xs,y,1,0,l/4-g/2,hw),rng,S*.05);if(tryPlace(q2,.05,{}))stats.cut++;}
+        x+=l;}
+    }
+  }
+  // fill the gaps with cut pieces
+  const st=2;
+  for(const fr of [.8,.6,.42]){
+    for(let y=1;y<N;y+=st)for(let x=1;x<N;x+=st){
+      if(OCC[y*N+x])continue;
+      const [gx,gy]=gradF(x,y),ux=-gy,uy=gx;
+      const a=S*fr*(.45+rng()*.12),b=S*fr*(.4+rng()*.1);
+      const q=jitterQ(squareQ(x+(rng()-.5),y+(rng()-.5),ux,uy,a,b),rng,S*.07*fr);
+      if(tryPlace(q,.02,{}))stats.cut++;
+    }
+  }
+  colourAll();
+}
+function colourOf(t){
+  if(t.line!=null)return t.line;
+  const c=cellAt(t.cx,t.cy),df=dframe(t.cx,t.cy);
+  if(df+S/2<=D[c]+.01){const k=Math.round((df+S/2)/S);if(k>=1&&k<=2)return FRAME[k-1];}
+  const i=Math.min(G-1,Math.max(0,Math.floor(t.cx/GC))),j=Math.min(G-1,Math.max(0,Math.floor(t.cy/GC)));
+  return paint[j*G+i];
+}
+const tr=mulberry(77);
+function colourAll(){for(const t of tiles){if(t.tone==null){t.tone=(tr()-.5);}t.ci=-1;}recolour(tiles);}
+function recolour(list){
+  for(const t of list){const ci=colourOf(t);if(ci===t.ci)continue;t.ci=ci;
+    const c=RGB[ci],amt=ci===9?t.tone*.45:ci===7?t.tone*.22:t.tone*.15;
+    const m=amt>0?255:0,f=Math.abs(amt);
+    t.fill='rgb('+c.map(v=>Math.round(v+(m-v)*f)).join(',')+')';}
+}
+
+// ---------- drawing ----------
+let anim=0,shown=0;
+function grout(){return getComputedStyle(document.documentElement).getPropertyValue('--grout').trim()||'#b8b0a2';}
+function clearBase(){bctx.setTransform(1,0,0,1,0,0);bctx.fillStyle=grout();bctx.fillRect(0,0,base.width,base.height);}
+function drawTiles(a,b){
+  bctx.setTransform(K,0,0,K,0,0);bctx.lineJoin='round';
+  for(let i=a;i<b;i++){const t=tiles[i],q=t.q;
+    bctx.beginPath();bctx.moveTo(q[0],q[1]);bctx.lineTo(q[2],q[3]);bctx.lineTo(q[4],q[5]);bctx.lineTo(q[6],q[7]);bctx.closePath();
+    bctx.fillStyle=t.fill;bctx.fill();
+    bctx.strokeStyle='rgba(0,0,0,.18)';bctx.lineWidth=.35;bctx.stroke();}
+}
+let preview=null;
+function present(){
+  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(base,0,0);
+  if(preview&&preview.length>1){
+    ctx.setTransform(K,0,0,K,0,0);ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.strokeStyle=STONES[lineCol][1];ctx.setLineDash([5,4]);
+    ctx.beginPath();ctx.moveTo(preview[0][0],preview[0][1]);for(const p of preview)ctx.lineTo(p[0],p[1]);ctx.stroke();
+    ctx.strokeStyle='rgba(128,128,128,.8)';ctx.lineWidth=.8;ctx.stroke();ctx.setLineDash([]);
+  }
+}
+function redrawAll(){cancelAnimationFrame(anim);anim=0;clearBase();drawTiles(0,tiles.length);shown=tiles.length;present();}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animate(){
+  cancelAnimationFrame(anim);clearBase();shown=0;
+  if(reduce){redrawAll();return;}
+  const per=Math.max(40,Math.ceil(tiles.length/70));
+  const step=()=>{const b=Math.min(tiles.length,shown+per);drawTiles(shown,b);shown=b;present();
+    if(shown<tiles.length)anim=requestAnimationFrame(step);else anim=0;};
+  anim=requestAnimationFrame(step);
+}
+function finishAnim(){if(anim||shown<tiles.length)redrawAll();}
+function relay(){layout();animate();caption();}
+
+const capEl=document.getElementById('cap');
+function caption(){
+  const n=tiles.length,fmt=v=>v.toLocaleString('en');
+  let s=fmt(n)+' tesserae: '+fmt(stats.line)+' on your lines, '+fmt(stats.rows)+' in rows following them';
+  if(MODE==='t')s+=', '+fmt(stats.ground)+' in straight courses';
+  s+=', and '+fmt(stats.cut)+' cut to fill where rows met.';
+  if(!lines.length)s='No lines yet: the rows follow only the border. Draw a line anywhere on the floor.';
+  capEl.textContent=s;
+}
+
+// ---------- input ----------
+function toUnits(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*N,(e.clientY-r.top)/r.height*N];}
+let drawing=null,painting=false,lastP=null;
+function chaikin(p,closed){
+  const o=[];const n=p.length;
+  if(!closed)o.push(p[0]);
+  for(let i=0;i<(closed?n:n-1);i++){const a=p[i],b=p[(i+1)%n];
+    o.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75]);}
+  if(!closed)o.push(p[n-1]);return o;
+}
+function tidy(p,closed){
+  for(let k=0;k<2;k++)p=chaikin(p,closed);
+  const o=[p[0]];for(const q of p){const l=o[o.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>=2.5)o.push(q);}
+  return o.map(q=>[Math.min(N-.5,Math.max(.5,q[0])),Math.min(N-.5,Math.max(.5,q[1]))]);
+}
+function plen(p){let s=0;for(let i=1;i<p.length;i++)s+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return s;}
+function dab(x,y){
+  const r=Math.max(14,S*1.6),ch=[];
+  for(let j=Math.floor((y-r)/GC);j<=Math.ceil((y+r)/GC);j++)for(let i=Math.floor((x-r)/GC);i<=Math.ceil((x+r)/GC);i++){
+    if(i<0||j<0||i>=G||j>=G)continue;const cx=(i+.5)*GC,cy=(j+.5)*GC;if((cx-x)**2+(cy-y)**2<=r*r)paint[j*G+i]=paintCol;}
+  const near=tiles.filter(t=>(t.cx-x)**2+(t.cy-y)**2<(r+S)**2);recolour(near);
+}
+let raf=0;
+cv.addEventListener('pointerdown',e=>{
+  e.preventDefault();cv.setPointerCapture(e.pointerId);finishAnim();
+  const p=toUnits(e);
+  if(TOOL==='line'){drawing=[p];preview=drawing;present();}
+  else{painting=true;undoStack.push({paint:paint.slice()});dab(p[0],p[1]);lastP=p;redrawAll();updUndo();}
+});
+cv.addEventListener('pointermove',e=>{
+  if(!drawing&&!painting)return;const p=toUnits(e);
+  if(drawing){const l=drawing[drawing.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>3)drawing.push(p);}
+  else{const d=Math.hypot(p[0]-lastP[0],p[1]-lastP[1]),n=Math.ceil(d/4);
+    for(let k=1;k<=n;k++)dab(lastP[0]+(p[0]-lastP[0])*k/n,lastP[1]+(p[1]-lastP[1])*k/n);lastP=p;}
+  if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(painting)redrawAll();else present();});
+});
+function endStroke(){
+  if(drawing){const d=drawing;drawing=null;preview=null;
+    if(d.length>1&&plen(d)>=S){
+      const a=d[0],b=d[d.length-1],L=plen(d);
+      const closed=L>S*6&&Math.hypot(a[0]-b[0],a[1]-b[1])<S*1.6;
+      lines.push({pts:tidy(d,closed),closed,col:lineCol});undoStack.push({line:1});updUndo();relay();
+    }else present();}
+  if(painting){painting=false;redrawAll();}
+}
+cv.addEventListener('pointerup',endStroke);cv.addEventListener('pointercancel',endStroke);
+
+// ---------- controls ----------
+const swEl=document.getElementById('sws'),stoneEl=document.getElementById('stone');
+STONES.forEach((s,i)=>{const b=document.createElement('button');b.className='sw';b.style.background=s[1];
+  b.setAttribute('aria-label',s[0]);b.title=s[0];b.onclick=()=>{if(TOOL==='line')lineCol=i;else paintCol=i;updSw();};swEl.appendChild(b);});
+function updSw(){const c=TOOL==='line'?lineCol:paintCol;
+  [...swEl.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===c?'true':'false'));
+  stoneEl.textContent=(TOOL==='line'?'line in ':'colouring with ')+STONES[c][0]+(TOOL==='paint'&&c===0?' (the ground)':'');}
+const tL=document.getElementById('tLine'),tP=document.getElementById('tPaint');
+tL.onclick=()=>{TOOL='line';tL.setAttribute('aria-pressed','true');tP.setAttribute('aria-pressed','false');updSw();};
+tP.onclick=()=>{TOOL='paint';tP.setAttribute('aria-pressed','true');tL.setAttribute('aria-pressed','false');updSw();};
+const undoB=document.getElementById('undo');
+function updUndo(){undoB.disabled=!undoStack.length;}
+undoB.onclick=()=>{const u=undoStack.pop();if(!u)return;
+  if(u.line){lines.pop();relay();}else if(u.paint){paint=u.paint;finishAnim();for(const t of tiles)t.ci=-1;recolour(tiles);redrawAll();}
+  else if(u.all){lines=u.all.lines;paint=u.all.paint;relay();}
+  updUndo();};
+document.getElementById('clear').onclick=()=>{undoStack.push({all:{lines,paint}});lines=[];paint=new Uint8Array(G*G);updUndo();relay();};
+document.getElementById('fish').onclick=()=>{undoStack.push({all:{lines,paint}});fish();updUndo();relay();};
+document.querySelectorAll('.sz').forEach(b=>b.onclick=()=>{S=+b.dataset.s;
+  document.querySelectorAll('.sz').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));relay();});
+document.querySelectorAll('.md').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;
+  document.querySelectorAll('.md').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));relay();});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>redrawAll());
+
+// ---------- the fish ----------
+function paintWhere(fn,col){for(let j=0;j<G;j++)for(let i=0;i<G;i++)if(fn((i+.5)*GC,(j+.5)*GC))paint[j*G+i]=col;}
+function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];
+  if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
+function fish(){
+  lines=[];paint=new Uint8Array(G*G);
+  const body=[];
+  for(let k=0;k<=40;k++){const t=k/40;body.push([150+260*t,282-88*Math.pow(Math.sin(Math.PI*t),.8)*(1-.25*t)]);}
+  for(let k=39;k>=1;k--){const t=k/40;body.push([150+260*t,282+72*Math.pow(Math.sin(Math.PI*t),.8)*(1-.2*t)]);}
+  const tail=[[408,282],[476,212],[458,282],[476,352]];
+  const tailS=[];for(let i=0;i<4;i++){const a=tail[i],b=tail[(i+1)%4];for(let k=0;k<8;k++)tailS.push([a[0]+(b[0]-a[0])*k/8,a[1]+(b[1]-a[1])*k/8]);}
+  const eye=[];for(let k=0;k<16;k++){const a=k/16*Math.PI*2;eye.push([204+11*Math.cos(a),262+11*Math.sin(a)]);}
+  const gill=[];for(let k=0;k<=20;k++){const u=k/20;gill.push([262-22*Math.sin(Math.PI*u),222+118*u]);}
+  const w1=x=>468+13*Math.sin(x/38),w2=x=>526+11*Math.sin(x/34+2);
+  const wave1=[],wave2=[];for(let x=24;x<=576;x+=4){wave1.push([x,w1(x)]);wave2.push([x,w2(x)]);}
+  lines.push({pts:tidy(body,true),closed:true,col:8},{pts:tidy(tailS,true),closed:true,col:8},
+    {pts:tidy(eye,true),closed:true,col:8},{pts:tidy(gill,false),closed:false,col:8},
+    {pts:tidy(wave1,false),closed:false,col:0},{pts:tidy(wave2,false),closed:false,col:0});
+  paintWhere((x,y)=>y>w1(x),6);paintWhere((x,y)=>y>w2(x),7);
+  paintWhere((x,y)=>inPoly(x,y,tail),2);paintWhere((x,y)=>inPoly(x,y,body),3);
+  paintWhere((x,y)=>(x-204)**2+(y-262)**2<11*11,8);
+}
+
+window.__mosaic={get tiles(){return tiles},get lines(){return lines},stats:()=>stats,layout,relay,redrawAll,fish,
+  setS:v=>{S=v;},setMode:m=>{MODE=m;},contours,F,D};
+fish();updSw();updUndo();relay();
+})();
+</script>
+</body>
+</html>
