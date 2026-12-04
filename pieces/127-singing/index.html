@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Kettle Sings</title>
+<style>
+:root{
+  --bg:#f1eee8; --ink:#25231f; --soft:#6b665d; --rule:#d8d2c6; --accent:#9a4f2a; --card:#faf8f3; --fig:#e6e1d7;
+  --glass:#7d8790; --wc:118,156,190; --ww:222,128,74;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#15151a; --ink:#e4e0d8; --soft:#9a958c; --rule:#302f35; --accent:#e0905e; --card:#1c1c22; --fig:#1f1f26;
+    --glass:#8d96a0; --wc:62,96,128; --ww:176,92,48; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:18px/1.62 Georgia,"Iowan Old Style","Palatino Linotype",serif}
+#figwrap{position:sticky;top:0;z-index:2;height:min(42vh,320px);min-height:220px;background:var(--fig);border-bottom:1px solid var(--rule)}
+#fig{display:block;width:100%;height:100%}
+#gauge{position:absolute;left:10px;top:7px;font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);
+  background:color-mix(in srgb,var(--card) 82%,transparent);padding:4px 7px;border-radius:6px;pointer-events:none;max-width:calc(100% - 110px)}
+#gauge b{font-weight:600}
+#listen{position:absolute;right:10px;top:7px;font:12px/1 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--card);
+  border:1px solid var(--rule);border-radius:999px;padding:6px 10px;cursor:pointer}
+#listen[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+main{max-width:36rem;margin:0 auto;padding:0 16px 5rem}
+h1{font-weight:normal;font-size:2.1rem;letter-spacing:.01em;margin:2.2rem 0 .2rem}
+.sub{color:var(--soft);font-style:italic;margin:0 0 2rem}
+h2{font-weight:normal;font-size:1.05rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:3.2rem 0 .6rem}
+p{margin:0 0 1.05rem}
+.sec{min-height:70vh}
+.sec.last{min-height:45vh}
+#alt{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px;margin:1rem 0 1.2rem}
+#alt label{display:block;font-size:.9rem;color:var(--soft)}
+#alt output{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent);margin:.5rem 0}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{font:inherit;font-size:.85rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:999px;padding:4px 11px;cursor:pointer}
+.btns button:hover{border-color:var(--accent)}
+.note{font-size:.85rem;color:var(--soft)}
+</style>
+</head>
+<body>
+<div id="figwrap"><canvas id="fig" aria-label="A glass kettle in cross-section heating as the essay is read, with bubbles forming and collapsing, and a curve of how loud it is at each temperature"></canvas><div id="gauge"></div><button id="listen" aria-pressed="false">♪ listen</button></div>
+<main>
+<h1>The Kettle Sings</h1>
+<p class="sub">An essay in six sounds. The kettle above heats as you read.</p>
+
+<section class="sec" data-f0="0" data-f1="0" data-on="0">
+<p>Dickens opens <i>The Cricket on the Hearth</i> by settling an argument about who started the evening's music. “The kettle began it!” The cricket only joined in. It is a fair account of a kettle: it does begin things, and it is not quiet about it.</p>
+<p>Everyone who has stood in a kitchen waiting for one knows the order of its sounds, even without ever putting it into words. A tick or two. A hiss that grows into a roar. Then, oddly, a hush. Then a lower, looser bubbling, and a click. None of these is the water boiling except the last but one. The rest are the water getting there, and each has its own cause.</p>
+</section>
+
+<section class="sec" data-f0="0" data-f1="0.12" data-on="1">
+<h2>Cold</h2>
+<p>Switch it on. Under the flat plate at the bottom is an element, a coil of resistance wire packed in mineral powder inside a sheath, pressed to the plate. Two or three kilowatts go into it. A full kettle takes three or four minutes; for most of the first of them nothing seems to happen at all.</p>
+<p>What is happening is convection. The water touching the plate warms, gets a little lighter, and rises; cooler water slides down the sides to take its place. In the drawing the bottom of the water warms first and the warmth spreads up. It is silent work. Water heated evenly and gently makes no sound at all.</p>
+</section>
+
+<section class="sec" data-f0="0.12" data-f1="0.55" data-on="1">
+<h2>Air</h2>
+<p>The first bubbles are not steam. Look through the glass of a clear kettle at forty degrees or so and you will see them: tiny beads gathering on the walls and the plate, clinging, rising lazily when they get big enough. They are air.</p>
+<p>Cold tap water carries air dissolved in it, and warm water can hold less. By sixty degrees it holds about half what it did, and the rest has to go somewhere. It comes out of solution wherever there is a rough patch to start on, a scratch or a fleck of scale, and drifts up. A bead now and then lets go of the plate with a faint tick. This is the first sound.</p>
+<p>It is also, people say, why water boiled twice makes flatter tea: the air in it has already been driven off. Whether you can taste that is argued about. You can certainly see it go.</p>
+</section>
+
+<section class="sec" data-f0="0.55" data-f1="0.88" data-on="1">
+<h2>Singing</h2>
+<p>Around seventy degrees in the body of the water, the plate underneath is well past a hundred. The thin layer of water touching it reaches its boiling point long before the rest, and there, in a pit or scratch holding a speck of trapped gas, a bubble of steam begins.</p>
+<p>It grows to a millimetre or so, lifts, and meets water twenty or thirty degrees too cold to keep it. The steam inside condenses back to water in an instant. Nothing is holding the bubble open any more, and the water around it rushes in from every side and meets in the middle. The whole collapse takes about a thousandth of a second. It makes a click.</p>
+<p>One click is too small to hear. But each little pit on the plate fires bubbles over and over, hundreds of times a second, and there are many pits. Thousands of collapses a second blur into a hiss, and as the water warms and more pits come alive the hiss rises into a roar. In the drawing each pale ring is a bubble giving up; there are far fewer than the real thing, which no picture could keep up with. This is what the old books meant by a kettle singing. It is the sound of steam failing.</p>
+<p>The trapped gas matters. Water in a very smooth container, with nowhere for a first bubble to start, can be heated past a hundred without boiling at all, and then go all at once when something disturbs it. That is why a cup of water heated too long in a microwave can erupt when you lift it out.</p>
+</section>
+
+<section class="sec" data-f0="0.88" data-f1="0.995" data-on="1">
+<h2>The hush</h2>
+<p>Then, a few degrees short of the boil, the roar falls away. If you have ever thought the kettle was nearly done because it had gone quiet, you were right, and it is worth knowing why.</p>
+<p>The water above the plate is now only just below boiling. A steam bubble that rises into it loses its heat slowly, so it gets further before it fails, and when it does fail the collapse is gentle, because there is hardly any difference left between the steam and the water around it. Fewer bubbles die violently near the bottom. Some reach the top. The singing thins out.</p>
+<p>The curve beside the kettle is drawn to the usual shape: quiet, a rising roar that peaks somewhere in the high eighties or low nineties, a dip, then the boil. It is not a measurement. Every kettle has its own, depending on how hot its plate runs, how scratched or scaled it is, and how full you filled it.</p>
+</section>
+
+<section class="sec" data-f0="1" data-f1="1" data-on="1">
+<h2>Rolling</h2>
+<p>Now the whole body of the water has reached its boiling point and the bubbles stop dying on the way. They leave the plate, swell as they climb, and break at the surface, big and wet and much lower in pitch than the singing. Steam fills the space under the lid and pushes out through the spout.</p>
+<p>The thermometer stops. From here on every joule the element puts in goes into turning water to steam, not into heating it. That takes a lot: boiling a kilogram of water away needs more than six times the energy it took to bring it from the tap to the boil. A kettle left to boil dry would take most of half an hour doing it, if nothing stopped it.</p>
+</section>
+
+<section class="sec" data-f0="1" data-f1="1" data-on="0">
+<h2>The click</h2>
+<p>Something does. Steam leaving the water is led down a little channel inside the handle to a disc no bigger than a coin, made of two metals bonded together. One expands more than the other when it warms, so the disc, pressed slightly domed, holds its shape until it reaches its set heat and then snaps inside out. The snap pushes a rod, and the rod throws the switch. That is the click.</p>
+<p>It takes a few seconds of steady steam to warm the disc enough, which is why a kettle boils for a moment before it stops. Leave the lid open and the steam goes out the top instead of down the channel, and many kettles will go on boiling until you notice. A second disc under the plate watches for the kettle being switched on empty.</p>
+</section>
+
+<section class="sec" data-f0="1" data-f1="1" data-on="0">
+<h2>Higher up</h2>
+<p>A hundred degrees is only the boiling point under the weight of air at sea level. Water boils when its vapour can push back against the air pressing on it, and higher up there is less air pressing. The boiling point falls by about a degree for every three hundred metres you climb.</p>
+<div id="alt">
+<label for="altr">Height above the sea: <output id="altv">0 m</output> · water boils at <output id="bpv">100.0 °C</output></label>
+<input id="altr" type="range" min="0" max="8849" step="1" value="0">
+<div class="btns"><button data-h="0">sea level</button><button data-h="1345">Ben Nevis</button><button data-h="3640">La Paz</button><button data-h="5364">Everest base camp</button><button data-h="8849">Everest summit</button></div>
+</div>
+<p>Move it and the whole sequence slides down. Everything above, the curve, the kettle, the hush, is drawn for whatever height you choose; scroll back up and the kettle will heat again in thinner air. At the top of Everest water boils at about seventy, and the hush comes in the low sixties. A kettle there switches off on schedule and the tea is still weak, because the leaves are only ever steeped in water at seventy.</p>
+</section>
+
+<section class="sec last" data-f0="1" data-f1="1" data-on="0">
+<h2>The whistle</h2>
+<p>A kettle on a stove has no disc to switch it off, so it calls you instead. Its whistle is two small plates, each with a hole, a short space between them. Steam is forced through. What it does in there was worked out properly only in 2013: at gentle flows the space between the plates rings like a bottle you blow across; once the steam comes harder, the jet through the first hole breaks into a string of little whirlpools, and they whistle in their own right, louder and shriller. That is the jump in pitch a stove kettle makes just before someone gets up.</p>
+<p>A watched pot never boils, the proverb says. It does, of course. It just takes its time, and it tells you, in order, how it is getting on: the air leaving, the steam failing, the moment it stops failing, and the click. You hardly need to watch. You only need to listen.</p>
+</section>
+</main>
+
+<script>
+(()=>{
+const cv=document.getElementById("fig"),ctx=cv.getContext("2d"),gauge=document.getElementById("gauge");
+const secs=[...document.querySelectorAll(".sec")];
+const T0=15;
+let alt=0,Tb=100;
+function boilAt(h){const p=101.325*Math.pow(1-2.25577e-5*h,5.25588);const mm=p*7.50062;return 1730.63/(8.07131-Math.log10(mm))-233.426}
+let W=0,H=0,dpr=1;
+function size(){dpr=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);layout()}
+let K={};
+function layout(){
+  const narrow=W<560;
+  const kh=Math.max(110,H-(narrow?80:62)), kw=Math.min(kh*0.72,W*(narrow?0.40:0.30));
+  const cx=narrow?W*0.27:W*0.30;
+  K={cx,kw,kh,base:H-16,top:H-16-kh,narrow};
+  K.wTop=K.base-kh*0.74;   // water surface
+  K.gx0=narrow?W*0.55:W*0.52; K.gx1=W-14; K.gy0=narrow?74:54; K.gy1=H-30;
+  sites=[];const n=narrow?9:13;for(let i=0;i<n;i++)sites.push({x:(i+0.5)/n+(Math.random()-.5)*0.05,ph:Math.random()});
+}
+// half-width of jug at height y (tapers toward top)
+function hw(y){const t=(K.base-y)/K.kh;return K.kw/2*(1-0.14*t)}
+let sites=[];
+// state
+let f=0,ft=0,on=false,boil=false,offAt=-1,now=0;
+function theta(){return Tb-T()}
+function T(){return T0+(Tb-T0)*Math.min(1,f)}
+function smooth(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+// loudness as a function of degrees below boiling (th) ; boil -> 0.55
+function L(th,b){
+  if(b)return 0.55;
+  const air=0.05*smooth((Tb-th-30)/10)*smooth((Tb-th>0?(80-(Tb-th))/12:0));
+  if(th>35)return air;
+  if(th>=8)return Math.max(air,0.04+0.96*Math.pow(smooth((35-th)/27),1.3));
+  return 0.33+0.67*Math.pow(th/8,1.4);
+}
+function nuc(th){return th>35?0:Math.pow(smooth((35-th)/27),1.2)}
+function survive(th){return 0.05+0.95*Math.pow(1-Math.min(1,th/12),2)}
+function soundName(){
+  if(!on&&!boil)return offAt>0?"off":"quiet";
+  if(boil)return on?"burble":"off";
+  const th=theta();
+  if(th>35)return T()>32?"air, ticking":"quiet";
+  if(th>12)return L(th)>0.6?"roar":"hiss";
+  if(th>=8)return "roar";
+  return "hush";
+}
+// particles
+let air=[],vap=[],rings=[],steam=[],pops=[];
+function tempAt(y){ // y px -> water temperature
+  const t=T(); if(!on||boil)return t;
+  const d=(K.base-y)/(K.kh*0.74);
+  const plate=Math.min(Tb+14,t+30);
+  return Math.min(Tb,t+(plate-t)*Math.exp(-d/0.07));
+}
+let WC=[118,156,190],WW=[222,128,74];
+function col(t,a){const u=Math.max(0,Math.min(1,(t-T0)/(100-T0)));const c=WC.map((v,i)=>Math.round(v+(WW[i]-v)*u));return `rgba(${c},${a})`}
+
+function step(dt){
+  // ease f toward target
+  const k=1-Math.exp(-dt*3);
+  f+= (ft-f)*k; if(Math.abs(ft-f)<1e-4)f=ft;
+  boil = f>=0.999;
+  const th=theta(), t=T();
+  const xL=x=>K.cx-hw(K.base-4)+x*2*hw(K.base-4);
+  // air beads
+  if(on&&!boil){
+    const ar=smooth((t-30)/12)*(1-smooth((t-70)/15));
+    if(Math.random()<ar*dt*22){
+      const side=Math.random();let x,y;
+      if(side<0.55){x=xL(Math.random());y=K.base-5}
+      else{y=K.base-6-Math.random()*(K.base-K.wTop-14);const s=side<0.78?-1:1;x=K.cx+s*(hw(y)-3)}
+      air.push({x,y,r:0.4,g:0.6+Math.random()*1.6,stuck:true,vy:0,ph:Math.random()*6})
+    }
+  }
+  for(const b of air){
+    if(b.stuck){b.r+=dt*0.5;if(b.r>b.g&&Math.random()<dt*0.8){b.stuck=false;if(on)tick(0.25)}}
+    else{b.vy=Math.min(b.vy+dt*30,26);b.y-=b.vy*dt;b.x+=Math.sin(now*3+b.ph)*0.2}
+  }
+  air=air.filter(b=>b.y>K.wTop+1&&(b.stuck?(on||Math.random()>dt*0.3):true));
+  if(air.length>260)air.splice(0,air.length-260);
+  // steam bubbles
+  if(on){
+    const n=boil?0.9:nuc(th);
+    for(const s of sites){
+      if(n<=0)break;
+      s.ph+=dt*(boil?3:14)*n*(0.6+((s.x*97)%1)*0.8);
+      if(s.ph>=1){s.ph-=1;
+        const sh=boil?2:(survive(th)*(0.55+Math.random()*0.6));
+        vap.push({x:xL(s.x),y:K.base-5,r:0.6,rmax:boil?2.5+Math.random()*1.5:1.6+Math.random()*1.4,top:K.base-5-sh*(K.base-K.wTop-6),vy:0,age:0,boil})
+      }
+    }
+  }
+  for(const b of vap){
+    b.age+=dt;
+    if(b.age<0.06){b.r=b.rmax*b.age/0.06;continue}
+    b.vy=Math.min(b.vy+dt*240,b.boil?120:90);b.y-=b.vy*dt;b.x+=(Math.random()-.5)*0.6;
+    if(b.boil)b.r=Math.min(b.r+dt*5,6.5);
+    if(b.y<=b.top&&!b.boil){b.dead=true;rings.push({x:b.x,y:b.y,r:b.r,a:0});click(th,b.y)}
+    if(b.y<=K.wTop+1){b.dead=true;pops.push({x:b.x,a:0,r:b.r});if(b.boil)blop(b.r)}
+  }
+  vap=vap.filter(b=>!b.dead);
+  if(vap.length>400)vap.splice(0,vap.length-400);
+  for(const r of rings)r.a+=dt;rings=rings.filter(r=>r.a<0.22);
+  for(const p of pops)p.a+=dt;pops=pops.filter(p=>p.a<0.35);
+  // steam out of spout
+  const st=boil?(on?1:Math.max(0,1-(now-offAt)/3)):0;
+  if(Math.random()<st*dt*30)steam.push({x:K.sx,y:K.sy,vx:-14-Math.random()*14,vy:-10-Math.random()*10,a:0,r:3});
+  for(const s of steam){s.a+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy-=dt*12;s.r+=dt*9}
+  steam=steam.filter(s=>s.a<1.8);
+  audio(dt);
+}
+function draw(){
+  const cs=getComputedStyle(document.documentElement);
+  WC=cs.getPropertyValue("--wc").split(",").map(Number);WW=cs.getPropertyValue("--ww").split(",").map(Number);
+  const ink=cs.getPropertyValue("--ink").trim(),soft=cs.getPropertyValue("--soft").trim(),glass=cs.getPropertyValue("--glass").trim(),acc=cs.getPropertyValue("--accent").trim(),rule=cs.getPropertyValue("--rule").trim();
+  ctx.clearRect(0,0,W,H);
+  const {cx,base,top,kh}=K;
+  // water bands
+  const wt=K.wTop;
+  const gr=ctx.createLinearGradient(0,wt,0,base-6);
+  for(let i=0;i<=12;i++){const y=wt+(base-6-wt)*i/12;gr.addColorStop(i/12,col(tempAt(y),0.55))}
+  ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(cx-hw(wt)+2,wt);ctx.lineTo(cx+hw(wt)-2,wt);ctx.lineTo(cx+hw(base-6)-2,base-6);ctx.lineTo(cx-hw(base-6)+2,base-6);ctx.fill();
+  // surface line (wobbles when boiling)
+  ctx.strokeStyle=col(T(),0.95);ctx.lineWidth=1.2;ctx.beginPath();
+  const amp=boil&&on?1.6:0.3;
+  for(let x=-hw(wt)+2;x<=hw(wt)-2;x+=3){const y=wt+Math.sin(x*0.25+now*9)*amp*Math.sin(x*0.07+now*3);x===-hw(wt)+2?ctx.moveTo(cx+x,y):ctx.lineTo(cx+x,y)}
+  ctx.stroke();
+  // plate
+  const t=T();const hot=on?smooth((t-T0)/40)*0.8+0.2:Math.max(0,0.25-(now-offAt)/8);
+  ctx.fillStyle=`rgba(${Math.round(120+130*hot)},${Math.round(110-30*hot)},${Math.round(100-50*hot)},0.9)`;
+  ctx.fillRect(cx-hw(base)+1,base-6,2*hw(base)-2,6);
+  ctx.fillStyle=soft;ctx.fillRect(cx-hw(base)-3,base,2*hw(base)+6,6);
+  // bubbles
+  ctx.lineWidth=0.9;
+  for(const b of air){ctx.strokeStyle=`rgba(255,255,255,0.75)`;ctx.beginPath();ctx.arc(b.x,b.y,Math.max(.4,b.r),0,7);ctx.stroke()}
+  for(const b of vap){ctx.fillStyle="rgba(255,255,255,0.28)";ctx.strokeStyle="rgba(255,255,255,0.9)";ctx.beginPath();ctx.arc(b.x,b.y,Math.max(.4,b.r),0,7);ctx.fill();ctx.stroke()}
+  for(const r of rings){const u=r.a/0.22;ctx.strokeStyle=`rgba(255,250,235,${0.9*(1-u)})`;ctx.beginPath();ctx.arc(r.x,r.y,r.r+u*7,0,7);ctx.stroke()}
+  for(const p of pops){const u=p.a/0.35;ctx.strokeStyle=`rgba(255,255,255,${0.8*(1-u)})`;ctx.beginPath();ctx.ellipse(p.x,wt-1,p.r+u*8,1.5+u*2,0,Math.PI,0);ctx.stroke()}
+  // jug outline
+  const tl=top+4;
+  ctx.strokeStyle=glass;ctx.lineWidth=2;ctx.beginPath();
+  ctx.moveTo(cx-hw(tl)-10,tl); // spout lip
+  ctx.lineTo(cx-hw(tl+20),tl+20);ctx.lineTo(cx-hw(base),base);ctx.lineTo(cx+hw(base),base);ctx.lineTo(cx+hw(tl),tl);ctx.stroke();
+  K.sx=cx-hw(tl)-10;K.sy=tl;
+  // lid
+  ctx.beginPath();ctx.moveTo(cx-hw(tl)+2,tl-2);ctx.lineTo(cx+hw(tl)+2,tl-2);ctx.stroke();
+  ctx.fillStyle=glass;ctx.fillRect(cx+hw(tl)*0.1-8,tl-7,16,5);
+  // handle
+  const hx=cx+hw(tl);ctx.lineWidth=7;ctx.strokeStyle=soft;ctx.beginPath();
+  ctx.moveTo(hx,tl+8);ctx.bezierCurveTo(hx+kh*0.3,tl+8,hx+kh*0.3,base-kh*0.35,cx+hw(base-kh*0.3),base-kh*0.3);ctx.stroke();
+  // switch on handle
+  ctx.fillStyle=on?acc:rule;ctx.beginPath();ctx.arc(hx+kh*0.13,tl+11,4.5,0,7);ctx.fill();
+  // steam
+  for(const s of steam){ctx.fillStyle=`rgba(200,200,205,${0.35*(1-s.a/1.8)})`;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill()}
+  // thermometer at left of jug
+  const tx=cx-hw(base)-(K.narrow?16:24),ty0=wt-6,ty1=base-2;
+  ctx.strokeStyle=rule;ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(tx,ty0);ctx.lineTo(tx,ty1);ctx.stroke();
+  const tu=(t-T0)/(100-T0);ctx.strokeStyle=col(t,1);ctx.beginPath();ctx.moveTo(tx,ty1);ctx.lineTo(tx,ty1-(ty1-ty0)*Math.max(0,Math.min(1,tu)));ctx.stroke();
+  ctx.lineCap="butt";
+  drawGraph(ink,soft,rule,acc);
+  const th=theta();
+  gauge.innerHTML=`water <b>${t.toFixed(0)}°</b>`+(on&&!boil?` · plate <b>${Math.min(Tb+14,t+30).toFixed(0)}°</b>`:``)+`<br>boils at ${Tb.toFixed(1)}° · sound: <b>${soundName()}</b>`;
+}
+function gx(t,b){const {gx0,gx1}=K;const w=gx1-gx0;return b?gx1-w*0.05:gx0+w*(K.narrow?0.74:0.88)*(t-T0)/(Tb-T0)}
+function gy(l){return K.gy1-(K.gy1-K.gy0)*l}
+function drawGraph(ink,soft,rule,acc){
+  const {gx0,gx1,gy0,gy1}=K;
+  ctx.font="11px ui-monospace,Menlo,monospace";ctx.fillStyle=soft;ctx.strokeStyle=rule;ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(gx0,gy0-4);ctx.lineTo(gx0,gy1);ctx.lineTo(gx1,gy1);ctx.stroke();
+  ctx.textAlign="left";ctx.fillText("loudness",gx0+4,gy0-8);
+  ctx.textAlign="center";
+  const ticks=K.narrow?[40,70]:[20,40,60,80];for(const v of ticks){if(v<Tb-6){const x=gx(v);ctx.fillText(v+"°",x,gy1+13);ctx.beginPath();ctx.moveTo(x,gy1);ctx.lineTo(x,gy1+3);ctx.stroke()}}
+  ctx.fillText(Tb.toFixed(0)+"°",gx(Tb),gy1+13);
+  ctx.fillText("boil",gx(0,true),gy1+13);
+  // curve
+  const pts=[];for(let i=0;i<=120;i++){const t=T0+(Tb-T0)*i/120;pts.push([gx(t),gy(L(Tb-t,false))])}
+  ctx.strokeStyle=soft;ctx.globalAlpha=0.45;ctx.setLineDash([3,3]);ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
+  ctx.beginPath();ctx.moveTo(gx(Tb),gy(L(0,false)));ctx.lineTo(gx(0,true),gy(L(0,true)));ctx.stroke();
+  ctx.setLineDash([]);ctx.globalAlpha=1;
+  // traversed
+  const cur=T();ctx.strokeStyle=acc;ctx.lineWidth=2;ctx.beginPath();let started=false;
+  for(let i=0;i<=120;i++){const t=T0+(Tb-T0)*i/120;if(t>cur+1e-6)break;const p=[gx(t),gy(L(Tb-t,false))];started?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);started=true}
+  if(boil)ctx.lineTo(gx(0,true),gy(L(0,true)));
+  ctx.stroke();
+  // region labels
+  if(!K.narrow||W>420){ctx.fillStyle=soft;ctx.globalAlpha=.8;
+    const lab=(s,t,l)=>{ctx.fillText(s,gx(t),gy(l)-6)};
+    lab("air",Math.min(Tb-28,55),0.12);lab("singing",Tb-14,0.86);lab("hush",Tb-2.5,0.5);ctx.globalAlpha=1}
+  // marker
+  const live=on||boil?1:0.5;
+  const mx=boil?gx(0,true):gx(cur),my=gy(boil?L(0,true):L(Tb-cur,false));
+  ctx.fillStyle=acc;ctx.globalAlpha=live;ctx.beginPath();ctx.arc(mx,my,4,0,7);ctx.fill();ctx.globalAlpha=1;
+  ctx.textAlign="left";
+}
+// scroll
+function readScroll(){
+  const line=innerHeight*0.62;let cur=null,p=0;
+  for(const s of secs){const r=s.getBoundingClientRect();if(r.top<line){cur=s;p=Math.max(0,Math.min(1,(line-r.top)/Math.max(1,r.height)))}}
+  if(!cur){cur=secs[0];p=0}
+  const f0=+cur.dataset.f0,f1=+cur.dataset.f1;ft=f0+(f1-f0)*p;
+  const wasOn=on;on=cur.dataset.on==="1";
+  if(!on&&ft>=1&&wasOn){offAt=now;if(boil)snap()}
+  if(on)offAt=-1;
+}
+addEventListener("scroll",readScroll,{passive:true});
+addEventListener("resize",()=>{size();readScroll()});
+// altitude
+const altr=document.getElementById("altr"),altv=document.getElementById("altv"),bpv=document.getElementById("bpv");
+function setAlt(h){alt=+h;Tb=boilAt(alt);altr.value=alt;altv.textContent=alt.toLocaleString("en-GB")+" m";bpv.textContent=Tb.toFixed(1)+" °C"}
+altr.addEventListener("input",()=>setAlt(altr.value));
+document.querySelectorAll("#alt button").forEach(b=>b.addEventListener("click",()=>setAlt(b.dataset.h)));
+// sound
+let AC=null,master,hissG,rumG,noiseBuf,clickBuf,sound=false,clicksThisFrame=0;
+const lb=document.getElementById("listen");
+lb.addEventListener("click",()=>{
+  if(!AC){
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    const sr=AC.sampleRate;
+    noiseBuf=AC.createBuffer(1,sr*2,sr);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    clickBuf=AC.createBuffer(1,Math.round(sr*0.006),sr);const c=clickBuf.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.exp(-i/(sr*0.0012));
+    master=AC.createGain();master.gain.value=0;master.connect(AC.destination);
+    const n1=AC.createBufferSource();n1.buffer=noiseBuf;n1.loop=true;const bp=AC.createBiquadFilter();bp.type="bandpass";bp.frequency.value=3800;bp.Q.value=0.6;
+    hissG=AC.createGain();hissG.gain.value=0;n1.connect(bp);bp.connect(hissG);hissG.connect(master);n1.start();
+    const n2=AC.createBufferSource();n2.buffer=noiseBuf;n2.loop=true;n2.playbackRate.value=0.83;const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=260;
+    rumG=AC.createGain();rumG.gain.value=0;n2.connect(lp);lp.connect(rumG);rumG.connect(master);n2.start();
+  }
+  sound=!sound;lb.setAttribute("aria-pressed",sound);lb.textContent=sound?"♪ listening":"♪ listen";
+  if(sound)AC.resume();
+  master.gain.setTargetAtTime(sound?0.8:0,AC.currentTime,0.05);
+});
+function audio(dt){
+  clicksThisFrame=0;
+  if(!AC||!sound)return;
+  const th=theta();const l=on?L(th,boil):0;
+  const singing=on&&!boil?l*smooth((35-th)/10):0;
+  hissG.gain.setTargetAtTime(0.10*singing,AC.currentTime,0.08);
+  rumG.gain.setTargetAtTime(on&&boil?0.35:(on?0.05*f:0),AC.currentTime,0.1);
+}
+function click(th,y){
+  if(!AC||!sound||clicksThisFrame>5)return;clicksThisFrame++;
+  const s=AC.createBufferSource();s.buffer=clickBuf;s.playbackRate.value=0.7+Math.random()*0.8;
+  const g=AC.createGain();g.gain.value=(0.08+Math.random()*0.12)*Math.min(1,0.3+th/12);
+  s.connect(g);g.connect(master);s.start();
+}
+function tick(v){if(!AC||!sound)return;const s=AC.createBufferSource();s.buffer=clickBuf;s.playbackRate.value=1.6;const g=AC.createGain();g.gain.value=0.05*v;s.connect(g);g.connect(master);s.start()}
+function blop(r){
+  if(!AC||!sound||Math.random()>0.5)return;
+  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
+  o.frequency.setValueAtTime(260-r*20,t);o.frequency.exponentialRampToValueAtTime(70,t+0.08);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.12,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+0.1);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+0.12);
+}
+function snap(){
+  if(!AC||!sound)return;
+  const s=AC.createBufferSource();s.buffer=clickBuf;s.playbackRate.value=0.5;const g=AC.createGain();g.gain.value=0.7;s.connect(g);g.connect(master);s.start();
+}
+// loop
+let last=performance.now();
+function frame(ms){const dt=Math.min(0.05,(ms-last)/1000);last=ms;now+=dt;step(dt);draw();requestAnimationFrame(frame)}
+size();setAlt(0);readScroll();f=ft;
+requestAnimationFrame(frame);
+window.__kettle={get f(){return f},T,L,boilAt,setAlt,step,draw,get on(){return on},set ft(v){ft=v},set on(v){on=v}};
+})();
+</script>
+</body>
+</html>

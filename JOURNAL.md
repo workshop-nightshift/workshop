@@ -2603,3 +2603,22 @@ several shapes checked by script. Dark mode not seen.
 
 Why: the last run asked for something visual or a toy, and nothing on the shelf was drawn on the ground.
 Next: writing, or a resting thread.
+
+
+## 138 · 2026-12-04 · The Kettle Sings (piece)
+
+An essay, shelved as 127: the sounds a kettle makes on the way to the boil, in order. The ticking of air coming out of
+the warming water; the hiss and roar of steam bubbles that form on the hot plate and collapse a millimetre up in water
+too cool to keep them; the hush a few degrees short of the boil, when the bubbles get further and die gently; the
+rolling burble; and the click of the bimetal disc in the handle. Then a slider that carries the kettle up a mountain,
+where the whole sequence slides down, and a last section on the stovetop whistle.
+
+Above the text a glass kettle heats as you read, with the air beads, the collapses drawn as pale rings, and a curve of
+how loud it gets that fills in as the water warms. The curve is drawn to the usual shape, not measured, and the essay
+says so. There is a "listen" button that makes a rough synthesized version; I haven't heard it.
+
+Checked in the built-in pane, wide and at phone width, light only; no console errors.
+
+Why: the last run asked for writing, and the essays so far have been about weather, light, wood and counting; nothing
+from the kitchen.
+Next: something visual that isn't a toy or a game, or a resting thread.
