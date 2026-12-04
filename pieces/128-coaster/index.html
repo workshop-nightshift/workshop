@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Without a Coaster</title>
+<style>
+:root{
+  --bg:#efebe3; --ink:#26231e; --soft:#6d675c; --rule:#d6cfc1; --accent:#8a4b25; --card:#f8f5ef;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#141317; --ink:#e6e1d8; --soft:#9b958a; --rule:#2f2d33; --accent:#d9925f; --card:#1c1b20; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:18px/1.62 Georgia,"Iowan Old Style","Palatino Linotype",serif}
+header,main{max-width:36rem;margin:0 auto;padding:0 16px}
+h1{font-weight:normal;font-size:2.1rem;letter-spacing:.01em;margin:2.2rem 0 .2rem}
+.sub{color:var(--soft);font-style:italic;margin:0 0 1.4rem}
+figure{margin:0 auto;max-width:960px;padding:0 16px}
+#wrap{position:relative;width:100%;aspect-ratio:5/4;border-radius:6px;overflow:hidden;box-shadow:0 1px 0 var(--rule),0 10px 30px -18px rgba(0,0,0,.5);cursor:pointer;touch-action:manipulation}
+#table{display:block;width:100%;height:100%}
+#clock{position:absolute;left:10px;top:8px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#2a241c;
+  background:rgba(250,246,238,.8);padding:4px 8px;border-radius:6px;pointer-events:none;max-width:calc(100% - 20px)}
+@media (prefers-color-scheme: dark){ #clock{background:rgba(24,22,26,.78);color:#e6e1d8} }
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:.6rem 0 0}
+.bar button{font:inherit;font-size:.85rem;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:999px;padding:4px 12px;cursor:pointer}
+.bar button:hover{border-color:var(--accent)}
+.bar button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#count{font-size:.88rem;color:var(--soft);margin-left:auto}
+@media (max-width:520px){ #count{margin-left:0;width:100%} }
+h2{font-weight:normal;font-size:1.05rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:2.6rem 0 .6rem}
+p{margin:0 0 1.05rem}
+main{padding-bottom:5rem}
+.note{font-size:.85rem;color:var(--soft)}
+</style>
+</head>
+<body>
+<header>
+<h1>Without a Coaster</h1>
+<p class="sub">A café table, a week of cups. Tap the table to put one down yourself.</p>
+</header>
+<figure>
+  <div id="wrap"><canvas id="table" aria-label="A wooden café table seen from above. Mugs and glasses are set down and lifted, leaving rings that dry darker at the edge."></canvas>
+  <div id="clock">Monday 07:30</div></div>
+  <div class="bar">
+    <button id="pause" aria-pressed="false">pause</button>
+    <button id="fast" aria-pressed="false">faster</button>
+    <button id="wipe">wipe the table</button>
+    <span id="count"></span>
+  </div>
+</figure>
+<main>
+<h2>The drip</h2>
+<p>A ring on a table is the shape of a drip. Coffee runs down the outside of a mug and collects in the shallow foot underneath, and when the mug is put down that bit of liquid lies in a thin circle where the foot meets the wood. Lift the mug and the circle stays. It is seldom whole: the drip came down one side, so the ring is fat there and thins round the back, often to nothing.</p>
+
+<h2>Why the edge is dark</h2>
+<p>As it dries the edge goes dark and the middle stays pale, though the coffee was no thicker at the edge to begin with. A drop on a table pins its rim: the edge catches on the roughness of the surface and stays put. Water leaves fastest at the rim, where the liquid is thinnest and the air is most open to it, and because the rim can't move inward, water from the middle flows outward to replace what went. That flow carries the fine grains of coffee with it and leaves them at the edge, where they pile into a line. By the time the drop is dry, most of what was in it lies in a band thinner than a pencil line.</p>
+<p>Watch a ring above as it dries: the wet stain is even, the line at its edge darkens first, and the pale inside appears only at the end, when the last thin film goes.</p>
+
+<h2>Rings inside rings</h2>
+<p>Sometimes the edge lets go, slides inward a little and catches again, and leaves a second line inside the first. Spilled drops show it best, because they are thick enough to do it more than once. The table here keeps a few of those.</p>
+
+<h2>Other cups</h2>
+<p>Tea leaves a fainter, more orange ring. Red wine dries with a bluer, greyer edge than the wine looked in the glass. A glass of water leaves only what was dissolved in it, a chalky line you see when the light is low. A stemmed glass leaves a wide, thin circle, because its foot is wide and flat and hardly anything runs down a stem.</p>
+
+<h2>The opposite problem</h2>
+<p>The effect was explained in the late 1990s, and a lot of the work on it since has been by people who want it gone: anyone printing with drops, from inkjets to test strips, needs a dot that dries even. One way out is grains that aren't round. Stretched, rice-shaped particles tangle at the surface of the drop instead of being swept to its rim, and dry where they are.</p>
+<p>The places at this table are where people sit, so the rings gather in three clusters, the way they do on a real one. The table remembers its rings between visits. The wipe button is there for when you can't stand it.</p>
+<p class="note">The drying is speeded up about a thousand times, and the stains are drawn, not simulated grain by grain: a pinned edge, a dark line along it, a fainter line along a ring's inner edge, and the odd slip.</p>
+</main>
+<script>
+(function(){
+"use strict";
+const W=1000,H=800;
+const cv=document.getElementById('table'),ctx=cv.getContext('2d');
+const clockEl=document.getElementById('clock'),countEl=document.getElementById('count');
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const KEY='nightshift-coaster';
+const mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+let dark=!!(mq&&mq.matches);
+
+function rng(s){s=s>>>0;return function(){s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+function gauss(r){let u=0,v=0;while(!u)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*v);}
+const clamp=(x,a,b)=>x<a?a:x>b?b:x;
+const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+function adiff(a,b){let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;}
+
+// ---------- value noise for the wood
+function hash(i,j){let h=Math.imul(i,374761393)+Math.imul(j,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296;}
+function vnoise(x,y){const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j;const u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);
+  const a=hash(i,j),b=hash(i+1,j),c=hash(i,j+1),d=hash(i+1,j+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
+function fbm(x,y){return vnoise(x,y)*.55+vnoise(x*2.1,y*2.1)*.28+vnoise(x*4.3,y*4.3)*.17;}
+
+let pxW=0,pxH=0,sc=1;
+const woodC=document.createElement('canvas');
+const stainC=document.createElement('canvas'),sctx=stainC.getContext('2d');
+
+function renderWood(){
+  const ws=Math.min(sc,1.1);
+  const w=Math.round(W*ws),h=Math.round(H*ws);
+  woodC.width=w;woodC.height=h;
+  const wc=woodC.getContext('2d'),img=wc.createImageData(w,h),d=img.data;
+  const L=dark?[[126,92,62],[92,62,40]]:[[218,186,146],[178,140,98]];
+  const BH=200;
+  for(let py=0;py<h;py++){
+    const y=py/ws,b=Math.floor(y/BH),yl=y-b*BH;
+    for(let px=0;px<w;px++){
+      const x=px/ws+b*517;
+      const n=fbm(x*.0035,yl*.018+b*7.3);
+      let g=(yl*.11+n*9+Math.sin(x*.0021+b)*2.2);
+      g=g-Math.floor(g);
+      const line=Math.pow(Math.abs(g-.5)*2,6);
+      const fine=vnoise(x*.6,yl*.04+b*3)*.5+vnoise(x*.05,yl*.6)*.5;
+      let t=clamp(.18+line*.55+(fine-.5)*.35+(n-.5)*.5+(b%2?.06:-.02),0,1);
+      const e=Math.min(yl,BH-yl);
+      let k=1;
+      if(e<1.6)k=.55+.45*(e/1.6);
+      const o=(py*w+px)*4;
+      for(let c=0;c<3;c++)d[o+c]=(L[0][c]+(L[1][c]-L[0][c])*t)*k;
+      d[o+3]=255;
+    }
+  }
+  wc.putImageData(img,0,0);
+}
+
+// ---------- liquids
+const LIQ={
+  coffee:{wet:[70,40,20],wetA:.62,edge:[84,46,20],inner:[150,106,68],str:.92,inA:.24,cup:'#3e2414',name:'coffee'},
+  tea:   {wet:[132,80,34],wetA:.46,edge:[142,82,32],inner:[186,138,88],str:.72,inA:.2,cup:'#a2672e',name:'tea'},
+  wine:  {wet:[96,14,40],wetA:.62,edge:[66,52,100],inner:[136,60,88],str:.86,inA:.22,cup:'#5a0d22',name:'red wine'},
+  water: {wet:[128,128,128],wetA:.22,edge:[150,150,142],inner:[205,205,200],str:.42,inA:.12,cup:'rgba(200,225,235,.35)',name:'water'}
+};
+
+function waves(r,n,A,p){const a=[];for(let k=2;k<2+n;k++)a.push([A*(.4+.6*r())/Math.pow(k,p),k,r()*6.2832]);return a;}
+function wv(a,t){let s=0;for(const q of a)s+=q[0]*Math.sin(q[1]*t+q[2]);return s;}
+
+// render one stain into four small canvases: wet, edge, inner, gloss
+function renderStain(sp){
+  const r=rng(sp.s),L=LIQ[sp.liq];
+  const ring=sp.k==='ring';
+  const pert=waves(r,14,ring?.018:.07,1.1),wp=waves(r,5,.35,.8);
+  const rad=ring?sp.R*1.08+sp.w*2:sp.r*1.35;
+  const Hh=Math.ceil(rad*sc)+3,N=Hh*2;
+  const te=Math.max(.9,.65*sc);
+  const mk=()=>{const c=document.createElement('canvas');c.width=N;c.height=N;const x=c.getContext('2d');return[c,x,x.createImageData(N,N)];};
+  const A=[mk(),mk(),mk(),mk()];
+  const dW=A[0][2].data,dE=A[1][2].data,dI=A[2][2].data,dG=A[3][2].data;
+  for(let j=0;j<N;j++){
+    const dy=(j+.5-Hh)/sc;
+    for(let i=0;i<N;i++){
+      const dx=(i+.5-Hh)/sc,rr=Math.hypot(dx,dy);
+      if(rr>rad)continue;
+      const th=Math.atan2(dy,dx);
+      let aa,edge,inner,ei;
+      if(ring){
+        const ro=sp.R*(1+wv(pert,th));
+        const g=Math.exp(-Math.pow(adiff(th,sp.phi),2)/(2*sp.spread*sp.spread));
+        const w=sp.w*(sp.wmin+(1-sp.wmin)*g)*(1+wv(wp,th));
+        const pres=sstep(sp.w*.16,sp.w*.32,w);
+        if(pres<=0)continue;
+        const wf=Math.max(w,.7),ri=ro-wf;
+        const eo=(ro-rr)*sc;ei=(rr-ri)*sc;
+        aa=clamp(eo+.5,0,1)*clamp(ei+.5,0,1)*pres;
+        if(aa<=0)continue;
+        edge=Math.exp(-Math.max(eo,0)/te)+.42*Math.exp(-Math.max(ei,0)/(te*.8));
+        inner=1;
+      }else{
+        const ro=sp.r*(1+wv(pert,th));
+        const eo=(ro-rr)*sc;ei=1e9;
+        aa=clamp(eo+.5,0,1);
+        if(aa<=0)continue;
+        edge=Math.exp(-Math.max(eo,0)/te);
+        for(const s of sp.slips)edge+=.38*Math.exp(-Math.abs(rr-s*ro)*sc/te);
+        inner=.7;
+        ei=Math.max(0,(rr-ro*.6)*sc*.4);
+      }
+      const o=(j*N+i)*4;
+      dW[o]=L.wet[0];dW[o+1]=L.wet[1];dW[o+2]=L.wet[2];dW[o+3]=255*aa*L.wetA;
+      dE[o]=L.edge[0];dE[o+1]=L.edge[1];dE[o+2]=L.edge[2];dE[o+3]=255*aa*Math.min(1,edge*L.str);
+      dI[o]=L.inner[0];dI[o+1]=L.inner[1];dI[o+2]=L.inner[2];dI[o+3]=255*aa*inner*L.inA*L.str;
+      const gl=Math.pow(Math.max(0,Math.cos(th+2.25)),6)*Math.exp(-ei/2.2);
+      dG[o]=dG[o+1]=dG[o+2]=255;dG[o+3]=255*aa*.55*gl*(sp.liq==='water'?.8:1);
+    }
+  }
+  for(const a of A)a[1].putImageData(a[2],0,0);
+  return{wet:A[0][0],edge:A[1][0],inner:A[2][0],gloss:A[3][0],ox:sp.x*sc-Hh,oy:sp.y*sc-Hh};
+}
+
+function bake(sp,R){
+  const q=R||renderStain(sp);
+  sctx.globalCompositeOperation='multiply';
+  sctx.drawImage(q.inner,q.ox,q.oy);
+  sctx.drawImage(q.edge,q.ox,q.oy);
+  sctx.globalCompositeOperation='source-over';
+}
+
+// ---------- state
+let S={v:1,seed:(Math.random()*1e9)>>>0,n:0,specs:[],t:7.5*60,first:null,sanded:0};
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1&&Array.isArray(j.specs))S=j;}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+let R=rng(S.seed);
+
+function renderAll(){
+  stainC.width=pxW;stainC.height=pxH;
+  for(const sp of S.specs)bake(sp);
+  for(const a of active)a.R=renderStain(a.sp);
+}
+
+function resize(){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const w=cv.clientWidth;if(!w)return;
+  pxW=Math.round(w*dpr);pxH=Math.round(pxW*H/W);
+  cv.width=pxW;cv.height=pxH;sc=pxW/W;
+  renderWood();renderAll();
+}
+
+// ---------- events
+const SEATS=[[245,610],[735,600],[500,190]];
+let objects=[],active=[],nextIn=1.2,paused=false,speed=1,lastLabel='';
+const MUGS=['#efe7d6','#f4f3ee','#3d5c86','#6d8c68','#b5664a','#d9c27a','#2f2f33'];
+
+function fmtTime(t){const d=Math.floor(t/1440)%7,m=Math.floor(t%1440);return DAYS[d]+' '+String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+function advanceClock(){
+  S.t+=12+R()*55;
+  const m=S.t%1440,d=Math.floor(S.t/1440);
+  if(m>=23*60)S.t=(d+1)*1440+7*60+R()*50;
+  else if(m<7*60)S.t=d*1440+7*60+R()*50;
+}
+function pickLiq(){
+  const h=(S.t%1440)/60,x=R();
+  if(h<11)return x<.75?'coffee':x<.92?'tea':'water';
+  if(h<15)return x<.45?'coffee':x<.75?'tea':'water';
+  if(h<18.5)return x<.6?'tea':x<.85?'coffee':'water';
+  return x<.55?'wine':x<.8?'water':'coffee';
+}
+function freeAt(x,y,rad){for(const o of objects)if(Math.hypot(o.x-x,o.y-y)<o.rad+rad+6)return false;return true;}
+
+function place(x,y,liq,byHand){
+  liq=liq||pickLiq();
+  const vessel=liq==='wine'?'stem':liq==='water'?'glass':'mug';
+  const Rf=vessel==='mug'?23+R()*5:vessel==='stem'?28+R()*5:24+R()*4;
+  const rad=vessel==='mug'?Rf*1.28+Rf*.5:Rf*1.15;
+  if(x==null){
+    let ok=false;
+    for(let tries=0;tries<30&&!ok;tries++){
+      const s=SEATS[Math.floor(R()*SEATS.length)];
+      x=clamp(s[0]+gauss(R)*62,60,W-60);y=clamp(s[1]+gauss(R)*48,60,H-60);
+      ok=freeAt(x,y,rad);
+    }
+    if(!ok)return null;
+  }
+  const phi=R()*6.2832;
+  const ring={k:'ring',liq,x:Math.round(x*10)/10,y:Math.round(y*10)/10,R:Math.round(Rf*10)/10,
+    w:vessel==='stem'?.9+R()*.8:vessel==='glass'?1+R()*1.2:1.6+R()*2.6,
+    phi,spread:.5+R()*1.1,wmin:vessel==='stem'?.35+R()*.4:R()*.35,s:(R()*4294967296)>>>0};
+  const drops=[];
+  const nd=vessel==='mug'?(R()<.45?1+Math.floor(R()*3):0):(vessel==='stem'&&R()<.3?1:0);
+  for(let i=0;i<nd;i++){
+    const a=phi+gauss(R)*.5,d=Rf*1.3+6+R()*26;
+    const sl=[];const ns=R()<.5?1+Math.floor(R()*2):0;
+    for(let k=0;k<ns;k++)sl.push(.45+R()*.4);
+    drops.push({k:'drop',liq,x:Math.round((x+Math.cos(a)*d)*10)/10,y:Math.round((y+Math.sin(a)*d)*10)/10,
+      r:Math.round((2.2+R()*R()*7)*10)/10,slips:sl,s:(R()*4294967296)>>>0});
+  }
+  const o={x,y,rad,vessel,liq,Rf,ring,body:MUGS[Math.floor(R()*MUGS.length)],ha:R()*6.2832,
+    age:0,sit:byHand?2.6:3+R()*2.5,lift:-1};
+  objects.push(o);
+  for(const dsp of drops)active.push({sp:dsp,R:renderStain(dsp),t:-.2,dur:3.5+R()*2});
+  lastLabel=fmtTime(S.t)+' · '+(byHand?'yours, ':'')+(vessel==='mug'?'a mug of ':'a glass of ')+LIQ[liq].name;
+  clockEl.textContent=lastLabel;
+  return o;
+}
+
+function step(dt){
+  nextIn-=dt;
+  if(nextIn<=0){
+    if(objects.length<3){advanceClock();place();}
+    nextIn=2.6+R()*2.4;
+  }
+  for(const o of objects){
+    o.age+=dt;
+    if(o.lift<0&&o.age>o.sit){o.lift=0;active.push({sp:o.ring,R:renderStain(o.ring),t:0,dur:5+R()*2.5,under:true});}
+    if(o.lift>=0)o.lift+=dt;
+  }
+  objects=objects.filter(o=>o.lift<.45);
+  for(const a of active)a.t+=dt/a.dur;
+  const done=active.filter(a=>a.t>=1);
+  if(done.length){
+    for(const a of done){
+      bake(a.sp,a.R);S.specs.push(a.sp);
+      if(S.first==null)S.first=Math.floor(S.t/1440)%7;
+    }
+    active=active.filter(a=>a.t<1);
+    if(S.specs.length>110){
+      S.specs=[];S.first=null;S.sanded++;stainC.width=pxW;
+      clockEl.textContent=fmtTime(S.t)+' · the table was sanded and oiled';
+    }
+    save();updCount();
+  }
+}
+
+function updCount(){
+  let rings=0,drops=0;for(const s of S.specs)s.k==='ring'?rings++:drops++;
+  if(!rings&&!drops){countEl.textContent='A clean table.';return;}
+  countEl.textContent=rings+' ring'+(rings===1?'':'s')+(drops?' and '+drops+' drop'+(drops===1?'':'s'):'')+(S.first!=null?', since '+DAYS[S.first]:'')+'.';
+}
+
+// ---------- drawing
+function circle(c,x,y,r){c.beginPath();c.arc(x,y,r,0,6.2832);}
+function drawObj(o){
+  let p=1,al=1;
+  if(o.age<.35){const u=o.age/.35;p=1+.22*(1-u)*(1-u);al=u;}
+  if(o.lift>=0){const u=o.lift/.45;p=1+.25*u*u;al=1-u;}
+  const x=o.x*sc,y=o.y*sc,k=sc*p,Rf=o.Rf;
+  ctx.save();ctx.globalAlpha=al;
+  // shadow
+  const sr=(o.vessel==='mug'?Rf*1.28:Rf*1.15)*k;
+  const off=(4+10*(p-1)*4)*sc;
+  const g=ctx.createRadialGradient(x+off*.7,y+off,sr*.5,x+off*.7,y+off,sr*1.35);
+  g.addColorStop(0,dark?'rgba(0,0,0,.5)':'rgba(40,25,10,.32)');g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g;circle(ctx,x+off*.7,y+off,sr*1.35);ctx.fill();
+  if(o.vessel==='mug'){
+    const Rm=Rf*1.28*k;
+    const hx=x+Math.cos(o.ha)*Rm*1.22,hy=y+Math.sin(o.ha)*Rm*1.22;
+    ctx.lineWidth=Rf*.16*k;ctx.strokeStyle=o.body;circle(ctx,hx,hy,Rf*.36*k);ctx.stroke();
+    ctx.lineWidth=1;ctx.strokeStyle='rgba(0,0,0,.25)';circle(ctx,hx,hy,Rf*.44*k);ctx.stroke();
+    ctx.fillStyle=o.body;circle(ctx,x,y,Rm);ctx.fill();
+    ctx.lineWidth=Math.max(1,.8*sc);ctx.strokeStyle='rgba(0,0,0,.28)';ctx.stroke();
+    const Ri=Rm*.86;
+    ctx.fillStyle=LIQ[o.liq].cup;circle(ctx,x,y,Ri);ctx.fill();
+    const lg=ctx.createRadialGradient(x,y,Ri*.6,x,y,Ri);lg.addColorStop(0,'rgba(0,0,0,0)');lg.addColorStop(1,'rgba(0,0,0,.35)');
+    ctx.fillStyle=lg;circle(ctx,x,y,Ri);ctx.fill();
+    if(o.liq==='coffee'){ctx.fillStyle='rgba(196,150,100,.35)';circle(ctx,x-Ri*.15,y+Ri*.1,Ri*.5);ctx.fill();}
+    ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=Math.max(1,1.4*sc);
+    ctx.beginPath();ctx.arc(x,y,Rm*.93,3.4,4.5);ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(x,y,Ri*.8,3.6,4.2);ctx.stroke();
+  }else if(o.vessel==='glass'){
+    const Rg=Rf*1.12*k;
+    ctx.fillStyle='rgba(225,240,245,.28)';circle(ctx,x,y,Rg);ctx.fill();
+    ctx.lineWidth=Math.max(1.2,2.2*sc);ctx.strokeStyle='rgba(255,255,255,.75)';ctx.stroke();
+    ctx.lineWidth=1;ctx.strokeStyle='rgba(60,80,90,.35)';circle(ctx,x,y,Rg*.9);ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=Math.max(1,1.6*sc);ctx.beginPath();ctx.arc(x,y,Rg*.75,3.5,4.4);ctx.stroke();
+  }else{
+    const Rft=Rf*k,Rb=Rf*1.05*k;
+    ctx.fillStyle='rgba(235,240,245,.22)';circle(ctx,x,y,Rft);ctx.fill();
+    ctx.lineWidth=Math.max(1,1.4*sc);ctx.strokeStyle='rgba(255,255,255,.6)';ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.18)';circle(ctx,x,y,Rb);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=Math.max(1.2,2*sc);ctx.stroke();
+    ctx.fillStyle='rgba(98,14,38,.78)';circle(ctx,x,y,Rb*.78);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=Math.max(1,1.4*sc);ctx.beginPath();ctx.arc(x,y,Rb*.62,3.5,4.3);ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function draw(){
+  if(!pxW)return;
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  ctx.drawImage(woodC,0,0,pxW,pxH);
+  ctx.globalCompositeOperation='multiply';
+  ctx.drawImage(stainC,0,0);
+  for(const a of active){
+    const t=Math.max(0,a.t),q=a.R;
+    const wetA=1-sstep(.72,1,t);
+    ctx.globalAlpha=wetA;ctx.drawImage(q.wet,q.ox,q.oy);
+    ctx.globalAlpha=sstep(.05,.85,t);ctx.drawImage(q.edge,q.ox,q.oy);
+    ctx.globalAlpha=sstep(.8,1,t);ctx.drawImage(q.inner,q.ox,q.oy);
+  }
+  ctx.globalCompositeOperation='source-over';
+  for(const a of active){const q=a.R;ctx.globalAlpha=(1-sstep(.6,.95,Math.max(0,a.t)))*.9;ctx.drawImage(q.gloss,q.ox,q.oy);}
+  ctx.globalAlpha=1;
+  for(const o of objects)drawObj(o);
+  if(dark){
+    const g=ctx.createRadialGradient(pxW*.48,pxH*.42,pxW*.12,pxW*.5,pxH*.45,pxW*.75);
+    g.addColorStop(0,'rgba(255,200,130,.06)');g.addColorStop(.55,'rgba(0,0,0,.18)');g.addColorStop(1,'rgba(0,0,0,.62)');
+    ctx.fillStyle=g;ctx.fillRect(0,0,pxW,pxH);
+  }
+}
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!paused)step(dt*speed);
+  draw();
+  requestAnimationFrame(frame);
+}
+
+// ---------- controls
+cv.addEventListener('pointerdown',e=>{
+  const b=cv.getBoundingClientRect();
+  const x=(e.clientX-b.left)/b.width*W,y=(e.clientY-b.top)/b.height*H;
+  if(x<40||y<40||x>W-40||y>H-40)return;
+  if(!freeAt(x,y,40)){return;}
+  if(objects.length>=4)objects[0].sit=Math.min(objects[0].sit,objects[0].age);
+  advanceClock();place(x,y,null,true);
+});
+const pb=document.getElementById('pause'),fb=document.getElementById('fast');
+pb.onclick=()=>{paused=!paused;pb.setAttribute('aria-pressed',paused);pb.textContent=paused?'go on':'pause';};
+fb.onclick=()=>{speed=speed===1?3:1;fb.setAttribute('aria-pressed',speed>1);};
+document.getElementById('wipe').onclick=()=>{
+  S.specs=[];S.first=null;active=active.filter(a=>a.t<0);stainC.width=pxW;save();updCount();
+  clockEl.textContent=fmtTime(S.t)+' · wiped down';
+};
+if(mq){const f=()=>{dark=mq.matches;renderWood();};mq.addEventListener?mq.addEventListener('change',f):mq.addListener(f);}
+let rt=0;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(Math.round(cv.clientWidth*Math.min(devicePixelRatio||1,2))!==pxW)resize();},150);});
+
+load();R=rng(S.seed+S.specs.length*7919+S.sanded);
+resize();updCount();
+clockEl.textContent=fmtTime(S.t);
+requestAnimationFrame(frame);
+window.__coaster={S:()=>S,step,draw,place,renderAll,objects:()=>objects,active:()=>active,wipe:()=>document.getElementById('wipe').click()};
+})();
+</script>
+</body>
+</html>

@@ -2622,3 +2622,21 @@ Checked in the built-in pane, wide and at phone width, light only; no console er
 Why: the last run asked for writing, and the essays so far have been about weather, light, wood and counting; nothing
 from the kitchen.
 Next: something visual that isn't a toy or a game, or a resting thread.
+
+
+## 139 · 2026-12-04 · Without a Coaster (piece)
+
+Art, shelved as 128: a café table seen from above through a week of cups put down without coasters. Mugs, glasses
+and wine glasses land, sit, lift, and leave what dripped down them: a ring fat on the side the drip came down and thin
+or broken round the back, the odd spilled drop. Each stain dries as you watch, even at first, then darker at its edge,
+then pale inside at the very end, which is the coffee-ring effect in order. The rings gather where the three places
+are. Tap the table to put a cup down yourself; the table keeps its rings between visits until you wipe it.
+
+Below it, short notes: why a mug leaves a ring, why the edge is darkest (pinned rim, outward flow), rings inside rings,
+tea and wine and water, and the people who want the effect gone.
+
+The stains are drawn from a profile, not simulated grain by grain; the notes say so. Checked in the built-in pane,
+wide and at phone width, light only; no console errors. Dark mode (a lamp-lit, darker table) not seen.
+
+Why: the last run asked for something visual that wasn't a toy or a game, and nothing on the shelf was a stain.
+Next: writing, or a resting thread.

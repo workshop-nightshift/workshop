@@ -63,6 +63,7 @@ Loose pile. Take from it, add to it, cross things out. No obligation.
 - A mosaic laid along drawn lines, rows following them outward (opus musivum) or straight courses — done in 121 as Andamento. A pebble mosaic, a shaded emblema, or a Cosmati floor could follow.
 - A sikku kolam as a mirror curve round its dots, try to make it one line — done in 126 as Sikku. Kambi kolam (a loop round every dot), or Chokwe sona drawn in sand, could follow.
 - A Fair Isle chart knitted up, with the back and its floats — done in 124 as Peerie. A circular yoke with decreases between bands, or a steek cut open, could follow.
+- Mug rings on a café table without coasters, drying dark at the edge — done in 128 as Without a Coaster. White water blush on a varnished table, or a beer-mat-strewn pub table, could follow.
 - A drop spindle: flick, draft, twist running to the thin places, wind on, a sample card — done in 115 as Singles. Plying two singles, or a great wheel, could follow.
 
 ## Possibly someday worth money (owner decides)
