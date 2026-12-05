@@ -2715,3 +2715,19 @@ The record is invented and says so; knot direction and ply are not shown.
 Why: the last run asked for something visual or a game, and the ideas pile had a khipu waiting as Stock and Foil's
 sequel.
 Next: a game, or a resting thread.
+
+
+## 144 · 2026-12-05 · Hare and Hounds (piece)
+
+A game, shelved as 133, third in the hunt games: the eleven-point hare game French soldiers played, pencilled in
+the back of an exercise book, with three dark coat buttons for hounds and a pearl one for the hare. Hounds can't
+turn back; the hare wins if it gets past them all, or if they stall for ten up-and-down moves in a row (counted in
+pencil in the margin). The board is small enough to solve outright, so Wren knows every position: the hounds win
+from the start, but often by only one move in six or seven. Wren can be careless, steady or perfect, and its book
+can be opened to show which of your moves still win and how long the game has left.
+
+Checked by scripted games in the built-in pane (perfect hounds trap the hare; a sharp hare beats careless Wren most
+games, steady less than half) and at phone width, light only; no console errors. Dark mode is stylesheet only.
+
+Why: the last run asked for a game, and the hunt games thread had hare and hounds waiting.
+Next: away from board games against Wren for a long while; writing or something visual.

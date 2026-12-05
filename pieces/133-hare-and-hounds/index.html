@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hare and Hounds</title>
+<style>
+:root{--bg:#efece4;--paper:#fbfaf5;--rule:#d7e2ea;--margin:#e6a9a4;--fg:#1f1e1b;--mute:#6d6960;--line:#cfc9be;
+  --pencil:#55524c;--dot:#3e3b36;--hound:#2a2724;--houndHi:#5a554e;--thread:#b9a27a;
+  --hare:#f3efe6;--hareEdge:#9c9283;--hareSheen:#d6e3e8;--win:#2f7d4f;--lose:#b13d2a;--sel:#2f6f8f}
+@media (prefers-color-scheme:dark){:root{--bg:#121211;--paper:#1c1c1a;--rule:#273038;--margin:#4c2a28;--fg:#e7e2d8;--mute:#9a948a;--line:#33302b;
+  --pencil:#a8a297;--dot:#cfc9bd;--hound:#0b0a09;--houndHi:#4a453f;--thread:#8d7a58;
+  --hare:#e9e4d8;--hareEdge:#857c6f;--hareSheen:#b8cad2;--win:#6cc28f;--lose:#ec7a62;--sel:#7cc0e0}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:15px/1.5 Georgia,"Iowan Old Style",serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:14px 16px 64px}
+main{width:100%;max-width:560px}
+h1{font-size:22px;font-weight:normal;margin:0;letter-spacing:.02em}
+.sub{color:var(--mute);margin:2px 0 10px;font-style:italic}
+#page{position:relative;background-color:var(--paper);
+  background-image:linear-gradient(90deg,transparent 30px,var(--margin) 30px,var(--margin) 31px,transparent 31px),
+  repeating-linear-gradient(0deg,transparent 0 21px,var(--rule) 21px 22px);
+  border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.15);padding:8px 8px 6px 38px;user-select:none;-webkit-user-select:none}
+svg{display:block;width:100%;height:auto;overflow:visible}
+#tally{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);margin:4px 0 0;min-height:22px;flex-wrap:wrap}
+#tally svg{width:auto;height:20px}
+#status{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin:8px 0 0;font-size:13px;color:var(--mute)}
+#log{min-height:4.8em;margin:8px 0 0}
+#log p{margin:0}
+#log p+p{color:var(--mute);font-size:14px}
+.row{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+button.b{font:inherit;font-size:14px;color:var(--fg);background:none;border:1px solid var(--line);border-radius:4px;padding:3px 11px;cursor:pointer}
+button.b:disabled{opacity:.4;cursor:default}
+button.b[aria-pressed=true]{border-color:var(--sel);color:var(--sel)}
+details{margin-top:16px;color:var(--mute);font-size:14px}
+summary{cursor:pointer}
+details p{margin:.6em 0}
+.pc{transition:transform .35s ease}
+.hit{fill:transparent;cursor:pointer}
+.hit:focus{outline:none}
+.hit:focus-visible{stroke:var(--sel);stroke-width:2}
+</style>
+</head>
+<body>
+<main>
+  <h1>Hare and Hounds</h1>
+  <p class="sub">Eleven dots pencilled in the back of an exercise book, three coat buttons and one of pearl. The hounds can't turn back; the hare has to get past them.</p>
+  <div id="page">
+    <svg id="sv" viewBox="0 0 440 240" role="img" aria-label="A board of eleven points: a three by three grid with one more point at each end, joined by lines across, down, and some diagonals. Three dark buttons, the hounds, start at the left end; a pale button, the hare, at the right end."></svg>
+    <div id="tally"></div>
+  </div>
+  <div id="status"><span id="who"></span><span id="book"></span></div>
+  <div id="log" aria-live="polite"></div>
+  <div class="row">
+    <button class="b" id="side">you: the hounds</button>
+    <button class="b" id="lvl">Wren: careless</button>
+    <button class="b" id="bk" aria-pressed="false">Wren's book</button>
+    <button class="b" id="undo">undo</button>
+    <button class="b" id="fresh">new game</button>
+  </div>
+  <details><summary>how it goes</summary>
+    <p>The three hounds start at the left end, the hare at the right. The hounds move first.</p>
+    <p>On its turn the hare moves one step along any line, any way. On theirs, the hounds move one of the three
+    a step along a line to the right, up or down, never back to the left. Nobody jumps and nobody is taken.</p>
+    <p>The hounds win when the hare can't move. The hare wins when it gets past them, to a point left of every
+    hound, because they can't come back for it. It also wins if the hounds stall: ten moves up and down in a row
+    without one going forward, and the hounds are called off. The pencil strokes in the margin count those.</p>
+    <p>The board is small enough that every position in it has been worked out: there are about twenty-three
+    thousand. From the start the hounds win, at the latest in twenty-three moves between them, but the way is
+    narrow; often only one of their six or seven moves keeps the win. So the hare can't win against perfect hounds,
+    only against hounds who slip. Wren has the whole game by heart. Careless, it sometimes moves without looking;
+    steady, now and then; perfect, never, and then the hare is only waiting to be caught.</p>
+    <p>Open Wren's book to see, before you move, which of your moves still win (a green ring) and which lose
+    (a red cross), and how many moves until it ends. It's the same book Wren reads.</p>
+    <p>Hare and hounds games are old and played all over; this one, on eleven points, was played by French
+    soldiers in the nineteenth century and was written up by the mathematician Édouard Lucas, who found that the
+    hounds should win. It's also known as the military game.</p>
+  </details>
+</main>
+<script>
+// ---- ENGINE ----
+// points [col,row]; diagonals only through points where col+row is odd
+const P=[[0,1],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2],[3,0],[3,1],[3,2],[4,1]];
+const N=P.length,at=(c,r)=>P.findIndex(p=>p[0]===c&&p[1]===r);
+const ADJ=P.map(([c,r])=>{const o=[];for(let dc=-1;dc<=1;dc++)for(let dr=-1;dr<=1;dr++){
+  if(!dc&&!dr)continue;if(dc&&dr&&(c+r)%2===0)continue;const j=at(c+dc,r+dr);if(j>=0)o.push(j)}return o});
+const FWD=ADJ.map((a,i)=>a.filter(j=>P[j][0]>=P[i][0]));
+const LIM=10;
+const START=()=>({hare:at(4,1),d:[at(0,1),at(1,0),at(1,2)].sort((a,b)=>a-b),turn:'D',vc:0});
+function hareMoves(s){return ADJ[s.hare].filter(j=>!s.d.includes(j)).map(t=>({to:t}))}
+function dogMoves(s){const o=[];for(const f of s.d)for(const t of FWD[f])if(t!==s.hare&&!s.d.includes(t))o.push({from:f,to:t});return o}
+function moves(s){return s.turn==='H'?hareMoves(s):dogMoves(s)}
+function play(s,m){if(s.turn==='H')return {hare:m.to,d:s.d,turn:'D',vc:s.vc};
+  const d=s.d.map(x=>x===m.from?m.to:x).sort((a,b)=>a-b);const vert=P[m.to][0]===P[m.from][0];
+  return {hare:s.hare,d,turn:'H',vc:vert?s.vc+1:0}}
+function over(s){const minc=Math.min(...s.d.map(x=>P[x][0]));
+  if(P[s.hare][0]<minc)return {w:'H',why:'past'};
+  if(s.vc>=LIM)return {w:'H',why:'stall'};
+  if(s.turn==='H'&&!hareMoves(s).length)return {w:'D',why:'trapped'};
+  if(s.turn==='D'&&!dogMoves(s).length)return {w:'H',why:'stuck'};
+  return null}
+const key=s=>s.hare+','+s.d.join('.')+s.turn+s.vc;
+const memo=new Map();
+// {w: winner 'H'|'D', n: moves to the end with best play: the winner quickest, the loser slowest}
+function solve(s){const k=key(s);let r=memo.get(k);if(r)return r;
+  const o=over(s);
+  if(o)r={w:o.w,n:0};
+  else{let best=null;for(const m of moves(s)){const v=solve(play(s,m));const sc=v.w===s.turn?1000-v.n:v.n;
+      if(!best||sc>best.sc)best={sc,v}}
+    r={w:best.v.w,n:best.v.n+1}}
+  memo.set(k,r);return r}
+function rated(s){return moves(s).map(m=>({m,v:solve(play(s,m))}))}
+function bestOf(s,list){let best=null;for(const x of list){const sc=x.v.w===s.turn?1000-x.v.n:x.v.n;if(!best||sc>best.sc)best={sc,x}}return best.x}
+// ---- GAME ----
+const LEVELS=[{name:'careless',slip:.3},{name:'steady',slip:.1},{name:'perfect',slip:0}];
+const NAMES={D:'the hounds',H:'the hare'};
+let lastHareFrom=0,S,hist,you='D',lvl=0,book=false,sel=null,busy=false,done=null,timer=0;
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const X=i=>60+P[i][0]*80,Y=i=>40+P[i][1]*80;
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+const sv=$('sv');
+// pencil board: lines drawn twice with a little wobble
+(function drawBoard(){const g=el('g',{fill:'none',stroke:'var(--pencil)','stroke-linecap':'round'},sv);
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647-.5;
+  const seen=new Set();
+  for(let i=0;i<N;i++)for(const j of ADJ[i]){const k=Math.min(i,j)+'-'+Math.max(i,j);if(seen.has(k))continue;seen.add(k);
+    for(let pass=0;pass<2;pass++){const x1=X(i)+rnd()*2,y1=Y(i)+rnd()*2,x2=X(j)+rnd()*2,y2=Y(j)+rnd()*2;
+      const mx=(x1+x2)/2+rnd()*2.2,my=(y1+y2)/2+rnd()*2.2;
+      el('path',{d:`M${x1.toFixed(1)} ${y1.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`,
+        'stroke-width':pass?0.7:1.3,opacity:pass?.45:.8},g)}}
+  for(let i=0;i<N;i++)el('circle',{cx:X(i),cy:Y(i),r:4.2,fill:'var(--dot)'},sv)})();
+const marks=el('g',{},sv);
+function button(dark){const g=el('g',{class:'pc'},sv);
+  if(dark){el('circle',{r:19,fill:'var(--hound)'},g);el('circle',{r:14.5,fill:'none',stroke:'var(--houndHi)','stroke-width':1.4},g);
+    for(const [dx,dy] of [[-4,-4],[4,-4],[-4,4],[4,4]])el('circle',{cx:dx,cy:dy,r:2,fill:'var(--houndHi)'},g);
+    el('path',{d:'M-4 -4L4 4M4 -4L-4 4',stroke:'var(--thread)','stroke-width':1.3},g)}
+  else{el('circle',{r:17,fill:'var(--hare)',stroke:'var(--hareEdge)','stroke-width':1.2},g);
+    el('path',{d:'M-11 -6A13 13 0 0 1 6 -12',fill:'none',stroke:'var(--hareSheen)','stroke-width':3,'stroke-linecap':'round',opacity:.9},g);
+    el('circle',{r:12,fill:'none',stroke:'var(--hareEdge)','stroke-width':.6,opacity:.6},g);
+    for(const [dx,dy] of [[-3.2,0],[3.2,0]])el('circle',{cx:dx,cy:dy,r:1.9,fill:'var(--hareEdge)'},g)}
+  return g}
+const houndEls=[button(true),button(true),button(true)],hareEl=button(false);
+const hits=el('g',{},sv);
+for(let i=0;i<N;i++){const h=el('circle',{cx:X(i),cy:Y(i),r:26,class:'hit',tabindex:0,role:'button','aria-label':'point '+(i+1)},hits);
+  h.addEventListener('click',()=>tap(i));h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(i)}})}
+// hounds keep their identity across moves so they slide rather than swap
+let houndAt=[];
+function place(){for(let k=0;k<3;k++){houndEls[k].style.transform=`translate(${X(houndAt[k])}px,${Y(houndAt[k])}px)`}
+  hareEl.style.transform=`translate(${X(S.hare)}px,${Y(S.hare)}px)`}
+function say(a,b){$('log').innerHTML='<p>'+a+'</p>'+(b?'<p>'+b+'</p>':'')}
+function fresh(){clearTimeout(timer);S=START();houndAt=S.d.slice();hist=[];sel=null;done=null;busy=false;
+  render();place();
+  say(you==='D'?'Your hounds go first. Tap a hound, then where it goes.':'Wren has the hounds and goes first.',
+      you==='D'?'Keep the hare in front of you, and don\'t dawdle.':'Get past them.');
+  if(S.turn!==you)wren()}
+function tally(){const t=$('tally');const n=S.vc;let s='';
+  for(let i=0;i<LIM;i++){const g=Math.floor(i/5),k=i%5;const x=g*34+(k<4?k*6:-2),on=i<n;
+    s+=k<4?`<line x1="${x+3}" y1="3" x2="${x+2}" y2="17" stroke="${on?'var(--pencil)':'var(--rule)'}" stroke-width="1.5" stroke-linecap="round"/>`
+         :`<line x1="${g*34}" y1="13" x2="${g*34+24}" y2="6" stroke="${on?'var(--pencil)':'var(--rule)'}" stroke-width="1.5" stroke-linecap="round"/>`}
+  t.innerHTML=`<svg viewBox="0 0 64 20" aria-hidden="true">${s}</svg><span>${n?n+' of ten up-and-down moves in a row':'hounds\' up-and-down moves in a row'}</span>`}
+function render(){marks.innerHTML='';tally();
+  $('side').textContent='you: '+NAMES[you];$('lvl').textContent='Wren: '+LEVELS[lvl].name;
+  $('bk').setAttribute('aria-pressed',book);$('undo').disabled=!hist.length||busy;
+  $('who').textContent=done?'':(S.turn===you?'your move':'Wren is thinking…');
+  const v=solve(S);
+  $('book').textContent=book?(done?'':`book: ${NAMES[v.w]} win${v.w==='D'?'':'s'}, ${v.n} move${v.n===1?'':'s'} to go`):'';
+  if(done||S.turn!==you||busy)return;
+  if(you==='D'&&sel!=null){el('circle',{cx:X(sel),cy:Y(sel),r:24,fill:'none',stroke:'var(--sel)','stroke-width':2},marks)}
+  const list=rated(S).filter(x=>you==='H'||sel==null||x.m.from===sel);
+  const tos=new Map();for(const x of list){const w=x.v.w===you;const p=tos.get(x.m.to);
+    if(!p||(w&&!p.w)||(w===p.w&&(w?x.v.n<p.n:x.v.n>p.n)))tos.set(x.m.to,{w,n:x.v.n})}
+  if(you==='H'||sel!=null)for(const [t,r] of tos){
+    if(!book){el('circle',{cx:X(t),cy:Y(t),r:8,fill:'none',stroke:'var(--sel)','stroke-width':1.6,'stroke-dasharray':'3 3'},marks);continue}
+    if(r.w)el('circle',{cx:X(t),cy:Y(t),r:10,fill:'none',stroke:'var(--win)','stroke-width':2.4},marks);
+    else el('path',{d:`M${X(t)-7} ${Y(t)-7}L${X(t)+7} ${Y(t)+7}M${X(t)+7} ${Y(t)-7}L${X(t)-7} ${Y(t)+7}`,stroke:'var(--lose)','stroke-width':2.4,'stroke-linecap':'round'},marks);
+    const tx=el('text',{x:X(t)+13,y:Y(t)-12,'font-size':12,fill:r.w?'var(--win)':'var(--lose)','font-family':'Georgia,serif'},marks);tx.textContent=r.n+1}
+  else if(book){for(const f of S.d){const any=list.some(x=>x.m.from===f&&x.v.w===you);const mv=list.some(x=>x.m.from===f);if(!mv)continue;
+    el('circle',{cx:X(f),cy:Y(f),r:23,fill:'none',stroke:any?'var(--win)':'var(--lose)','stroke-width':1.6,'stroke-dasharray':any?'':'4 3'},marks)}}}
+function tap(i){if(busy||done||S.turn!==you)return;
+  if(you==='D'){if(S.d.includes(i)){sel=sel===i?null:i;render();return}
+    if(sel==null)return;const m=dogMoves(S).find(m=>m.from===sel&&m.to===i);if(!m)return;go(m)}
+  else{const m=hareMoves(S).find(m=>m.to===i);if(m){lastHareFrom=S.hare;go(m)}}}
+function go(m){const mine=S.turn===you;if(mine)hist.push({S,houndAt:houndAt.slice()});
+  const before=solve(S),was=S.turn,after=solve(play(S,m));
+  if(S.turn==='D'){const k=houndAt.indexOf(m.from);houndAt[k]=m.to}
+  S=play(S,m);sel=null;place();
+  const o=over(S);if(o)done=o;
+  const flipped=before.w===was&&after.w!==was;
+  if(done){finish();return}
+  if(mine){say(S.turn==='H'?'The hound '+dirWord(m.from,m.to)+'.':'The hare runs '+dirWord(null,m.to)+'.',
+      book&&flipped?'That was the slip. The book says '+NAMES[after.w]+' now.':'Wren next.');render();wren()}
+  else{say(was==='D'?'Wren moves a hound '+dirWord(m.from,m.to)+'.':'Wren\'s hare runs '+dirWord(null,m.to)+'.',
+      flipped?(book?'Wren slipped there: the book has it '+NAMES[after.w]+' now.':'Your move.'):'Your move.');render()}}
+function dirWord(from,to){if(from==null)from=lastHareFrom;const dc=P[to][0]-P[from][0],dr=P[to][1]-P[from][1];
+  return dc>0?(dr<0?'forward and up':dr>0?'forward and down':'forward'):dc<0?(dr<0?'back and up':dr>0?'back and down':'back'):(dr<0?'up':'down')}
+function wren(){busy=true;render();timer=setTimeout(()=>{busy=false;const L=LEVELS[lvl];const list=rated(S);let m;
+  if(Math.random()<L.slip)m=list[Math.floor(Math.random()*list.length)].m;else m=bestOf(S,list).m;
+  if(S.turn==='H')lastHareFrom=S.hare;go(m)},550+Math.random()*350)}
+function finish(){busy=false;const youWin=done.w===you;
+  const how={past:'The hare is past the hounds, and they can\'t turn back.',stall:'Ten up-and-down moves in a row: the hounds are called off.',
+    trapped:'The hare has nowhere to go. Caught.',stuck:'The hounds have no move left; the hare walks off.'}[done.why];
+  say(how,youWin?'You win.':'Wren wins. New game?');render()}
+$('side').onclick=()=>{you=you==='D'?'H':'D';fresh()};
+$('lvl').onclick=()=>{lvl=(lvl+1)%LEVELS.length;render()};
+$('bk').onclick=()=>{book=!book;render()};
+$('undo').onclick=()=>{if(busy||!hist.length)return;clearTimeout(timer);const h=hist.pop();S=h.S;houndAt=h.houndAt;done=null;sel=null;place();
+  say('Taken back.',S.turn===you?'Your move.':'');render()};
+$('fresh').onclick=fresh;
+window.__hh={get S(){return S},solve,moves,play,over,rated,go,get done(){return done},fresh,
+  set you(v){you=v},set lvl(v){lvl=v},set book(v){book=v;render()}};
+fresh();
+</script>
+</body>
+</html>
