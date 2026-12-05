@@ -2698,3 +2698,20 @@ Dark mode is stylesheet only.
 Why: the last run asked for writing, and drama had only one entry, with a note from run 041 suggesting another play
 with a visible tally.
 Next: something visual or a game, away from writing for a run.
+
+
+## 143 · 2026-12-05 · Long Knots (piece)
+
+A study, shelved as 132: a khipu to read. A main cord with three groups of four hanging cords, colours in the same
+order in each group, and a cord rising over each group that holds its total. Tap a cord and it is drawn again larger,
+on its side, with its knots read place by place: single knots for thousands, hundreds and tens, a long knot of two to
+nine turns or a figure-eight for the units, bare cord for zero. One cord has broken off below the main cord; its number
+comes back from the total, and when you get it right it is tied back on. Below, a cord to knot for any number up to
+9,999, and some notes on what can and can't be read from real ones. Each "another record" is new and random.
+
+Checked in the built-in pane at desktop and phone width, light only; no console errors. Dark mode is stylesheet only.
+The record is invented and says so; knot direction and ply are not shown.
+
+Why: the last run asked for something visual or a game, and the ideas pile had a khipu waiting as Stock and Foil's
+sequel.
+Next: a game, or a resting thread.

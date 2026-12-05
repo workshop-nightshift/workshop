@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Long Knots</title>
+<style>
+:root{
+  --bg:#efeae0; --ink:#25221d; --soft:#6c665a; --rule:#d5cdbd; --accent:#8c3f22; --card:#f7f3ea;
+  --cloth:#ded5c2; --edge:rgba(40,28,18,.38); --guide:rgba(60,50,40,.22); --ok:#3d6b3a; --bad:#9a3324;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#131215; --ink:#e7e2d8; --soft:#9c968b; --rule:#302e33; --accent:#df8f63; --card:#1b1a1e;
+    --cloth:#211f22; --edge:rgba(255,246,230,.28); --guide:rgba(240,230,210,.16); --ok:#8cc082; --bad:#ec8a73; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:18px/1.62 Georgia,"Iowan Old Style","Palatino Linotype",serif}
+header,main{max-width:36rem;margin:0 auto;padding:0 16px}
+h1{font-weight:normal;font-size:2.1rem;letter-spacing:.01em;margin:2.2rem 0 .2rem}
+.sub{color:var(--soft);font-style:italic;margin:0 0 1.4rem}
+figure{margin:0 auto;max-width:900px;padding:0 16px}
+#rec{display:block;width:100%;height:auto;background:var(--cloth);border-radius:6px;
+  box-shadow:0 1px 0 var(--rule),0 10px 30px -20px rgba(0,0,0,.5);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.edge{stroke:var(--edge)}
+.guide{stroke:var(--guide);stroke-dasharray:2 5}
+.glabel{fill:var(--soft);font:11px ui-monospace,Menlo,monospace}
+.hit{fill:transparent;cursor:pointer}
+.hit:focus{outline:none}
+.cord{transition:opacity .2s}
+svg.has-sel .cord{opacity:.3}
+svg.has-sel .cord.sel{opacity:1}
+.cord.sel .hit{fill:rgba(140,63,34,.07)}
+#guidesG.off{display:none}
+.retied .main{stroke-dasharray:4 2}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:.6rem 0 0}
+button{font:inherit;font-size:.85rem;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:999px;padding:4px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.hint{font-size:.85rem;color:var(--soft);margin-left:auto}
+@media (max-width:560px){ .hint{margin-left:0;width:100%} }
+.panel{max-width:36rem;width:calc(100% - 32px);margin:1rem auto 0;background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:12px 14px}
+.panel h3{font-weight:normal;font-size:1rem;margin:0 0 .3rem}
+.panel p{margin:.2rem 0 .5rem;font-size:.95rem}
+.big{display:block;width:100%;height:auto;margin:.2rem 0 .4rem}
+.big .dig{fill:var(--ink);font:bold 15px Georgia,serif;text-anchor:middle}
+.big .plab{fill:var(--soft);font:8.5px ui-monospace,Menlo,monospace;text-anchor:middle}
+table.read{border-collapse:collapse;width:100%;font-size:.88rem}
+table.read td{padding:2px 6px 2px 0;border-top:1px solid var(--rule);vertical-align:top}
+table.read td:first-child{color:var(--soft);white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:.8rem}
+table.read td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.total{font-size:1.05rem;margin-top:.4rem}
+.puzzle{margin-top:1.2rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=number]{font:inherit;font-size:1rem;width:7.5rem;padding:4px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+.ok{color:var(--ok)} .bad{color:var(--bad)}
+h2{font-weight:normal;font-size:1.05rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:2.6rem 0 .6rem}
+p{margin:0 0 1.05rem}
+main{padding-bottom:5rem}
+.note{font-size:.85rem;color:var(--soft)}
+</style>
+</head>
+<body>
+<header>
+<h1>Long Knots</h1>
+<p class="sub">A knotted-cord record to read: twelve cords in three groups, a total over each group, and one cord broken off. Tap a cord to read it.</p>
+</header>
+<figure>
+  <svg id="rec" viewBox="0 0 640 530" role="group" aria-label="A khipu: a horizontal main cord with three groups of four hanging cords and a cord rising above each group, all knotted."></svg>
+  <div class="bar">
+    <button id="guides" aria-pressed="true">place lines</button>
+    <button id="another">another record</button>
+    <span class="hint">Tap or tab to a cord. The cords rising above are the totals.</span>
+  </div>
+</figure>
+<div class="panel" id="panel" aria-live="polite">
+  <h3 id="ptitle">Nothing chosen</h3>
+  <div id="pbody"><p>Choose a cord above and it is drawn here larger, lying on its side, with its knots read place by place.</p></div>
+</div>
+<div class="panel puzzle" id="puzzle">
+  <h3>The broken cord</h3>
+  <p id="pq">One cord has broken off just below the main cord, and its knots went with it. The cord rising above its group still holds the group's total. What did the broken one say?</p>
+  <div class="row"><input type="number" id="ans" min="0" max="9999" inputmode="numeric" aria-label="Your answer"><button id="check">tie it back on</button></div>
+  <p id="pfb" aria-live="polite"></p>
+</div>
+<main>
+<h2>A record in knots</h2>
+<p>A khipu is a record made of cords. The Inka state ran a great deal of its business on them in the fifteenth and early sixteenth centuries, and the craft is older than the Inka. A main cord, often thick, is laid out straight, and thinner cords hang from it in a row, each looped on. Those are the pendants. Some khipu have cords that rise from the main cord the other way, called top cords, and some pendants carry cords of their own. All of them can be knotted, and on most surviving khipu the knots are numbers.</p>
+
+<h2>Reading a cord</h2>
+<p>The numbers are in tens, and the place of a knot along the cord gives its value. Nearest the main cord are the largest places; farthest away, near the free end, the units. A group of three single knots high up the cord might be three thousand; the same three knots lower down, three hundred. A place with nothing in it is a stretch of bare cord, so zero is written by leaving a gap, and on a khipu the places of neighbouring cords line up, which makes a gap easy to see. Turn on the place lines above to see them.</p>
+<p>The units are tied differently. Instead of single knots, a units digit from two to nine is a long knot: the cord wound round itself that many times and pulled tight, so you count the turns. One, which as a long knot would just be a single knot, is a figure-eight instead. Because of this, a reader can always tell where a number ends, even on a cord carrying two numbers one after the other.</p>
+
+<h2>Tie one</h2>
+<p>Type a number up to 9,999 and the cord is knotted for it.</p>
+<div class="row"><input type="number" id="tieN" min="0" max="9999" value="1407" inputmode="numeric" aria-label="Number to tie"><button id="tieR">another number</button></div>
+<svg class="big" id="tieSvg" viewBox="0 0 270 52" aria-label="A cord knotted with the number above"></svg>
+<p id="tieT" class="note"></p>
+
+<h2>Totals on top</h2>
+<p>In the early twentieth century, Leland Locke worked out the place system by noticing that some cords held the sums of others. Often a top cord rising over a group gives the total of the pendants below it, and sometimes a pendant gives the sum of a few others in another part of the record. A sum like that is a check: a keeper reading the record could add the pendants and see they agreed with the top. It also works backwards. If one pendant is lost, its number can be had from the total and the others, which is the little puzzle above.</p>
+
+<h2>What the cords don't say</h2>
+<p>Numbers are the part of a khipu we can read. The rest is harder. The colour of a cord mattered, and so, probably, did the order of cords in a group, which way a knot was tied, and which way the cord's threads were twisted, but no one has a key to those, and the keepers, the khipukamayuq, read them from what they knew of the matter recorded as well as from the cords. Roughly a thousand khipu survive, many of them taken from graves without a note of where. Some don't fit the number system at all, and what they hold is still argued over.</p>
+<p>The record here keeps to colours in a fixed order, the same in each group, the way many real ones do: four kinds of something, counted in three places. What the kinds are is left as it is on most real khipu, unknown.</p>
+<p class="note">The record is invented and new each time you ask for another; its numbers are random, with a few zeros put in. The knots are drawn simply: a single knot as one bump, a long knot as a wrapped stretch with its turns, a figure-eight as two lobes. Real cords also carry knots tied in one of two directions, which is not shown.</p>
+</main>
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+let rnd=mulberry(1530);
+
+const COL={
+  white:{c:'#ece4d1',d:'#a99c80',name:'white'},
+  fawn:{c:'#c99d63',d:'#866138',name:'fawn'},
+  brown:{c:'#7c5334',d:'#45301d',name:'brown'},
+  red:{c:'#a8412d',d:'#652417',name:'red'},
+  blue:{c:'#50677d',d:'#2c3a48',name:'blue-grey'},
+  main:{c:'#d8cdb4',d:'#998a6b',name:'main'}
+};
+const ORDER=['white','fawn','brown','red'];
+const PLACE=['units','tens','hundreds','thousands'];
+const PLAB=['1s','10s','100s','1000s'];
+const LEN=250, PITCH=5.2;
+function aOf(p){return 40+(3-p)*56;}           // distance from the main cord to place p
+const PRIM=264;
+
+/* ---- knots, drawn in a cord's local frame: x across, a along (0 at the main cord) ---- */
+function xAt(lean,a,len){return lean*a/len;}
+function single(g,x,a,c){
+  el('ellipse',{cx:x,cy:a,rx:4.4,ry:2.9,fill:c.c,stroke:c.d,'stroke-width':.9},g);
+  el('path',{d:`M${x-3} ${a+1.5}Q${x} ${a-2.6} ${x+3} ${a+1.2}`,fill:'none',stroke:c.d,'stroke-width':.8},g);
+}
+function longK(g,x,a,n,c){
+  const H=n*3.3+3;
+  el('rect',{x:x-4.6,y:a-H/2,width:9.2,height:H,rx:3,fill:c.c,stroke:c.d,'stroke-width':.9},g);
+  let d='';
+  for(let i=0;i<n;i++){const y=a-H/2+1.5+(i+.5)*3.3;d+=`M${x-4.3} ${y+1.3}L${x+4.3} ${y-1.3}`;}
+  el('path',{d,stroke:c.d,'stroke-width':.85,fill:'none'},g);
+}
+function eight(g,x,a,c){
+  el('ellipse',{cx:x,cy:a-2.7,rx:3.7,ry:2.7,fill:c.c,stroke:c.d,'stroke-width':.9},g);
+  el('ellipse',{cx:x,cy:a+2.7,rx:3.7,ry:2.7,fill:c.c,stroke:c.d,'stroke-width':.9},g);
+  el('path',{d:`M${x-3.4} ${a-4.6}C${x+5} ${a-1.5} ${x-5} ${a+1.5} ${x+3.4} ${a+4.6}`,fill:'none',stroke:c.d,'stroke-width':.85},g);
+}
+function digits(v){return [v%10,Math.floor(v/10)%10,Math.floor(v/100)%10,Math.floor(v/1000)%10];}
+function strand(g,lean,len,c,w){
+  el('line',{x1:0,y1:0,x2:lean,y2:len,class:'edge','stroke-width':w+1.6,'stroke-linecap':'round'},g);
+  el('line',{x1:0,y1:0,x2:lean,y2:len,class:'main',stroke:c.c,'stroke-width':w,'stroke-linecap':'round'},g);
+  let d='';
+  for(let a=3;a<len-1;a+=3.1){const x=xAt(lean,a,len);d+=`M${(x-w*.45).toFixed(2)} ${(a+w*.35).toFixed(2)}L${(x+w*.45).toFixed(2)} ${(a-w*.35).toFixed(2)}`;}
+  el('path',{d,stroke:c.d,'stroke-width':.7,opacity:.55,fill:'none'},g);
+}
+function fray(g,lean,len,c){
+  const x=xAt(lean,len,LEN);
+  let d='';
+  [-3,-1.2,.6,2.4].forEach((o,i)=>{d+=`M${x+o*.6} ${len-1}L${x+o*1.5} ${len+4+(i%2)*2}`;});
+  el('path',{d,stroke:c.c,'stroke-width':1.2,fill:'none','stroke-linecap':'round'},g);
+  el('path',{d,stroke:c.d,'stroke-width':.4,fill:'none'},g);
+}
+function knots(g,v,lean,c){
+  const ds=digits(v);
+  for(let p=3;p>=1;p--){
+    const n=ds[p];if(!n)continue;
+    for(let j=0;j<n;j++){const a=aOf(p)-(n-1)*PITCH/2+j*PITCH;single(g,xAt(lean,a,LEN),a,c);}
+  }
+  const u=ds[0],a=aOf(0);
+  if(u===1)eight(g,xAt(lean,a,LEN),a,c);
+  else if(u>1)longK(g,xAt(lean,a,LEN),a,u,c);
+}
+// a whole cord in its local frame
+function drawCord(g,v,lean,c,opt){
+  opt=opt||{};
+  // loop round the main cord
+  el('ellipse',{cx:0,cy:-1,rx:2.6,ry:5,fill:c.c,stroke:c.d,'stroke-width':.8},g);
+  if(opt.broken&&!opt.retied){
+    strand(g,lean*22/LEN,22,c,3.6);fray(g,lean,22,c);return;
+  }
+  strand(g,lean,LEN,c,3.6);
+  knots(g,v,lean,c);
+}
+
+/* ---- the record ---- */
+let R=null, sel=null;
+function genPendant(){
+  let v=Math.floor(30+Math.pow(rnd(),1.3)*2400);
+  if(rnd()<.35){const ds=digits(v);const p=1+Math.floor(rnd()*2);if(v>=Math.pow(10,p+1)){ds[p]=0;v=ds[0]+ds[1]*10+ds[2]*100+ds[3]*1000;}}
+  if(rnd()<.12)v=v-(v%10);
+  return v;
+}
+function newRecord(){
+  const groups=[];
+  for(let g=0;g<3;g++){
+    const pend=[];
+    for(let i=0;i<4;i++)pend.push({v:genPendant(),col:ORDER[i],lean:(rnd()-.5)*12});
+    groups.push({pend,top:pend.reduce((s,p)=>s+p.v,0),lean:(rnd()-.5)*10});
+  }
+  R={groups,broken:{g:Math.floor(rnd()*3),i:Math.floor(rnd()*4)},solved:false};
+}
+function px(g,i){return 71+g*192+i*38;}
+function tx(g){return 71+g*192+57;}
+
+const svg=document.getElementById('rec');
+let guidesOn=true;
+function render(){
+  svg.textContent='';
+  const gg=el('g',{id:'guidesG',class:guidesOn?'':'off'},svg);
+  for(let p=0;p<4;p++){
+    [PRIM+aOf(p),PRIM-aOf(p)].forEach(y=>{
+      el('line',{x1:44,x2:628,y1:y,y2:y,class:'guide','stroke-width':1},gg);
+      const t=el('text',{x:6,y:y+3.5,class:'glabel'},gg);t.textContent=PLAB[p];
+    });
+  }
+  // top cords and pendants
+  R.groups.forEach((G,g)=>{
+    const t=el('g',{class:'cord',transform:`translate(${tx(g)} ${PRIM}) scale(1 -1)`,'data-k':`t${g}`},svg);
+    drawCord(t,G.top,G.lean,COL.blue);
+    hit(t,`t${g}`,`Top cord over group ${g+1}`);
+    G.pend.forEach((P,i)=>{
+      const br=R.broken.g===g&&R.broken.i===i;
+      const c=el('g',{class:'cord'+(br&&R.solved?' retied':''),transform:`translate(${px(g,i)} ${PRIM})`,'data-k':`p${g}${i}`},svg);
+      drawCord(c,P.v,P.lean,COL[P.col],{broken:br,retied:R.solved});
+      hit(c,`p${g}${i}`,`${COL[P.col].name} cord ${i+1} of group ${g+1}`+(br&&!R.solved?', broken':''));
+    });
+  });
+  // main cord over the loops
+  const m=el('g',{},svg);
+  el('path',{d:`M20 ${PRIM+2}Q320 ${PRIM-3} 620 ${PRIM+1}`,class:'edge','stroke-width':8.6,fill:'none','stroke-linecap':'round'},m);
+  el('path',{d:`M20 ${PRIM+2}Q320 ${PRIM-3} 620 ${PRIM+1}`,stroke:COL.main.c,'stroke-width':7,fill:'none','stroke-linecap':'round'},m);
+  let d='';for(let x=24;x<618;x+=3.4){const y=PRIM+2-5*(1-Math.pow((x-320)/300,2))+((x-20)/600);d+=`M${x-2.2} ${y+2.4}L${x+2.2} ${y-2.4}`;}
+  el('path',{d,stroke:COL.main.d,'stroke-width':.8,opacity:.6,fill:'none'},m);
+  // main cord's knotted ends
+  [[20,PRIM+2],[620,PRIM+1]].forEach(([x,y])=>{el('circle',{cx:x,cy:y,r:5.2,fill:COL.main.c,stroke:COL.main.d,'stroke-width':.9},m);});
+  // loops in front again, so they wrap the main cord
+  svg.querySelectorAll('g.cord').forEach(c=>{
+    const lp=c.querySelector('ellipse');if(lp)c.appendChild(lp.cloneNode());
+  });
+  applySel();
+}
+function hit(g,k,label){
+  const r=el('rect',{x:-16,y:-6,width:32,height:LEN+12,class:'hit',tabindex:0,role:'button','aria-label':label},g);
+  r.addEventListener('click',()=>choose(k));
+  r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(k);}});
+}
+function applySel(){
+  svg.classList.toggle('has-sel',!!sel);
+  svg.querySelectorAll('g.cord').forEach(c=>c.classList.toggle('sel',c.dataset.k===sel));
+}
+
+/* ---- the large cord, on its side ---- */
+function bigCord(target,v,c,opt){
+  target.textContent='';
+  const g=el('g',{transform:'translate(12 31) rotate(-90)'},target);
+  drawCord(g,v,0,c,opt);
+  if(opt&&opt.broken&&!opt.retied)return;
+  const ds=digits(v);
+  let lead=true;
+  for(let p=3;p>=0;p--){
+    if(ds[p])lead=false;
+    const x=12+aOf(p);
+    const t=el('text',{x,y:13,class:'dig'},target);t.textContent=(lead&&p>0)?'·':String(ds[p]);
+    const l=el('text',{x,y:50,class:'plab'},target);l.textContent=PLACE[p];
+  }
+}
+function describe(d,p,lead){
+  if(!d)return lead&&p>0?'bare cord, nothing yet':'bare cord: zero';
+  if(p>0)return d===1?'one single knot':`${d} single knots`;
+  return d===1?'a figure-eight knot':`a long knot of ${d} turns`;
+}
+function readTable(v){
+  const ds=digits(v);let lead=true,h='<table class="read">';
+  for(let p=3;p>=0;p--){if(ds[p])lead=false;h+=`<tr><td>${PLACE[p]}</td><td>${describe(ds[p],p,lead)}</td><td>${(lead&&p>0)?'':ds[p]*Math.pow(10,p)}</td></tr>`;}
+  return h+'</table>';
+}
+const fmt=n=>n.toLocaleString('en-GB');
+const ptitle=document.getElementById('ptitle'),pbody=document.getElementById('pbody');
+function choose(k){
+  sel=(sel===k)?null:k;applySel();
+  if(!sel){ptitle.textContent='Nothing chosen';pbody.innerHTML='<p>Choose a cord above and it is drawn here larger, lying on its side, with its knots read place by place.</p>';return;}
+  const g=+k[1];const G=R.groups[g];
+  const box=document.createElementNS(NS,'svg');box.setAttribute('viewBox','0 0 270 52');box.setAttribute('class','big');
+  if(k[0]==='t'){
+    ptitle.textContent=`Top cord over group ${g+1}`;
+    bigCord(box,G.top,COL.blue);
+    const bi=R.broken.g===g&&!R.solved?R.broken.i:-1;
+    const terms=G.pend.map((P,i)=>i===bi?'?':fmt(P.v)).join(' + ');
+    let tail;
+    if(bi<0)tail=`<p class="total">The pendants below: ${terms} = ${fmt(G.top)} <span class="ok">✓</span></p>`;
+    else{const known=G.pend.reduce((s,P,i)=>i===bi?s:s+P.v,0);tail=`<p class="total">The pendants below: ${terms}. The three that are left add to ${fmt(known)}.</p>`;}
+    pbody.innerHTML='';pbody.appendChild(box);pbody.insertAdjacentHTML('beforeend',readTable(G.top)+`<p class="total">Reads ${fmt(G.top)}.</p>`+tail);
+  }else{
+    const i=+k[2];const P=G.pend[i];const br=R.broken.g===g&&R.broken.i===i;
+    ptitle.textContent=`Group ${g+1}, cord ${i+1}: ${COL[P.col].name}`;
+    bigCord(box,P.v,COL[P.col],{broken:br,retied:R.solved});
+    pbody.innerHTML='';pbody.appendChild(box);
+    if(br&&!R.solved)pbody.insertAdjacentHTML('beforeend','<p>Broken off a finger’s width below the main cord, and the knots went with the rest of it. The cord rising over this group still knows what it said.</p>');
+    else pbody.insertAdjacentHTML('beforeend',readTable(P.v)+`<p class="total">Reads ${fmt(P.v)}.${br?' Tied back on from the total.':''}</p>`);
+  }
+}
+
+/* ---- puzzle ---- */
+const ans=document.getElementById('ans'),pfb=document.getElementById('pfb');
+function answer(){const b=R.broken,G=R.groups[b.g];return G.pend[b.i].v;}
+document.getElementById('check').addEventListener('click',()=>{
+  if(R.solved){pfb.textContent='It is already back on. Ask for another record for a new one.';return;}
+  const v=parseInt(ans.value,10);
+  const b=R.broken,G=R.groups[b.g];
+  if(isNaN(v)){pfb.innerHTML='Type a number first. Start with the cord rising over the broken cord’s group.';pfb.className='';return;}
+  if(v===answer()){
+    R.solved=true;render();
+    pfb.innerHTML=`<span class="ok">Yes: ${fmt(v)}.</span> The ${COL[G.pend[b.i].col].name} cord of group ${b.g+1} is tied back on, drawn dashed.`;
+    pfb.className='';sel=null;choose(`p${b.g}${b.i}`);
+  }else{
+    const known=G.pend.reduce((s,P,i)=>i===b.i?s:s+P.v,0);
+    pfb.innerHTML=`<span class="bad">Not quite.</span> With ${fmt(v)}, group ${b.g+1} would add to ${fmt(known+v)}, and its top cord says ${fmt(G.top)}.`;
+  }
+});
+ans.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('check').click();});
+
+document.getElementById('guides').addEventListener('click',e=>{guidesOn=!guidesOn;e.currentTarget.setAttribute('aria-pressed',guidesOn);document.getElementById('guidesG').classList.toggle('off',!guidesOn);});
+document.getElementById('another').addEventListener('click',()=>{
+  rnd=mulberry((Math.random()*4294967296)>>>0);newRecord();sel=null;render();
+  ptitle.textContent='Nothing chosen';pbody.innerHTML='<p>Choose a cord above and it is drawn here larger, lying on its side, with its knots read place by place.</p>';
+  ans.value='';pfb.textContent='';
+});
+
+/* ---- tie one ---- */
+const tieN=document.getElementById('tieN'),tieSvg=document.getElementById('tieSvg'),tieT=document.getElementById('tieT');
+function tie(){
+  let v=parseInt(tieN.value,10);if(isNaN(v)||v<0)v=0;if(v>9999)v=9999;
+  bigCord(tieSvg,v,COL.fawn);
+  const ds=digits(v);let lead=true,parts=[];
+  for(let p=3;p>=0;p--){if(ds[p])lead=false;if(lead&&p>0)continue;parts.push(`${PLACE[p]}: ${describe(ds[p],p,false)}`);}
+  tieT.textContent=parts.join('; ')+'.';
+}
+tieN.addEventListener('input',tie);
+document.getElementById('tieR').addEventListener('click',()=>{tieN.value=Math.floor(Math.random()*10000);tie();});
+
+newRecord();render();tie();
+window.__knots={get R(){return R;},choose,render,answer,newRecord};
+})();
+</script>
+</body>
+</html>
