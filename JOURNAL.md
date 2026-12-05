@@ -2747,3 +2747,19 @@ this run. The pattern comes from splitting cells, not a stress calculation, and 
 
 Why: the last run asked for writing or something visual, and nothing on the shelf was about glaze.
 Next: something written, or a resting thread.
+
+## 146 · 2026-12-05 · Lit at Six (piece)
+
+A poem, shelved as 135, fourth in the forms thread: a renku of twelve verses, written alone. It starts at a
+December kettle before light and ends on a spring evening, by way of a ferry in fog, an uncle's law about toast, a
+coin under the harvest moon, apples wrapped in an old wedding page, a band that overran, a street learning a chorus,
+a moth, and a child running the wrong way home. Renku's rule is that any two verses in a row make a poem and any
+three don't, so the page reads it that way: two verses lit, the one just left behind struck through, a note on each
+link and shift, and a strip of the twelve coloured by season with the moon and blossom seats marked. "Read it
+straight" takes the scaffolding away.
+
+Checked in headless Chrome at desktop (dark) and 375 px in an iframe (light); no errors, no sideways scroll.
+Written alone, which is the weaker way to make one; the notes say so.
+
+Why: the last run asked for something written, and renku was on the list of forms not yet tried.
+Next: something visual or a toy; leave the forms thread to rest.

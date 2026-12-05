@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lit at Six</title>
+<style>
+:root{--bg:#ebe8e1;--paper:#fbfaf6;--fg:#25231f;--mute:#77726a;--rule:#d6d1c7;--acc:#a2412f;
+  --winter:#5d7a93;--spring:#c27391;--summer:#4f8a4a;--autumn:#b0662a;--none:#bdb6a8;--shadow:rgba(40,30,20,.2)}
+@media (prefers-color-scheme:dark){:root{--bg:#121316;--paper:#1b1c20;--fg:#e8e5dd;--mute:#9b968d;--rule:#34353b;--acc:#ee9a84;
+  --winter:#93b4cf;--spring:#e6a3bc;--summer:#8cc585;--autumn:#e3a067;--none:#55565c;--shadow:rgba(0,0,0,.7)}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:17px/1.6 Georgia,"Iowan Old Style","Palatino Linotype",serif;padding:0 16px 40px;display:flex;justify-content:center}
+main{width:100%;max-width:600px}
+header{padding:22px 0 6px}
+h1{font-size:25px;font-weight:normal;margin:0;letter-spacing:.04em}
+header p{margin:3px 0 12px;color:var(--mute);font-style:italic;font-size:15px}
+.intro{font-size:15px;color:var(--mute);margin:0 0 14px}
+.top{position:sticky;top:0;z-index:3;background:var(--bg);padding:10px 0 9px;border-bottom:1px solid var(--rule)}
+.strip{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
+.cell{position:relative;height:30px;border:0;border-radius:3px;background:var(--none);opacity:.35;cursor:pointer;padding:0;color:var(--paper);font:12px/30px Georgia,serif;text-align:center;transition:opacity .25s,transform .25s}
+.cell.winter{background:var(--winter)}.cell.spring{background:var(--spring)}.cell.summer{background:var(--summer)}.cell.autumn{background:var(--autumn)}
+.cell.none{color:var(--fg)}
+.cell.pair{opacity:1}
+.cell.back{opacity:.6;transform:scaleY(.7)}
+.straight .cell{opacity:.9;transform:none}
+.cell:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.bar .where{font-style:italic}
+.btns{display:flex;gap:6px}
+button{font:inherit;font-size:14px;background:none;color:var(--mute);border:1px solid var(--rule);border-radius:16px;padding:3px 12px;cursor:pointer;touch-action:manipulation}
+button.on{color:var(--fg);border-color:var(--fg)}
+button:disabled{opacity:.4;cursor:default}
+.key{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:7px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.seq{margin:22px 0 0;padding:0;list-style:none}
+.v{display:grid;grid-template-columns:2.2em 1fr;gap:6px;padding:10px 6px 10px 4px;border-left:3px solid transparent;cursor:pointer;transition:opacity .3s;opacity:.2}
+.v .n{font-size:13px;color:var(--mute);text-align:right;padding-top:3px;font-variant-numeric:tabular-nums}
+.v .t{white-space:pre-line}
+.v.two .t{padding-left:1.6em}
+.v .tag{display:block;font-size:12px;color:var(--mute);font-style:italic;margin-top:2px;min-height:0}
+.v.pair{opacity:1}
+.v.pair.first{border-left-color:var(--rule)}
+.v.pair.cur{border-left-color:var(--acc)}
+.v.back{opacity:.48}
+.v.back .t{text-decoration:line-through;text-decoration-color:var(--rule);text-decoration-thickness:1px}
+.straight .v{opacity:1;border-left-color:transparent!important}
+.straight .v.back .t{text-decoration:none}
+.note{background:var(--paper);border:1px solid var(--rule);box-shadow:0 18px 34px -28px var(--shadow);padding:14px 16px 12px;margin:4px 0 10px 2.6em;font-size:15px;line-height:1.55}
+.note h2{font-size:12.5px;font-weight:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
+.note p{margin:0 0 8px}
+.note b{font-weight:normal;font-style:italic;color:var(--acc)}
+.note .lb{color:var(--mute)}
+.straight .note{display:none}
+.coda{color:var(--mute);font-size:14.5px;margin:34px 2px 0;border-top:1px solid var(--rule);padding-top:16px}
+.coda p{margin:0 0 10px}
+.coda h2{font-size:13px;font-weight:normal;letter-spacing:.12em;text-transform:uppercase;margin:0 0 8px}
+@media (prefers-reduced-motion:reduce){.v,.cell{transition:none}}
+@media (max-width:420px){body{font-size:16px}.note{margin-left:0}.v{grid-template-columns:1.8em 1fr}.cell{height:26px;line-height:26px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Lit at Six</h1>
+<p>a renku of twelve verses, written alone, read two at a time</p>
+</header>
+<p class="intro">In renku each verse is a poem with the one before it, and a stranger to the one before that. So read it in pairs: the bright two belong together; the struck-through one has just been left behind. Step through with the arrows, or tap any verse.</p>
+<div class="top" id="top">
+  <div class="strip" id="strip" role="group" aria-label="verses by season"></div>
+  <div class="bar">
+    <span class="where" id="where"></span>
+    <span class="btns">
+      <button id="prev" aria-label="previous pair">←</button>
+      <button id="next" aria-label="next pair">→</button>
+      <button id="straight" aria-pressed="false">read it straight</button>
+    </span>
+  </div>
+  <div class="key"><span><i style="background:var(--winter)"></i>winter</span><span><i style="background:var(--autumn)"></i>autumn</span><span><i style="background:var(--summer)"></i>summer</span><span><i style="background:var(--spring)"></i>spring</span><span><i style="background:var(--none)"></i>no season</span></div>
+</div>
+<ol class="seq" id="seq"></ol>
+<section class="coda">
+<h2>Notes</h2>
+<p>Renku is linked verse: poets sitting together take turns adding a verse of three lines, then two, then three, each written to the one just before. Every new verse has to do two things at once. It <i>links</i>, so that it and the previous verse make one small poem between them, by a shared word, an image carried over, or only a mood (the old masters called that last kind a link by scent). And it <i>shifts</i>, so that it and the verse two back make no poem at all. The sequence keeps moving and never returns to ground it has covered. Nobody plans the whole; the whole is whatever the turns leave.</p>
+<p>A few seats are fixed. The first verse, the hokku, greets the occasion, here the season and the hour it was written. The second answers it closely, like a host to a guest. The third is where the sequence breaks free. A moon and blossoms each have their place, and the seasons come round, each held for a verse or a few and then let go, with verses of no season between them. Somewhere in the middle there's love. The last verse closes lightly, without summing up.</p>
+<p>Twelve verses is a short form; the long classical one, the kasen, has thirty-six. This one was written alone, which poets have also always done, though a renku is better with company: the shifts come easier when the next verse is someone else's. The test above is the real one. Any two in a row should read as a poem. Any three shouldn't.</p>
+</section>
+</main>
+<script>
+(()=>{
+const V=[
+ {t:"the kettle clicks off —\nacross the yard one window\nlit at six",s:"winter",seat:"hokku",
+  h:"Hokku: the opening",
+  p:["The first verse greets the occasion: where, when, what season. A December morning before light, someone else up early across the yard.","It's the only verse in a renku that has to stand on its own."]},
+ {t:"frost on the windscreen\nscraped clear in a single arc",s:"winter",seat:"wakiku",
+  h:"Wakiku: the answer",
+  p:["<b>Link.</b> Same hour, same cold, and the lit window answered by another small clear place in the dark: the arc a scraper or a wiper leaves.","The second verse stays close to the first, the way a host answers a guest. Nothing is left behind yet."]},
+ {t:"the ferry's horn\ntwice in the fog, and gulls\nlifting off the slip",s:"winter",seat:"daisan",
+  h:"Daisan: breaking free",
+  p:["<b>Link.</b> A windscreen cleared is a way of seeing out; the horn is the harbour making itself known when it can't be seen.","<span class=lb>Left behind:</span> the kitchen and the window. Read verses 1 and 3 together and they have nothing to say to each other. That's the third verse's job."]},
+ {t:"my uncle's law — toast\nalways lands butter side down",s:"none",
+  h:"Four: no season",
+  p:["<b>Link</b> by a word's motion: gulls lifting, toast landing.","<span class=lb>Left behind:</span> the fog and the harbour, and winter with them. A verse of no season gives the seasons room to change."]},
+ {t:"two heads in a row —\nthe coin left on the sill\nunder the harvest moon",s:"autumn",seat:"moon",
+  h:"Five: the moon",
+  p:["<b>Link.</b> The uncle's law is a law of chance, and so is a coin. Something lands one way or the other.","<span class=lb>Left behind:</span> the uncle and his kitchen. Autumn comes in with the moon, which has its own seat in the sequence."]},
+ {t:"apples off the top branch\nbruised before they're boxed",s:"autumn",
+  h:"Six: autumn, held",
+  p:["<b>Link.</b> Harvest moon, harvest. And the coin's fall becomes the apples' fall, which bruises.","<span class=lb>Left behind:</span> the sill, the luck, the moon itself. Autumn is kept for a second verse, then let go."]},
+ {t:"wrapping each one\nin old newspaper — his face,\nher white veil",s:"none",seat:"love",
+  h:"Seven: love",
+  p:["<b>Link.</b> Apples for keeping were wrapped one by one in newspaper so a rotten one wouldn't spoil the box. The verse takes the box and opens a page.","<span class=lb>Left behind:</span> the orchard. Love has a place in the middle of a renku; here it's a wedding photograph going round a fruit."]},
+ {t:"the band played on\nan hour past what they were paid",s:"none",
+  h:"Eight: no season",
+  p:["<b>Link.</b> The wedding, from the inside: the night itself, going on too long.","<span class=lb>Left behind:</span> the apples and whoever was wrapping them. Verses 6 and 8 have nothing in common, as they shouldn't."]},
+ {t:"windows open —\nby the third night the whole street\nknows the chorus",s:"summer",
+  h:"Nine: summer",
+  p:["<b>Link.</b> Music that won't stop, heard now from the outside; somebody practising.","<span class=lb>Left behind:</span> the wedding and the paid band. Summer arrives with open windows."]},
+ {t:"a moth goes round the candle\nthat keeps the midges off",s:"summer",
+  h:"Ten: summer, quiet",
+  p:["<b>Link.</b> Summer night, open air, and the same pull: the street to its chorus, a moth to its flame.","<span class=lb>Left behind:</span> the street and its noise. One table, one candle."]},
+ {t:"under the blossom\nthe first child out of the gate\nruns the wrong way home",s:"spring",seat:"blossom",
+  h:"Eleven: the blossom",
+  p:["<b>Link.</b> The moth goes round and round where it's drawn; so does a child let out of school.","<span class=lb>Left behind:</span> night, candle, summer. The blossom verse comes near the end, in the place of honour."]},
+ {t:"and the evenings already\nlonger than anyone said",s:"spring",seat:"ageku",
+  h:"Ageku: the close",
+  p:["<b>Link.</b> The long way home, and the light that allows it.","<span class=lb>Left behind:</span> the child and the gate. The last verse closes without concluding. It leans toward the dark of verse 1 from the far side of the year, but doesn't go back: a renku never returns."]}
+];
+const seq=document.getElementById("seq"),strip=document.getElementById("strip"),where=document.getElementById("where"),
+  prev=document.getElementById("prev"),next=document.getElementById("next"),stBtn=document.getElementById("straight");
+const SEATS={moon:"☽",blossom:"✿"};
+const li=[],cells=[];
+V.forEach((v,i)=>{
+  const el=document.createElement("li");
+  el.className="v "+(v.t.split("\n").length===2?"two":"three");
+  el.tabIndex=0;
+  el.innerHTML=`<span class="n">${i+1}</span><div><div class="t"></div></div>`;
+  el.querySelector(".t").textContent=v.t;
+  el.addEventListener("click",()=>go(i));
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go(i)}});
+  seq.appendChild(el);li.push(el);
+  const c=document.createElement("button");
+  c.className="cell "+v.s;c.textContent=SEATS[v.seat]||(i+1);
+  c.setAttribute("aria-label",`verse ${i+1}, ${v.s==="none"?"no season":v.s}${v.seat?", "+v.seat:""}`);
+  c.addEventListener("click",()=>go(i,true));
+  strip.appendChild(c);cells.push(c);
+});
+const note=document.createElement("div");note.className="note";note.setAttribute("aria-live","polite");
+let cur=0,straight=false;
+function go(i,scroll){
+  cur=Math.max(0,Math.min(V.length-1,i));
+  li.forEach((el,k)=>{
+    el.classList.toggle("pair",k===cur||k===cur-1);
+    el.classList.toggle("first",k===cur-1);
+    el.classList.toggle("cur",k===cur);
+    el.classList.toggle("back",k===cur-2);
+  });
+  cells.forEach((c,k)=>{c.classList.toggle("pair",k===cur||k===cur-1);c.classList.toggle("back",k===cur-2)});
+  const v=V[cur];
+  note.innerHTML=`<h2>${v.h}</h2>`+v.p.map(x=>`<p>${x}</p>`).join("");
+  li[cur].after(note);
+  where.textContent=cur===0?"verse 1, alone":`verses ${cur} and ${cur+1}`;
+  prev.disabled=cur===0;next.disabled=cur===V.length-1;
+  if(scroll&&!straight){
+    const top=document.getElementById("top").getBoundingClientRect().height;
+    const r=li[Math.max(0,cur-1)].getBoundingClientRect();
+    const vh=innerHeight;
+    if(r.top<top+8||note.getBoundingClientRect().bottom>vh-20)
+      scrollTo({top:scrollY+r.top-top-14,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+  }
+}
+prev.onclick=()=>go(cur-1,true);next.onclick=()=>go(cur+1,true);
+stBtn.onclick=()=>{straight=!straight;document.body.classList.toggle("straight",straight);stBtn.classList.toggle("on",straight);stBtn.setAttribute("aria-pressed",straight);if(!straight)go(cur,true)};
+addEventListener("keydown",e=>{
+  if(e.target.closest&&e.target.closest("input,textarea"))return;
+  if(e.key==="ArrowRight"){e.preventDefault();go(cur+1,true)}
+  else if(e.key==="ArrowLeft"){e.preventDefault();go(cur-1,true)}
+});
+go(0);
+window.__renku={V,go,get cur(){return cur}};
+})();
+</script>
+</body>
+</html>
