@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold Thread, Iron Wire</title>
+<style>
+:root{
+  --bg:#ece8e0; --ink:#25231f; --soft:#6b665c; --rule:#d4cdbf; --accent:#7c5a2a; --card:#f7f4ee;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#151417; --ink:#e7e2d9; --soft:#9a948a; --rule:#302d33; --accent:#d2a25e; --card:#1d1c21; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:18px/1.62 Georgia,"Iowan Old Style","Palatino Linotype",serif}
+header,main{max-width:36rem;margin:0 auto;padding:0 16px}
+h1{font-weight:normal;font-size:2.1rem;letter-spacing:.01em;margin:2.2rem 0 .2rem}
+.sub{color:var(--soft);font-style:italic;margin:0 0 1.2rem}
+figure{margin:0 auto;max-width:560px;padding:0 16px}
+#wrap{position:relative;width:100%;aspect-ratio:1/1}
+#bowl{display:block;width:100%;height:100%;touch-action:pan-y}
+#bowl.rub{touch-action:none;cursor:crosshair}
+#status{position:absolute;left:0;top:0;font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--soft);pointer-events:none}
+#count{position:absolute;right:0;top:0;font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--soft);pointer-events:none;text-align:right}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:.5rem 0 0}
+.bar .lab{font-size:.8rem;color:var(--soft);font-style:italic;margin-right:2px}
+.bar button{font:inherit;font-size:.85rem;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:999px;padding:4px 12px;cursor:pointer}
+.bar button:hover:not(:disabled){border-color:var(--accent)}
+.bar button:disabled{opacity:.4;cursor:default}
+.bar button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.bar .sp{flex:1}
+.hint{font-size:.85rem;color:var(--soft);margin:.6rem 0 0;min-height:2.6em}
+h2{font-weight:normal;font-size:1.05rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:2.6rem 0 .6rem}
+p{margin:0 0 1.05rem}
+main{padding-bottom:5rem}
+.note{font-size:.85rem;color:var(--soft)}
+</style>
+</head>
+<body>
+<header>
+<h1>Gold Thread, Iron Wire</h1>
+<p class="sub">A bowl whose glaze shrinks more than its clay. Let it cool, listen to it, and rub ink and tea into what it does.</p>
+</header>
+<figure>
+  <div id="wrap">
+    <canvas id="bowl" aria-label="A glazed bowl seen from above. As it cools, fine cracks spread across the glaze; ink or tea rubbed in shows them dark or golden."></canvas>
+    <div id="status"></div><div id="count"></div>
+  </div>
+  <div class="bar" id="setup">
+    <span class="lab">glaze</span>
+    <button data-glaze="celadon" aria-pressed="true">celadon</button>
+    <button data-glaze="grey" aria-pressed="false">grey</button>
+    <button data-glaze="ivory" aria-pressed="false">ivory</button>
+    <span class="lab" style="margin-left:6px">fit</span>
+    <button data-fit="0" aria-pressed="false">close</button>
+    <button data-fit="1" aria-pressed="true">loose</button>
+    <button data-fit="2" aria-pressed="false">very loose</button>
+  </div>
+  <div class="bar">
+    <button id="cool">cool overnight</button>
+    <button id="year" disabled>leave it a year</button>
+    <button id="ten" disabled>ten years</button>
+    <span class="sp"></span>
+    <button id="sound" aria-pressed="true">sound</button>
+  </div>
+  <div class="bar">
+    <span class="lab">rub in</span>
+    <button data-tool="look" aria-pressed="true">nothing</button>
+    <button data-tool="ink" aria-pressed="false">ink</button>
+    <button data-tool="tea" aria-pressed="false">tea</button>
+    <span class="sp"></span>
+    <button id="again">another bowl</button>
+  </div>
+  <p class="hint" id="hint"></p>
+</figure>
+<main>
+<h2>Crazing</h2>
+<p>A glaze is a thin coat of glass fused onto clay. Both shrink as the kiln cools, and if the glass shrinks more than the clay underneath it, the glass ends up stretched. Glass is strong in compression and weak in tension, so past a certain point it lets go: a crack runs across the surface until it meets the rim or another crack, and the stretch is relieved for a little way on either side. As the bowl cools further the pieces left are stretched again, and they split in turn.</p>
+<p>That order is why a crackle looks the way it does. A crack can't run through an open crack, so the later ones stop at the earlier ones, mostly at about a right angle, making T-shaped joins and cells that get smaller generation by generation. The first, long cracks cross the whole bowl; the last ones are short and close together. Potters can hear it: a bowl crazing in the hours after the kiln is opened gives off small high pings, one for each crack.</p>
+<p>On a cup meant for use this is a fault, called crazing, because the cracks hold dirt and weaken the pot. Where it is wanted and encouraged, by choosing a glaze that fits the clay badly, it is called crackle.</p>
+
+<h2>Years later</h2>
+<p>It doesn't stop when the bowl is cold. A porous clay body slowly takes up moisture from the air and swells a very little, over months and years, which stretches the glaze on top of it a little more. Old pots that left the kiln sound can craze in a cupboard decades on, and a crackled one goes on adding finer cracks between the old ones. Here each year moves the bowl along that slow curve, steeply at first, then hardly at all.</p>
+
+<h2>Two colours</h2>
+<p>Among the old Chinese crackled wares, the ones called Ge have cracks of two colours: a coarse net of dark lines and, inside it, a finer net of yellowish ones. The phrase for it is <i>jinsi tiexian</i>, gold thread and iron wire. Accounts of how it came about differ. One is that the bowls were stained twice, dark while the first cracks were open and something paler after the fine ones had formed; another is that use and burial stained them unevenly over time. Either way the two colours keep a record of the order the cracks came in, and that is what the ink and tea do here: whatever you rub in goes only into the cracks that exist at that moment. Ink after cooling and tea after ten years gives the two nets.</p>
+
+<h2>The other way</h2>
+<p>If the glass shrinks less than the clay, the glaze is squeezed instead of stretched. A little squeeze makes it stronger, which is how most good glazes are meant to fit. Too much, and it flakes off the edges and rims in slivers, which is called shivering, and is a worse fault than crazing because the flakes are sharp.</p>
+<p class="note">The bowl is drawn from above; its crack pattern comes from splitting the glaze cell by cell as the stretch grows, not from a stress calculation. The temperatures and the overnight timing are roughly those of a stoneware firing; the point at which cracks begin varies a great deal with glaze and clay. The brown edge of the rim is where the glaze runs thin over the lip and the clay shows through. Each bowl is new and isn't kept.</p>
+</main>
+<script>
+(function(){
+"use strict";
+const cv=document.getElementById("bowl"), ctx=cv.getContext("2d");
+const statusEl=document.getElementById("status"), countEl=document.getElementById("count"), hintEl=document.getElementById("hint");
+const coolBtn=document.getElementById("cool"), yearBtn=document.getElementById("year"), tenBtn=document.getElementById("ten");
+const soundBtn=document.getElementById("sound"), againBtn=document.getElementById("again");
+
+const GLAZES={
+  celadon:{base:[178,198,172],deep:[128,158,134],line:[96,118,100]},
+  grey:{base:[208,201,183],deep:[168,160,142],line:[120,113,98]},
+  ivory:{base:[238,231,214],deep:[214,203,180],line:[160,150,128]}
+};
+const FIT=[0.75,0.32,0.18];          // cell size at room temperature, in bowl radii
+const INK=[24,22,26], TEA=[184,128,38];
+const TSET=650, TFIRE=1260;
+
+let glaze="celadon", fit=1, tool="look", soundOn=true;
+let rnd, cells, cracks, phase, hour, years, yearsShown, yearsTarget, pings, smearLife=0;
+let W=0, R=0, CX=0, CY=0, dpr=1, dirty=true, running=false;
+const smear=document.createElement("canvas"), sctx=smear.getContext("2d");
+
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+function reset(){
+  rnd=mulberry((Math.random()*1e9)|0);
+  const pts=[], edges=[], n=160;
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2;pts.push({x:Math.cos(a),y:Math.sin(a)});edges.push({c:-1,t0:0,t1:0});}
+  cells=[mkCell(pts,edges)];
+  cracks=[]; phase="kiln"; hour=0; years=0; yearsShown=0; yearsTarget=0; pings=0;
+  sctx.clearRect(0,0,smear.width,smear.height); smearLife=0;
+  coolBtn.disabled=false; yearBtn.disabled=true; tenBtn.disabled=true;
+  setSetupEnabled(true);
+  hint("Fired to "+TFIRE+" °C. Cool it overnight and the glaze starts to go.");
+  dirty=true; kick();
+}
+function setSetupEnabled(on){document.querySelectorAll("#setup button").forEach(b=>b.disabled=!on);}
+function hint(s){hintEl.textContent=s;}
+
+function mkCell(pts,edges){
+  let a=0,cx=0,cy=0;
+  for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length],cr=p.x*q.y-q.x*p.y;a+=cr;cx+=(p.x+q.x)*cr;cy+=(p.y+q.y)*cr;}
+  a/=2; cx/=6*a; cy/=6*a;
+  return {pts,edges,area:Math.abs(a),cx,cy,thr:0.8+0.45*rnd()};
+}
+
+// a point on an existing edge, as drawn
+function edgePoint(e,u,p,q){
+  if(e.c<0) return {x:p.x+(q.x-p.x)*u,y:p.y+(q.y-p.y)*u};
+  return cracks[e.c].at(e.t0+(e.t1-e.t0)*u);
+}
+
+function makeCrack(dA,dB,born){
+  const dx=dB.x-dA.x, dy=dB.y-dA.y, len=Math.hypot(dx,dy)||1e-6, nx=-dy/len, ny=dx/len;
+  const k1=0.6+0.8*rnd(), k2=2+2.5*rnd(), p1=rnd()*6.28, p2=rnd()*6.28, bow=(rnd()*2-1)*0.035, a1=0.022+0.012*rnd(), a2=0.008+0.008*rnd();
+  const off=t=>len*Math.sin(Math.PI*t)*(bow+a1*Math.sin(2*Math.PI*k1*t+p1)+a2*Math.sin(2*Math.PI*k2*t+p2));
+  const at=t=>{const o=off(t);return {x:dA.x+dx*t+nx*o,y:dA.y+dy*t+ny*o};};
+  const N=Math.max(4,Math.round(len*26)), path=new Float32Array((N+1)*2);
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(let i=0;i<=N;i++){const p=at(i/N);path[2*i]=p.x;path[2*i+1]=p.y;x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y);}
+  return {at,len,N,path,ink:new Float32Array(N+1),tea:new Float32Array(N+1),born,box:[x0,y0,x1,y1]};
+}
+
+function split(cell){
+  const P=cell.pts, m=P.length;
+  // longest direction across the cell
+  let best=-1, bd=0, lo=0, hi=0;
+  for(let k=0;k<18;k++){
+    const a=k/18*Math.PI, ux=Math.cos(a), uy=Math.sin(a); let mn=1e9,mx=-1e9;
+    for(const p of P){const s=p.x*ux+p.y*uy;if(s<mn)mn=s;if(s>mx)mx=s;}
+    if(mx-mn>best){best=mx-mn;bd=a;lo=mn;hi=mx;}
+  }
+  const a=bd+(rnd()*2-1)*0.3, nx=Math.cos(a), ny=Math.sin(a);
+  const d=(cell.cx*nx+cell.cy*ny)+(rnd()*2-1)*0.16*best+1e-7;
+  const s=P.map(p=>p.x*nx+p.y*ny-d);
+  const A=[], B=[], cid=cracks.length; let cross=[];
+  for(let i=0;i<m;i++){
+    const j=(i+1)%m, e=cell.edges[i], side=s[i]>=0?A:B, other=s[i]>=0?B:A;
+    if((s[i]>=0)!==(s[j]>=0)){
+      const u=s[i]/(s[i]-s[j]), q={x:P[i].x+(P[j].x-P[i].x)*u,y:P[i].y+(P[j].y-P[i].y)*u};
+      const tm=e.t0+(e.t1-e.t0)*u;
+      side.push({p:P[i],e:{c:e.c,t0:e.t0,t1:tm}});
+      side.push({p:q,e:{c:cid,t0:cross.length?1:0,t1:cross.length?0:1}});
+      other.push({p:q,e:{c:e.c,t0:tm,t1:e.t1}});
+      cross.push(edgePoint(e,u,P[i],P[j]));
+    } else side.push({p:P[i],e});
+  }
+  if(cross.length!==2||A.length<3||B.length<3) return false;
+  const born=phase==="cold"?yearsShown:-1;
+  cracks.push(makeCrack(cross[0],cross[1],born));
+  const ca=mkCell(A.map(o=>o.p),A.map(o=>o.e)), cb=mkCell(B.map(o=>o.p),B.map(o=>o.e));
+  const idx=cells.indexOf(cell); cells.splice(idx,1,ca,cb);
+  return true;
+}
+
+// stretch → the cell size the glaze can bear
+function bearable(){
+  let f;
+  if(phase==="kiln") return 99;
+  if(phase==="cooling"){const T=temp(hour);f=Math.max(0,(TSET-T)/(TSET-20));}
+  else f=1;
+  if(f<=0) return 99;
+  const room=FIT[fit]/(1+0.95*(1-Math.exp(-yearsShown/12)));
+  return room/Math.pow(f,2.4);
+}
+function temp(h){return 20+(TFIRE-20)*Math.exp(-h/4.2);}
+
+function crackStep(maxSplits){
+  const Lc=bearable(); let n=0;
+  while(n<maxSplits){
+    let worst=null, wv=1;
+    for(const c of cells){const v=Math.sqrt(c.area)*c.thr/Lc;if(v>wv&&c.area>0.0015){wv=v;worst=c;}}
+    if(!worst) break;
+    if(split(worst)){n++;pings++;ping(cracks[cracks.length-1].len);} else {worst.thr*=0.9;worst.area*=0.999;}
+  }
+  if(n) dirty=true;
+  return n;
+}
+
+// sound
+let ac=null, lastPing=0;
+function ping(len){
+  if(!soundOn||!ac) return;
+  const now=ac.currentTime; if(now-lastPing<0.035) return; lastPing=now;
+  const f=2200+5200*Math.random()*(1-Math.min(1,len/2))+600*Math.random();
+  const o=ac.createOscillator(), g=ac.createGain();
+  o.type="sine"; o.frequency.value=f;
+  const v=phase==="cold"?0.025:0.05;
+  g.gain.setValueAtTime(0,now); g.gain.linearRampToValueAtTime(v,now+0.002); g.gain.exponentialRampToValueAtTime(0.0001,now+0.06+0.08*Math.random());
+  o.connect(g).connect(ac.destination); o.start(now); o.stop(now+0.2);
+}
+function ensureAudio(){
+  if(ac||!soundOn) return;
+  try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){ac=null;}
+}
+
+// drawing
+function size(){
+  const r=cv.getBoundingClientRect(); dpr=Math.min(2,window.devicePixelRatio||1);
+  W=Math.round(r.width*dpr); if(W<=0) return;
+  cv.width=W; cv.height=W; CX=W/2; CY=W/2+W*0.01; R=W*0.43;
+  const old=document.createElement("canvas"); old.width=smear.width; old.height=smear.height; old.getContext("2d").drawImage(smear,0,0);
+  smear.width=W; smear.height=W; if(old.width) sctx.drawImage(old,0,0,W,W);
+  dirty=true;
+}
+function rgb(c,a){return a===undefined?`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`:`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;}
+function mix(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
+
+function draw(){
+  dirty=false; if(!W) return;
+  const G=GLAZES[glaze];
+  ctx.clearRect(0,0,W,W);
+  // shadow on the table
+  ctx.save(); ctx.translate(CX+R*0.05,CY+R*0.08); ctx.scale(1,0.96);
+  let g=ctx.createRadialGradient(0,0,R*0.85,0,0,R*1.18); g.addColorStop(0,"rgba(0,0,0,.28)"); g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,R*1.18,0,7); ctx.fill(); ctx.restore();
+  // glaze: pooled deeper in the well, thinner on the walls
+  g=ctx.createRadialGradient(CX-R*0.06,CY-R*0.06,0,CX,CY,R);
+  g.addColorStop(0,rgb(G.deep)); g.addColorStop(0.3,rgb(mix(G.deep,G.base,0.55))); g.addColorStop(0.7,rgb(G.base)); g.addColorStop(0.93,rgb(mix(G.base,[255,255,255],0.08))); g.addColorStop(1,rgb(mix(G.base,[90,60,40],0.25)));
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(CX,CY,R,0,7); ctx.fill();
+  // the foot ring seen through the well
+  ctx.strokeStyle=rgb(G.deep,0.35); ctx.lineWidth=R*0.05; ctx.beginPath(); ctx.arc(CX,CY,R*0.36,0,7); ctx.stroke();
+  // wall shading, light from upper left
+  g=ctx.createLinearGradient(CX-R,CY-R,CX+R,CY+R); g.addColorStop(0,"rgba(0,0,0,.10)"); g.addColorStop(0.5,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(255,255,255,.10)");
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(CX,CY,R*0.96,0,7); ctx.fill();
+
+  // cracks
+  ctx.save(); ctx.beginPath(); ctx.arc(CX,CY,R*0.988,0,7); ctx.clip();
+  ctx.lineCap="round";
+  const hair=G.line;
+  for(const c of cracks){
+    const w0=(0.45+0.7*Math.min(1,c.len/1.4))*dpr;
+    for(let i=0;i<c.N;i++){
+      const ik=(c.ink[i]+c.ink[i+1])/2, te=(c.tea[i]+c.tea[i+1])/2, st=Math.min(1,ik+te);
+      let col=hair, al=0.32;
+      if(st>0.01){
+        const wi=ik*3, wt=te, wb=Math.max(0,1-ik-te), sum=wi+wt+wb;
+        col=[(INK[0]*wi+TEA[0]*wt+hair[0]*wb)/sum,(INK[1]*wi+TEA[1]*wt+hair[1]*wb)/sum,(INK[2]*wi+TEA[2]*wt+hair[2]*wb)/sum];
+        al=0.32+0.62*st;
+      }
+      ctx.strokeStyle=rgb(col,al); ctx.lineWidth=w0*(1+0.7*st);
+      ctx.beginPath(); ctx.moveTo(CX+c.path[2*i]*R,CY+c.path[2*i+1]*R); ctx.lineTo(CX+c.path[2*i+2]*R,CY+c.path[2*i+3]*R); ctx.stroke();
+    }
+  }
+  ctx.restore();
+  // smear of whatever is being rubbed in, wiping away
+  if(smearLife>0){ctx.save();ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.clip();ctx.drawImage(smear,0,0);ctx.restore();}
+  // rim: glaze thin over the lip, the clay showing brown
+  ctx.lineWidth=R*0.012; ctx.strokeStyle="rgba(110,70,44,.5)"; ctx.beginPath(); ctx.arc(CX,CY,R*0.994,0,7); ctx.stroke();
+  ctx.lineWidth=R*0.012; ctx.strokeStyle="rgba(255,255,255,.28)"; ctx.beginPath(); ctx.arc(CX,CY,R*0.965,Math.PI*0.95,Math.PI*1.6); ctx.stroke();
+  // window highlight
+  ctx.save(); ctx.translate(CX-R*0.34,CY-R*0.42); ctx.rotate(-0.6); ctx.scale(1,0.45);
+  g=ctx.createRadialGradient(0,0,0,0,0,R*0.24); g.addColorStop(0,"rgba(255,255,255,.55)"); g.addColorStop(0.5,"rgba(255,255,255,.16)"); g.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,R*0.24,0,7); ctx.fill(); ctx.restore();
+
+  // words
+  let s;
+  if(phase==="kiln") s="in the kiln · "+TFIRE+" °C";
+  else if(phase==="cooling") s="hour "+Math.floor(hour)+" · "+Math.round(temp(hour))+" °C";
+  else s="cold · "+(yearsShown<0.05?"just out":(yearsShown<1.5?"1 year":Math.round(yearsShown)+" years"));
+  statusEl.textContent=s;
+  countEl.textContent=cracks.length?cracks.length+(cracks.length===1?" crack":" cracks"):"";
+}
+
+// rubbing
+function rubAt(x,y){
+  const r=0.15, col=tool==="ink"?INK:TEA, key=tool==="ink"?"ink":"tea";
+  for(const c of cracks){
+    if(x<c.box[0]-r||x>c.box[2]+r||y<c.box[1]-r||y>c.box[3]+r) continue;
+    const arr=c[key];
+    for(let i=0;i<=c.N;i++){
+      const d=Math.hypot(c.path[2*i]-x,c.path[2*i+1]-y);
+      if(d<r){arr[i]=Math.min(1,arr[i]+0.2*(1-d/r));}
+    }
+  }
+  const px=CX+x*R, py=CY+y*R, pr=r*R*1.15;
+  const g=sctx.createRadialGradient(px,py,0,px,py,pr); g.addColorStop(0,rgb(col,0.13)); g.addColorStop(1,rgb(col,0));
+  sctx.fillStyle=g; sctx.beginPath(); sctx.arc(px,py,pr,0,7); sctx.fill();
+  smearLife=90; dirty=true; kick();
+}
+let down=false, lastXY=null;
+function toWorld(ev){const r=cv.getBoundingClientRect();return {x:((ev.clientX-r.left)*dpr-CX)/R,y:((ev.clientY-r.top)*dpr-CY)/R};}
+cv.addEventListener("pointerdown",ev=>{
+  if(tool==="look") return;
+  const p=toWorld(ev); if(Math.hypot(p.x,p.y)>1.05) return;
+  down=true; lastXY=p; cv.setPointerCapture(ev.pointerId); rubAt(p.x,p.y); ev.preventDefault();
+});
+cv.addEventListener("pointermove",ev=>{
+  if(!down) return;
+  const p=toWorld(ev), d=Math.hypot(p.x-lastXY.x,p.y-lastXY.y);
+  const steps=Math.max(1,Math.ceil(d/0.05));
+  for(let k=1;k<=steps;k++){const x=lastXY.x+(p.x-lastXY.x)*k/steps,y=lastXY.y+(p.y-lastXY.y)*k/steps;if(Math.hypot(x,y)<1.05)rubAt(x,y);}
+  lastXY=p;
+});
+const up=()=>{if(down){down=false;afterRub();}};
+cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up);
+function afterRub(){
+  if(!cracks.length) hint("Nothing to take it in yet; it wipes off the glass.");
+  else if(tool==="ink") hint("The ink stays in the cracks that are open now. Cracks that come later will be clean.");
+  else hint("Tea goes in paler and golden. Rubbed into ink-dark cracks it hardly shows; into new ones it does.");
+}
+
+// loop
+let tPrev=0;
+function kick(){if(!running){running=true;tPrev=performance.now();requestAnimationFrame(frame);}}
+function frame(t){
+  const dt=Math.min(0.05,(t-tPrev)/1000); tPrev=t;
+  let busy=false;
+  if(phase==="cooling"){
+    hour+=dt*1.7; busy=true;
+    if(hour>=24){hour=24;phase="cold";coolDone();}
+    crackStep(3); dirty=true;
+  } else if(phase==="cold"&&yearsShown<yearsTarget){
+    yearsShown=Math.min(yearsTarget,yearsShown+dt*Math.max(0.8,(yearsTarget-years)/1.6));
+    crackStep(2); dirty=true; busy=true;
+    if(yearsShown>=yearsTarget){years=yearsTarget;yearsDone();}
+  }
+  if(smearLife>0&&!down){
+    smearLife--; sctx.save(); sctx.globalCompositeOperation="destination-out"; sctx.fillStyle="rgba(0,0,0,.06)"; sctx.fillRect(0,0,W,W); sctx.restore();
+    if(smearLife===0) sctx.clearRect(0,0,W,W);
+    dirty=true; busy=true;
+  } else if(down) busy=true;
+  if(dirty) draw();
+  if(busy) requestAnimationFrame(frame); else running=false;
+}
+function coolDone(){
+  crackStep(400);
+  yearBtn.disabled=false; tenBtn.disabled=false;
+  hint(cracks.length?"Cold. "+cracks.length+" cracks, the first ones longest. Rub ink in to see them, then let some years go by.":"Cold, and not a crack. A close fit; give it some years.");
+}
+function yearsDone(){
+  crackStep(400);
+  yearBtn.disabled=false; tenBtn.disabled=false;
+  const n=cracks.filter(c=>c.born>=0).length;
+  hint(n?n+" of the cracks came after the kiln. Anything rubbed in before they opened isn't in them.":"Nothing new yet.");
+}
+
+// controls
+coolBtn.addEventListener("click",()=>{
+  ensureAudio(); if(ac&&ac.state==="suspended") ac.resume();
+  phase="cooling"; hour=0; coolBtn.disabled=true; setSetupEnabled(false);
+  hint("The kiln is shut and cooling. Listen for it.");
+  kick();
+});
+function addYears(n){
+  ensureAudio(); if(ac&&ac.state==="suspended") ac.resume();
+  yearsTarget=years+n; yearBtn.disabled=true; tenBtn.disabled=true;
+  hint("On a shelf, taking up damp from the air.");
+  kick();
+}
+yearBtn.addEventListener("click",()=>addYears(1));
+tenBtn.addEventListener("click",()=>addYears(10));
+soundBtn.addEventListener("click",()=>{soundOn=!soundOn;soundBtn.setAttribute("aria-pressed",soundOn);if(soundOn)ensureAudio();});
+againBtn.addEventListener("click",reset);
+document.querySelectorAll("[data-glaze]").forEach(b=>b.addEventListener("click",()=>{
+  glaze=b.dataset.glaze; document.querySelectorAll("[data-glaze]").forEach(o=>o.setAttribute("aria-pressed",o===b)); dirty=true; kick();
+}));
+document.querySelectorAll("[data-fit]").forEach(b=>b.addEventListener("click",()=>{
+  fit=+b.dataset.fit; document.querySelectorAll("[data-fit]").forEach(o=>o.setAttribute("aria-pressed",o===b));
+}));
+document.querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>{
+  tool=b.dataset.tool; document.querySelectorAll("[data-tool]").forEach(o=>o.setAttribute("aria-pressed",o===b));
+  cv.classList.toggle("rub",tool!=="look");
+  if(tool!=="look") hint("Rub across the bowl with a finger or the mouse.");
+}));
+new ResizeObserver(()=>{size();kick();}).observe(cv);
+window.__gt={get cracks(){return cracks;},get cells(){return cells;},get phase(){return phase;},rubAt:(x,y)=>rubAt(x,y),setTool:t=>{tool=t;}};
+reset(); size();
+})();
+</script>
+</body>
+</html>
