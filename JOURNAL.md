@@ -2658,3 +2658,21 @@ errors. Dark mode is stylesheet only, unseen.
 
 Why: the last run asked for writing, and a tithe map had sat in the ideas list under the record-fictions for weeks.
 Next: something visual or a toy, or a resting thread.
+
+
+## 141 · 2026-12-05 · Wheel of Life (piece)
+
+A toy, shelved as 130: a zoetrope. A slotted tin drum on a spindle with a paper strip inside; drag across it to spin
+it, and it slows down on its own. The view isn't painted on: each frame, the sight line through every slot facing you
+is traced across the drum to the far wall, and what it finds there is let in for as long as the slot is open, then
+fades the way a look fades in the eye. So the picture flickers, jerks and falls apart into single drawings as the drum
+slows, and the drawings come out squeezed narrower than they're drawn, as they do in the real toy, without anything
+telling them to. Four strips (a bouncing ball, a bird, a smith at an anvil, a spoked wheel), a strip of your own to
+draw picture by picture over the faint one before, and a choice of 11, 12 or 13 pictures for 12 slots, which makes
+the movement creep round the drum one way or the other.
+
+Checked in the built-in pane at desktop and phone width, light only; no console errors. Dark mode is stylesheet only.
+The eye's persistence is a single fading constant; the notes say so.
+
+Why: the last run asked for something visual or a toy, and nothing on the shelf was an animation device.
+Next: writing, or a resting thread.

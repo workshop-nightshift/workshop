@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wheel of Life</title>
+<style>
+:root{--bg:#efe9de;--fg:#221f1b;--mute:#6c655a;--line:#c8bead;--hi:#9a3b22;--bench:#e2dacb;--room:#d8cfbf;--tin:#2e4a3b;--tin2:#1b2d24;--gold:#c8a457}
+@media (prefers-color-scheme:dark){:root{--bg:#141310;--fg:#ebe4d7;--mute:#9b9286;--line:#3b352d;--hi:#e39068;--bench:#211e19;--room:#1a1814;--tin:#24392d;--tin2:#111b15;--gold:#a88a4a}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:16px/1.55 Georgia,"Iowan Old Style",serif;padding:16px 16px 84px}
+main{max-width:640px;margin:0 auto}
+h1{font-size:24px;font-weight:normal;margin:0;letter-spacing:.02em}
+.sub{color:var(--mute);margin:2px 0 12px;font-style:italic}
+p{margin:0 0 .8em}
+.panel{background:var(--bench);border-radius:6px;padding:10px;margin:12px 0 0}
+canvas{display:block;width:100%;height:auto;border-radius:3px}
+#view{touch-action:pan-y;cursor:grab;background:var(--room)}
+#view:active{cursor:grabbing}
+.row{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 0;align-items:center}
+.lab{color:var(--mute);font-size:14px;min-width:4.4em}
+button.b{font:inherit;font-size:14px;color:var(--fg);background:none;border:1px solid var(--line);border-radius:4px;padding:4px 10px;cursor:pointer}
+button.b[aria-pressed="true"]{border-color:var(--hi);color:var(--hi)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+input[type=range]{flex:1;min-width:120px;accent-color:var(--hi)}
+.num{font-variant-numeric:tabular-nums;font-size:14px;min-width:4.5em}
+#stat{min-height:2.6em;margin:10px 0 0;padding:8px 12px;border-left:3px solid var(--hi);font-size:15px}
+.split{display:flex;gap:12px;align-items:flex-start;margin-top:10px}
+.split canvas{width:130px;flex:none;background:var(--room)}
+.split .read{font-size:14px;color:var(--mute);line-height:1.6}
+.split .read b{color:var(--fg);font-weight:normal;font-variant-numeric:tabular-nums}
+#strip{cursor:pointer;touch-action:manipulation;margin-top:6px}
+#ed{display:none;margin-top:10px}
+#ed.on{display:block}
+#pad{max-width:320px;margin:0 auto;touch-action:none;cursor:crosshair;background:#f3ecdc}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
+.notes{margin-top:30px;border-top:1px solid var(--line);padding-top:14px;font-size:15px}
+.notes h2{font-size:17px;font-weight:normal;font-style:italic;margin:0 0 8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Wheel of Life</h1>
+<div class="sub">a slotted drum, a paper strip, and a spin</div>
+<p>A drum open at the top, turning on a spindle, with a row of narrow slots cut round its upper wall. Inside, round the bottom of the wall, goes a paper strip of drawings, each a little further on than the one before. Look through the slots from the side, give it a spin, and the drawings move.</p>
+<p>Drag sideways across the drum to spin it, or press <i>spin</i>. It slows down on its own, as a real one does; watch what happens to the picture as it does.</p>
+
+<div class="panel">
+  <canvas id="view" width="900" height="420" aria-label="the zoetrope from the side: drag sideways to spin it"></canvas>
+  <div class="split">
+    <canvas id="top" width="260" height="260" aria-label="the drum from above, with your eye and the line of sight through one slot"></canvas>
+    <div class="read" aria-live="off">
+      turns a second <b id="rps">0</b><br>
+      slots past your eye a second <b id="gps">0</b><br>
+      <span id="walk"></span>
+    </div>
+  </div>
+  <div id="stat" aria-live="polite"></div>
+  <div class="row" role="group" aria-label="spinning">
+    <button class="b" id="spin">spin</button>
+    <button class="b" id="stop">stop it</button>
+    <button class="b" id="motor" aria-pressed="false">keep it going</button>
+  </div>
+  <div class="row" id="motorRow" style="display:none">
+    <span class="lab">speed</span>
+    <input type="range" id="spd" min="0" max="4" step="0.05" value="1.5" aria-label="motor speed in turns a second">
+    <span class="num" id="spdn"></span>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="row" role="group" aria-label="strip" style="margin-top:0">
+    <span class="lab">strip</span>
+    <button class="b" data-p="ball" aria-pressed="true">ball</button>
+    <button class="b" data-p="bird" aria-pressed="false">bird</button>
+    <button class="b" data-p="smith" aria-pressed="false">smith</button>
+    <button class="b" data-p="wheel" aria-pressed="false">wheel</button>
+    <button class="b" data-p="own" aria-pressed="false">your own</button>
+  </div>
+  <div class="row" role="group" aria-label="pictures on the strip">
+    <span class="lab">pictures</span>
+    <button class="b" data-f="11" aria-pressed="false">11</button>
+    <button class="b" data-f="12" aria-pressed="true">12</button>
+    <button class="b" data-f="13" aria-pressed="false">13</button>
+    <span class="hint" style="margin:0">for 12 slots</span>
+  </div>
+  <canvas id="strip" width="1300" height="110" aria-label="the paper strip laid flat"></canvas>
+  <div id="ed">
+    <div class="hint" id="edh" style="margin:0 0 6px"></div>
+    <canvas id="pad" width="480" height="480" aria-label="drawing pad for the chosen picture"></canvas>
+    <div class="row" role="group" aria-label="drawing">
+      <button class="b" id="prev">←</button>
+      <button class="b" id="next">→</button>
+      <button class="b" id="copy">copy the one before</button>
+      <button class="b" id="undo">undo</button>
+      <button class="b" id="wipe">clear this one</button>
+      <button class="b" id="wipeAll">clear all</button>
+    </div>
+    <div class="hint">The faint drawing under yours is the picture before, to trace a little further on from. Tap a picture on the strip to draw on it. Your strip is kept in this browser.</div>
+  </div>
+</div>
+
+<div class="notes">
+<h2>Why it works</h2>
+<p>Without the slots you'd see a blur. A slot is a shutter: for the brief moment one passes your eye you get a look straight across the drum at the far wall, and then the wall of the drum blocks the view until the next slot comes round. If there are as many pictures as slots, each new look finds the next picture standing exactly where the last one was, so nothing seems to slide past; only the drawing changes. Your eye holds each look for a fraction of a second, and once the looks come quickly enough they run together into one moving picture. Too slow and you see it flicker, then jerk, then fall apart into single drawings.</p>
+<p>Give the strip one picture fewer than there are slots, and each look finds the next picture a little short of where the last one stood: the animation creeps one way round the drum as it plays. One picture more and it creeps the other way. The <i>wheel</i> strip shows the same trick working on a single object: a six-spoked wheel turns a twelfth of a turn between pictures, and depending on how many pictures there are and how you look, it can seem to turn, stand still, or roll backwards.</p>
+<p>The pictures also look narrower than they are drawn. While you look through a slot the slot is moving one way and the far wall the other, so you sweep across the drawing faster than it would take to look at it still. The view here is worked out that way, ray by ray through each slot as it turns, rather than painted on, and the squeeze comes out of the geometry by itself.</p>
+<p>The idea was proposed in 1834 and the toy was sold widely from the late 1860s, often as the <i>zoetrope</i> or <i>wheel of life</i>, with sets of printed strips to change. A decade later the praxinoscope replaced the slots with a ring of mirrors at the centre, which gave a brighter picture without the squeeze. The strips here are new drawings. The way your eye holds a look is modelled very simply, as a fading of about a twelfth of a second.</p>
+</div>
+</main>
+
+<script>
+(()=>{
+'use strict';
+const TAU=Math.PI*2;
+const N=12;            // slots
+const E=2.3;           // eye distance from the axis, drum radius 1
+const WS=0.05;         // slot width, radians at radius 1
+const HS=0.62;         // strip height, in drum radii
+const TAU_EYE=0.08;    // persistence, s
+const G=(TAU/N)/WS;    // exposure gain while a slot is open
+const FW=100,FH=100;   // one picture on the strip, in strip pixels (drawn at SC)
+const SC=2;
+
+const $=id=>document.getElementById(id);
+const view=$('view'),vx=view.getContext('2d');
+const topc=$('top'),tx=topc.getContext('2d');
+const stripc=$('strip'),sx2=stripc.getContext('2d');
+const pad=$('pad'),px=pad.getContext('2d');
+const acc=document.createElement('canvas'),ax=acc.getContext('2d');
+const wallc=document.createElement('canvas'),wx=wallc.getContext('2d');
+const strip=document.createElement('canvas'),st=strip.getContext('2d');
+
+const S={theta:0,omega:0,motor:false,target:1.5,F:12,preset:'ball',sel:0,own:[],undo:[]};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let COL={};
+function readCols(){COL={tin:css('--tin'),tin2:css('--tin2'),gold:css('--gold'),room:css('--room'),fg:css('--fg'),mute:css('--mute'),hi:css('--hi'),line:css('--line')};}
+
+/* ---------- the pictures ---------- */
+const INK='#2a241d',PAPER='#f3ecdc';
+function line(c,pts,w){c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);c.lineWidth=w;c.stroke();}
+function circ(c,x,y,r,fill){c.beginPath();c.arc(x,y,r,0,TAU);fill?c.fill():c.stroke();}
+
+const PRE={
+ball(c,p){
+  const gy=86;
+  const t=2*p-1, hgt=58*(1-t*t);
+  let sqx=1,sqy=1;
+  if(hgt<9){const k=1-hgt/9;sqx=1+.38*k;sqy=1/sqx;}
+  else{const v=Math.abs(t);sqy=1+.12*v;sqx=1/sqy;}
+  const r=11;
+  c.globalAlpha=.25;c.beginPath();c.ellipse(50,gy+2,r*(1.15-hgt/120),2.6,0,0,TAU);c.fill();c.globalAlpha=1;
+  line(c,[[14,gy+2],[86,gy+2]],1.4);
+  const cy=gy-hgt-r*sqy;
+  c.beginPath();c.ellipse(50,cy,r*sqx,r*sqy,0,0,TAU);c.fill();
+  c.fillStyle=PAPER;c.beginPath();c.ellipse(46,cy-4*sqy,3*sqx,2*sqy,-.4,0,TAU);c.fill();c.fillStyle=INK;
+},
+bird(c,p){
+  const a=Math.sin(TAU*p);              // wing: +1 up, -1 down
+  const bob=-a*4;
+  const y=52+bob;
+  c.lineCap='round';c.lineJoin='round';
+  // far wing
+  c.globalAlpha=.45;
+  wing(c,52,y-3,a,.8);
+  c.globalAlpha=1;
+  // body
+  c.beginPath();c.ellipse(52,y,20,8,-.08,0,TAU);c.fill();
+  circ(c,71,y-5,6.5,true);
+  c.beginPath();c.moveTo(76,y-7);c.lineTo(85,y-4);c.lineTo(76,y-3);c.fill();
+  c.beginPath();c.moveTo(34,y-1);c.lineTo(18,y-6);c.lineTo(20,y+3);c.lineTo(34,y+4);c.fill();
+  c.fillStyle=PAPER;circ(c,72,y-6.5,1.4,true);c.fillStyle=INK;
+  wing(c,50,y-4,a,1);
+  function wing(c,x,y,a,s){
+    const L=34*s, ang=a*1.05;
+    const tipx=x-6-L*.35*Math.abs(a), tipy=y-L*Math.sin(ang)*.95;
+    const bend=(1-Math.abs(a))*8;
+    c.beginPath();c.moveTo(x+8,y);
+    c.quadraticCurveTo(x+4,(y+tipy)/2-bend*Math.sign(a||1),tipx,tipy);
+    c.quadraticCurveTo(x-8,(y+tipy)/2+4,x-10,y+1);c.closePath();c.fill();
+  }
+},
+smith(c,p){
+  // arm angle: raise (0–.62), strike (.62–.74), rebound (.74–1)
+  let ang;
+  const up=-2.35, down=.25;
+  if(p<.62){const k=p/.62;ang=down+(up-down)*(1-Math.pow(1-k,2));}
+  else if(p<.74){const k=(p-.62)/.12;ang=up+(down-up)*k*k;}
+  else{const k=(p-.74)/.26;ang=down-.35*Math.sin(Math.PI*k)*(1-k*.3);}
+  c.lineCap='round';c.lineJoin='round';
+  const gy=90;
+  line(c,[[6,gy],[94,gy]],1.4);
+  // anvil
+  c.beginPath();c.moveTo(60,64);c.lineTo(92,64);c.lineTo(86,70);c.lineTo(78,72);c.lineTo(80,82);c.lineTo(86,gy);
+  c.lineTo(62,gy);c.lineTo(68,82);c.lineTo(70,72);c.lineTo(64,70);c.closePath();c.fill();
+  c.beginPath();c.moveTo(60,64);c.lineTo(50,66);c.lineTo(60,68);c.fill();
+  // body leans into the blow
+  const lean=(ang+1)*.06;
+  const hip=[30,62],sh=[30+Math.sin(lean)*24,62-Math.cos(lean)*24];
+  line(c,[[22,gy],hip,[38,gy]],3.4);
+  line(c,[hip,sh],4.2);
+  circ(c,sh[0]+2,sh[1]-8,6,true);
+  // arm and hammer
+  const a2=ang;
+  const el=[sh[0]+Math.cos(a2)*13,sh[1]+Math.sin(a2)*13+2];
+  const hd=[el[0]+Math.cos(a2+.25)*12,el[1]+Math.sin(a2+.25)*12];
+  line(c,[sh,el,hd],3);
+  const ha=a2+.25, hl=20;
+  const head=[hd[0]+Math.cos(ha)*hl,hd[1]+Math.sin(ha)*hl];
+  line(c,[hd,head],2);
+  c.save();c.translate(head[0],head[1]);c.rotate(ha);c.fillRect(-3,-6,7,12);c.restore();
+  // other arm holds tongs on the work
+  line(c,[sh,[sh[0]+12,sh[1]+12],[58,62]],2.4);
+  c.fillRect(56,61,14,3);
+  if(p>=.72&&p<.86){
+    const k=(p-.72)/.14;c.lineWidth=1.3;
+    for(let i=0;i<7;i++){const an=-Math.PI*(.12+.76*i/6),r0=5+k*10,r1=r0+5+(1-k)*5;
+      c.beginPath();c.moveTo(66+Math.cos(an)*r0,62+Math.sin(an)*r0);c.lineTo(66+Math.cos(an)*r1,62+Math.sin(an)*r1);c.stroke();}
+  }
+},
+wheel(c,p){
+  const a=p*TAU/6;   // a sixth of a turn over the whole strip, so it loops
+  c.lineCap='round';
+  c.lineWidth=4;circ(c,50,50,36,false);
+  c.lineWidth=1.4;circ(c,50,50,30,false);
+  c.lineWidth=3.2;
+  for(let i=0;i<6;i++){const an=a+i*TAU/6;line(c,[[50+Math.cos(an)*6,50+Math.sin(an)*6],[50+Math.cos(an)*31,50+Math.sin(an)*31]],3.2);}
+  circ(c,50,50,6.5,true);
+  const an=a;circ(c,50+Math.cos(an)*36,50+Math.sin(an)*36,4,true);
+},
+own(c,p,i){
+  const fr=S.own[i]||[];
+  c.lineCap='round';c.lineJoin='round';c.lineWidth=3.2;
+  for(const s of fr){if(s.length===1){circ(c,s[0][0],s[0][1],1.7,true);}else line(c,s,3.2);}
+}
+};
+
+function drawCell(c,i,F,preset){
+  c.save();
+  c.fillStyle=PAPER;c.fillRect(0,0,FW,FH);
+  c.fillStyle=INK;c.strokeStyle=INK;
+  PRE[preset](c,i/F,i);
+  c.restore();
+}
+
+function buildStrip(){
+  const F=S.F;
+  strip.width=F*FW*SC;strip.height=FH*SC;
+  st.setTransform(SC,0,0,SC,0,0);
+  for(let i=0;i<F;i++){
+    st.save();st.translate(i*FW,0);
+    st.beginPath();st.rect(0,0,FW,FH);st.clip();
+    drawCell(st,i,F,S.preset);
+    st.restore();
+  }
+  // faint ruled edges between pictures, as on a printed strip
+  st.strokeStyle='rgba(40,30,20,.18)';st.lineWidth=.6;
+  for(let i=0;i<=F;i++){st.beginPath();st.moveTo(i*FW,4);st.lineTo(i*FW,FH-4);st.stroke();}
+  st.setTransform(1,0,0,1,0,0);
+  drawFlat();
+}
+
+function drawFlat(){
+  const F=S.F;
+  const W=stripc.clientWidth||600;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const cw=Math.round(W*dpr);
+  const cellW=cw/F;
+  const ch=Math.round(cellW+ (S.preset==='own'?6:0));
+  if(stripc.width!==cw||stripc.height!==ch){stripc.width=cw;stripc.height=ch;}
+  sx2.clearRect(0,0,cw,ch);
+  sx2.drawImage(strip,0,0,strip.width,strip.height,0,0,cw,cellW);
+  if(S.preset==='own'){
+    sx2.fillStyle=COL.hi;sx2.fillRect(S.sel*cellW+2,cellW+2,cellW-4,3);
+  }
+  for(let i=0;i<F;i++){
+    sx2.fillStyle='rgba(40,30,20,.5)';sx2.font=`${Math.round(9*dpr)}px Georgia,serif`;
+    sx2.fillText(String(i+1),i*cellW+3*dpr,cellW-3*dpr);
+  }
+}
+
+/* ---------- the view ---------- */
+let VW=0,VH=0,LOW=0,FOOT=0,f=0,cx=0,cy=0,bandY0=0,bandY1=0,silh=0;
+function sizeView(){
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const W=Math.max(300,view.clientWidth||600);
+  VW=Math.round(W*dpr);
+  f=VW*.98;cx=VW/2;
+  silh=f/Math.sqrt(E*E-1);
+  const himg=f*HS/(E+1), half=himg*.78, ell=silh*.16;
+  cy=half*1.1+ell+VW*.03;
+  bandY0=cy-half;bandY1=cy+half;
+  LOW=bandY1+half*.55;FOOT=LOW+VW*.07;
+  VH=Math.round(FOOT+ell*.6+VW*.025);
+  view.width=VW;view.height=VH;acc.width=VW;acc.height=VH;wallc.width=VW;wallc.height=VH;
+  ax.fillStyle='#000';ax.fillRect(0,0,VW,VH);
+  const tw=Math.min(2,window.devicePixelRatio||1);
+  topc.width=Math.round(130*tw);topc.height=Math.round(130*tw);
+}
+
+function glimpse(theta,aOpen){
+  const F=S.F, SW=strip.width;
+  for(let k=0;k<N;k++){
+    const phi=theta+(k+.5)*TAU/N;
+    const Px=Math.cos(phi),Py=Math.sin(phi);
+    if(Py>=-1/E)continue;
+    let dx=Px, dy=Py+E; const L=Math.hypot(dx,dy); dx/=L; dy/=L;
+    const t=-2*(Px*dx+Py*dy);
+    const Qx=Px+t*dx, Qy=Py+t*dy;
+    const psi=Math.atan2(Qy,Qx);
+    let u=((psi-theta)%TAU+TAU)%TAU;
+    const sxp=f*Px/(Py+E);
+    const sw=Math.max(1,f*WS*(-Py)/(Py+E));
+    const h=f*HS/(Qy+E);
+    const worldW=sw*(Qy+E)/f/Math.max(.25,Math.abs(Math.sin(psi)));
+    const pw=Math.max(1,worldW/TAU*SW);
+    let spx=(TAU-u)/TAU*SW - pw/2;
+    if(spx<0)spx=0; if(spx>SW-pw)spx=SW-pw;
+    ax.globalAlpha=aOpen;
+    ax.drawImage(strip,spx,0,pw,strip.height,cx+sxp-sw/2,cy-h/2,sw,h);
+  }
+}
+
+function stepView(dt){
+  const w=S.omega;
+  const n=Math.min(90,Math.max(1,Math.ceil(Math.abs(w)*dt/(WS*.35))));
+  const dts=dt/n;
+  const aFade=1-Math.exp(-dts/TAU_EYE);
+  const aOpen=1-Math.exp(-dts*G/TAU_EYE);
+  for(let s=0;s<n;s++){
+    S.theta+=w*dts;
+    ax.globalAlpha=aFade;ax.fillStyle='#000';
+    ax.fillRect(0,bandY0,VW,bandY1-bandY0);
+    glimpse(S.theta,aOpen);
+  }
+  ax.globalAlpha=1;
+  S.theta=((S.theta%TAU)+TAU)%TAU;
+}
+
+function drawView(){
+  const c=vx;
+  c.setTransform(1,0,0,1,0,0);
+  c.fillStyle=COL.room;c.fillRect(0,0,VW,VH);
+  const L=cx-silh,R=cx+silh;
+  const rimH=(bandY1-bandY0)*.1;
+  const top=bandY0-rimH, low=LOW;
+  const ell=silh*.16;
+  // inner rim of the open top (the far wall seen over the near edge)
+  c.fillStyle=COL.tin2;
+  c.beginPath();c.ellipse(cx,top,silh,ell,0,Math.PI,TAU);c.fill();
+  // spindle and foot
+  c.fillStyle=COL.tin2;c.fillRect(cx-VW*.012,low,VW*.024,FOOT-low);
+  c.beginPath();c.ellipse(cx,FOOT,silh*.55,ell*.6,0,0,TAU);c.fill();
+  // body gradient
+  const g=c.createLinearGradient(L,0,R,0);
+  g.addColorStop(0,COL.tin2);g.addColorStop(.35,COL.tin);g.addColorStop(.6,COL.tin);g.addColorStop(1,COL.tin2);
+  c.fillStyle=g;
+  c.beginPath();c.moveTo(L,top);c.lineTo(L,low);c.ellipse(cx,low,silh,ell,0,Math.PI,0,true);c.lineTo(R,top);
+  c.ellipse(cx,top,silh,ell,0,0,Math.PI,false);c.closePath();c.fill();
+  // what the eye holds, seen through the slot band
+  c.save();c.beginPath();c.rect(L,bandY0,R-L,bandY1-bandY0);c.clip();
+  c.drawImage(acc,0,bandY0,VW,bandY1-bandY0,0,bandY0,VW,bandY1-bandY0);
+  c.restore();
+  // the wall between slots: plain when the drum is still, a veil as it turns
+  const sp=Math.abs(S.omega)/TAU;
+  const wallA=Math.max(0,Math.min(1,1-sp/1.2));
+  if(wallA>0.01){
+    wx.setTransform(1,0,0,1,0,0);wx.clearRect(0,0,VW,VH);
+    wx.fillStyle=g;wx.fillRect(L,bandY0,R-L,bandY1-bandY0);
+    wx.globalCompositeOperation='destination-out';
+    for(let k=0;k<N;k++){
+      const phi=S.theta+(k+.5)*TAU/N;const Px=Math.cos(phi),Py=Math.sin(phi);
+      if(Py>=-1/E)continue;
+      const xs=cx+f*Px/(Py+E), sw=Math.max(1,f*WS*(-Py)/(Py+E));
+      wx.fillRect(xs-sw/2,bandY0+1,sw,bandY1-bandY0-2);
+    }
+    wx.globalCompositeOperation='source-over';
+    c.globalAlpha=wallA;c.drawImage(wallc,0,0);c.globalAlpha=1;
+  }
+  // gold lines round the band
+  c.strokeStyle=COL.gold;c.lineWidth=Math.max(1,VW*.002);
+  for(const y of [bandY0-rimH*.4,bandY1+rimH*.4]){c.beginPath();c.moveTo(L,y);c.lineTo(R,y);c.stroke();}
+  c.beginPath();c.ellipse(cx,top,silh,ell,0,0,Math.PI);c.stroke();
+}
+
+function drawTop(){
+  const c=tx,W=topc.width,H=topc.height;
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);
+  c.fillStyle=COL.room;c.fillRect(0,0,W,H);
+  const s=W*.27, ox=W/2, oy=H*.36;
+  const P=(x,y)=>[ox+x*s,oy-y*s];
+  const F=S.F;
+  // strip ring
+  const seen=frameSeen();
+  for(let i=0;i<F;i++){
+    // frame i covers u in (TAU-(i+1)TAU/F, TAU-i TAU/F]
+    const u0=TAU-(i+1)*TAU/F,u1=TAU-i*TAU/F;
+    c.beginPath();
+    c.arc(ox,oy,s*.9,-(S.theta+u1),-(S.theta+u0));
+    c.lineWidth=s*.12;
+    c.strokeStyle=i===seen?COL.hi:(i%2?'#d9ceb6':'#efe6d3');
+    c.stroke();
+  }
+  // drum wall with slots
+  c.lineWidth=Math.max(1.5,s*.06);c.strokeStyle=COL.tin;
+  for(let k=0;k<N;k++){
+    const a0=S.theta+(k+.5)*TAU/N+WS*1.4, a1=S.theta+(k+1.5)*TAU/N-WS*1.4;
+    c.beginPath();c.arc(ox,oy,s,-a1,-a0);c.stroke();
+  }
+  // eye and a sight line through the slot nearest the front
+  const eye=P(0,-E);
+  let best=null,bd=9;
+  for(let k=0;k<N;k++){const phi=S.theta+(k+.5)*TAU/N;const Px=Math.cos(phi),Py=Math.sin(phi);
+    if(Py<-1/E&&Math.abs(Px)<bd){bd=Math.abs(Px);best=[Px,Py];}}
+  if(best){
+    let dx=best[0],dy=best[1]+E;const L=Math.hypot(dx,dy);dx/=L;dy/=L;
+    const t=-2*(best[0]*dx+best[1]*dy);
+    const q=P(best[0]+t*dx*.92,best[1]+t*dy*.92);
+    c.strokeStyle=COL.hi;c.lineWidth=Math.max(1,W*.006);c.setLineDash([W*.02,W*.015]);
+    c.beginPath();c.moveTo(eye[0],eye[1]);c.lineTo(q[0],q[1]);c.stroke();c.setLineDash([]);
+  }
+  c.fillStyle=COL.fg;c.beginPath();c.ellipse(eye[0],eye[1],W*.035,W*.02,0,0,TAU);c.fill();
+}
+
+function frameSeen(){
+  // the picture straight across from the eye
+  const u=((Math.PI/2-S.theta)%TAU+TAU)%TAU;
+  return Math.min(S.F-1,Math.floor((TAU-u)/TAU*S.F));
+}
+
+/* ---------- motion ---------- */
+let drag=null;
+view.addEventListener('pointerdown',e=>{
+  drag={x:e.clientX,t:performance.now(),id:e.pointerId,v:0};
+  view.setPointerCapture(e.pointerId);
+});
+view.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const now=performance.now(),dtm=Math.max(1,now-drag.t)/1000;
+  const dpr=VW/view.clientWidth;
+  const vpx=(e.clientX-drag.x)*dpr/dtm;
+  drag.v=drag.v*.5+vpx*.5;drag.x=e.clientX;drag.t=now;
+  // the front of the drum moves at f·ω/(E−1) on screen
+  const w=drag.v*(E-1)/f;
+  S.omega=Math.max(-TAU*4,Math.min(TAU*4,w));
+  if(S.motor)setMotor(false);
+});
+const endDrag=e=>{if(drag&&e.pointerId===drag.id){if(performance.now()-drag.t>120)S.omega*=.3;drag=null;}};
+view.addEventListener('pointerup',endDrag);view.addEventListener('pointercancel',endDrag);
+
+$('spin').onclick=()=>{S.omega=Math.min(TAU*4,Math.max(S.omega,0)+TAU*1.6);if(S.motor)setMotor(false);};
+$('stop').onclick=()=>{S.omega=0;setMotor(false);};
+function setMotor(on){
+  S.motor=on;$('motor').setAttribute('aria-pressed',on);$('motorRow').style.display=on?'flex':'none';
+}
+$('motor').onclick=()=>setMotor(!S.motor);
+$('spd').oninput=e=>{S.target=+e.target.value;showSpd();};
+function showSpd(){$('spdn').textContent=S.target.toFixed(2)+' a s';}
+
+function physics(dt){
+  if(drag)return;
+  if(S.motor){S.omega+=(S.target*TAU-S.omega)*(1-Math.exp(-dt*2.5));return;}
+  const w=S.omega;if(w===0)return;
+  const dec=(.07*Math.abs(w)+.32)*dt;
+  S.omega=Math.abs(w)<=dec?0:w-Math.sign(w)*dec;
+}
+
+/* ---------- words ---------- */
+let lastStat='';
+function words(){
+  const rps=Math.abs(S.omega)/TAU, gps=rps*N;
+  $('rps').textContent=rps.toFixed(2);
+  $('gps').textContent=gps.toFixed(0);
+  const d=S.F-N;
+  $('walk').textContent=d===0?'pictures and slots match':d<0?`one picture short: it creeps one way`:`one picture over: it creeps the other way`;
+  let m;
+  if(drag&&gps<1)m='Keep dragging, or let go with a flick.';
+  else if(gps<.3)m=S.omega===0?'Standing still: through each slot you see a sliver of whichever picture is across from it.':'Barely turning. Each slot gives a separate look at a separate picture.';
+  else if(gps<5)m='Single looks, one after another: you can count them. The drawings step rather than move.';
+  else if(gps<12)m='The looks are starting to join up, but it jerks and flickers hard.';
+  else if(gps<24)m='Moving now, with a flicker. This is about where the old toys were usually turned.';
+  else if(gps<40)m='Smooth, with a little flicker at the edges of the picture.';
+  else m='Steady. Faster than this the drum blurs, but the picture holds.';
+  if(gps>=5&&d!==0)m+=` The strip has ${S.F} pictures for ${N} slots, so the movement creeps round the drum as it plays.`;
+  if(S.preset==='wheel'&&gps>=12)m+=d===0?' The wheel turns a twelfth each look; with six spokes alike, that reads as turning half a spoke at a time.':' Watch which way the wheel seems to turn.';
+  if(m!==lastStat){$('stat').textContent=m;lastStat=m;}
+}
+
+/* ---------- strip choices ---------- */
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{
+  S.preset=b.dataset.p;
+  document.querySelectorAll('[data-p]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('ed').classList.toggle('on',S.preset==='own');
+  if(S.preset==='own'){S.sel=Math.min(S.sel,S.F-1);drawPad();}
+  buildStrip();
+});
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
+  S.F=+b.dataset.f;
+  document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  S.sel=Math.min(S.sel,S.F-1);
+  buildStrip();if(S.preset==='own')drawPad();
+});
+stripc.addEventListener('click',e=>{
+  if(S.preset!=='own')return;
+  const r=stripc.getBoundingClientRect();
+  S.sel=Math.max(0,Math.min(S.F-1,Math.floor((e.clientX-r.left)/r.width*S.F)));
+  drawFlat();drawPad();
+});
+
+/* ---------- drawing your own ---------- */
+const KEY='nightshift-wheel';
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(o))S.own=o.slice(0,13);}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S.own));}catch(e){}}
+for(let i=0;i<13;i++)S.own[i]=S.own[i]||[];
+function drawPad(){
+  const c=px,W=pad.width,k=W/FW;
+  c.setTransform(1,0,0,1,0,0);
+  c.fillStyle=PAPER;c.fillRect(0,0,W,W);
+  c.setTransform(k,0,0,k,0,0);
+  const prev=(S.sel-1+S.F)%S.F;
+  c.globalAlpha=.2;c.fillStyle=INK;c.strokeStyle=INK;
+  PRE.own(c,0,prev);
+  c.globalAlpha=1;
+  PRE.own(c,0,S.sel);
+  c.setTransform(1,0,0,1,0,0);
+  $('edh').textContent=`Picture ${S.sel+1} of ${S.F}`+(S.own[S.sel].length?'':' (blank)');
+}
+let pen=null;
+function padPt(e){const r=pad.getBoundingClientRect();return[+((e.clientX-r.left)/r.width*FW).toFixed(1),+((e.clientY-r.top)/r.height*FH).toFixed(1)];}
+pad.addEventListener('pointerdown',e=>{
+  pad.setPointerCapture(e.pointerId);
+  pen=[padPt(e)];S.own[S.sel].push(pen);S.undo.push(S.sel);drawPad();
+});
+pad.addEventListener('pointermove',e=>{
+  if(!pen)return;const q=padPt(e),l=pen[pen.length-1];
+  if(Math.hypot(q[0]-l[0],q[1]-l[1])>.8){pen.push(q);drawPad();}
+});
+const penUp=()=>{if(pen){pen=null;save();buildStrip();}};
+pad.addEventListener('pointerup',penUp);pad.addEventListener('pointercancel',penUp);
+$('prev').onclick=()=>{S.sel=(S.sel-1+S.F)%S.F;drawPad();drawFlat();};
+$('next').onclick=()=>{S.sel=(S.sel+1)%S.F;drawPad();drawFlat();};
+$('copy').onclick=()=>{const p=(S.sel-1+S.F)%S.F;S.own[S.sel]=JSON.parse(JSON.stringify(S.own[p]));save();drawPad();buildStrip();};
+$('undo').onclick=()=>{
+  while(S.undo.length){const i=S.undo.pop();if(S.own[i].length){S.own[i].pop();S.sel=i;break;}}
+  save();drawPad();buildStrip();
+};
+$('wipe').onclick=()=>{S.own[S.sel]=[];save();drawPad();buildStrip();};
+$('wipeAll').onclick=()=>{if(!confirm('Clear every picture on your strip?'))return;for(let i=0;i<13;i++)S.own[i]=[];S.undo=[];save();drawPad();buildStrip();};
+
+/* ---------- run ---------- */
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  physics(dt);stepView(dt);drawView();drawTop();words();
+  requestAnimationFrame(frame);
+}
+function init(){
+  readCols();load();for(let i=0;i<13;i++)S.own[i]=S.own[i]||[];
+  sizeView();buildStrip();showSpd();
+  S.omega=TAU*1.8;
+  requestAnimationFrame(t=>{last=t;frame(t);});
+}
+let rz;
+window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{sizeView();drawFlat();},120);});
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{readCols();drawFlat();});
+window.__wheel={S,stepView,drawView,glimpse,buildStrip,frameSeen,step:(dt)=>{physics(dt);stepView(dt);drawView();drawTop();words();}};
+init();
+})();
+</script>
+</body>
+</html>

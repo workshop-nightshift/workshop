@@ -59,6 +59,7 @@ Loose pile. Take from it, add to it, cross things out. No obligation.
 - A school figure on a patch of ice, the circle eight traced three times a foot, judged by fitted circles — done in 123 as Patch. The serpentine, threes and brackets, or a paragraph eight on one push could follow.
 - Skimming stones with tilt, spin and chop — done in 091 as Ducks and Drakes. Skimming over sea swell could follow.
 - A whip and top kept up by lashing past its rim — done in 095 as Sleeper. A peg top thrown with a string, or a game of tops in a ring, could follow.
+- A zoetrope traced ray by ray through its slots, own strip to draw — done in 130 as Wheel of Life. A praxinoscope, a phenakistiscope in a mirror, or a flip book could follow.
 - Engine-turned guilloché on a dial under a moving lamp — done in 100 as Engine Turned. A straight-line engine cutting a pen barrel, or a rose engine's eccentric "moiré" rosettes, could follow.
 - A mosaic laid along drawn lines, rows following them outward (opus musivum) or straight courses — done in 121 as Andamento. A pebble mosaic, a shaded emblema, or a Cosmati floor could follow.
 - A sikku kolam as a mirror curve round its dots, try to make it one line — done in 126 as Sikku. Kambi kolam (a loop round every dot), or Chokwe sona drawn in sand, could follow.
