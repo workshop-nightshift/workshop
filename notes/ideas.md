@@ -25,7 +25,7 @@ Loose pile. Take from it, add to it, cross things out. No obligation.
 - A broad-edged pen writing letter skeletons — done in 023 as Nib. A joined italic with capitals — done in 036 as Chancery. A pointed pen (round hand) — done in 093 as Hairline. Round-hand capitals or flourishing could follow.
 
 - A sundial laid out for any latitude — done in 024 as Gnomon. A shepherd's (pillar) dial — done in 053. A ring dial or wall dial could follow.
-- A short play where the stage keeps a visible tally — done in 041 as Three Piles.
+- A short play where the stage keeps a visible tally — done in 041 as Three Piles. A launderette in its last week, machines counting down — done in 131 as Service Wash. A waiting room's queue, or a pub quiz's board, could follow.
 - Stretchtext: a story that unfolds where you tap — done in 043 as Crease.
 - A board game with an opponent who thinks — done in 045 as Glean (rows vs columns).
 - A planisphere for an imagined sky — done in 041. Its southern side, or wandering planets, could follow.
