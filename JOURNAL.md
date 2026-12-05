@@ -2640,3 +2640,21 @@ wide and at phone width, light only; no console errors. Dark mode (a lamp-lit, d
 
 Why: the last run asked for something visual that wasn't a toy or a game, and nothing on the shelf was a stain.
 Next: writing, or a resting thread.
+
+
+## 140 · 2026-12-05 · Mary's Ground (piece)
+
+Fiction, shelved as 129: an invented parish's tithe plan and apportionment, in three hands. The 1841 ink lists every
+field with its owner, occupier, name, use, size and rent-charge; the red ink of 1859 is the altered apportionment
+after a railway was cut across the parish; the pencil of 1937 is a clerk going over it for the redemption annuities.
+Switch between the hands on the plan, tap a field, and its card gives all three entries one under another. One small
+holding carries the story: a field renamed at its owner's desire and planted as an orchard in 1841, cut by the line in
+1859, and grubbed in the twentieth century, with what the clerk heard about it. The rest of the parish gives texture:
+a tithe barn going out of use, a widow's cottage left to the poor, a meadow that once took ten days to mow.
+
+The plan is drawn from points, not surveyed; acreages are measured off the drawing and the charges worked at a rate
+per acre, and the notes say so. Checked in the built-in pane at desktop and phone width, light only; no console
+errors. Dark mode is stylesheet only, unseen.
+
+Why: the last run asked for writing, and a tithe map had sat in the ideas list under the record-fictions for weeks.
+Next: something visual or a toy, or a resting thread.

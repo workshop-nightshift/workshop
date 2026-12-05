@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mary's Ground</title>
+<style>
+:root{
+  --bg:#e8e1d0;--paper:#f6f0e1;--paper2:#efe7d3;--ink:#2a241c;--mute:#71675a;--rule:#d3c8b0;
+  --red:#b0342a;--pencil:#6c6a66;--sel:#1f5f8c;--selfill:rgba(31,95,140,.16);
+  --arable:#f3e9cf;--pasture:#dde5c4;--meadow:#cfdcb2;--wood:#c4d3a8;--rough:#e4e1c2;--water:#7fa6bf;
+  --bld:#c0463a;--hedge:#5d5444;--road:#efe6cf
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#171512;--paper:#23201b;--paper2:#2a2620;--ink:#e6dece;--mute:#a1978a;--rule:#3c372e;
+  --red:#ec7c68;--pencil:#a9a59c;--sel:#7fb6dd;--selfill:rgba(127,182,221,.18);
+  --arable:#2b271f;--pasture:#283020;--meadow:#25301d;--wood:#202b1b;--rough:#2c2b22;--water:#5b88a3;
+  --bld:#d06a5c;--hedge:#8c826f;--road:#2e2a22
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.5 Georgia,"Iowan Old Style","Times New Roman",serif;padding:16px 14px 80px}
+button{font:inherit;color:inherit}
+.wrap{max-width:900px;margin:0 auto}
+header h1{font-weight:normal;font-size:1.6rem;letter-spacing:.03em;margin:4px 0 2px}
+header p{margin:0 0 14px;color:var(--mute);font-size:.93rem;max-width:640px}
+.sheet{background:var(--paper);border:1px solid var(--rule);border-radius:3px;box-shadow:0 10px 30px rgba(0,0,0,.13);padding:14px 14px 18px}
+.cart{text-align:center;font-variant:small-caps;letter-spacing:.12em;font-size:.92rem;margin:2px 0 8px;line-height:1.35}
+.cart b{display:block;font-weight:normal;font-size:1.25rem;letter-spacing:.18em}
+.cart i{font-variant:normal;letter-spacing:0;color:var(--mute);font-size:.85rem}
+.layers{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0 10px}
+.layers button{background:var(--paper2);border:1px solid var(--rule);border-radius:16px;padding:4px 12px;font-size:.88rem;cursor:pointer}
+.layers button[aria-pressed=true]{border-color:var(--ink);background:var(--paper)}
+.layers .y1{color:var(--red)} .layers .y2{color:var(--pencil);font-family:"Bradley Hand","Segoe Print","Comic Sans MS",cursive}
+.mapbox{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;border:1px solid var(--rule);background:var(--paper2)}
+.mapbox svg{display:block;width:100%;min-width:680px;height:auto;touch-action:manipulation}
+.plot{stroke:var(--hedge);stroke-width:1.1;cursor:pointer;stroke-linejoin:round}
+.plot:hover{stroke-width:2}
+.plot.sel{stroke:var(--sel);stroke-width:3}
+.selover{fill:var(--selfill);pointer-events:none}
+.num{font:13px Georgia,serif;fill:var(--ink);text-anchor:middle;pointer-events:none;dominant-baseline:central}
+.num.s{font-size:10px}
+.num.r{fill:var(--red);font-size:10px;font-style:italic}
+.pen{font:15px "Bradley Hand","Segoe Print","Comic Sans MS",cursive;fill:var(--pencil);pointer-events:none}
+.hint{font-size:.82rem;color:var(--mute);margin:6px 2px 0}
+.card{margin:14px 0 4px;border-top:1px solid var(--rule);padding-top:12px;min-height:7em}
+.card h2{font-weight:normal;font-size:1.2rem;margin:0 0 8px}
+.card h2 small{color:var(--mute);font-size:.8rem}
+.entry{display:grid;grid-template-columns:3.6em 1fr;gap:2px 10px;margin:0 0 9px;align-items:baseline}
+.entry .yr{font-size:.82rem;color:var(--mute);font-variant:small-caps;letter-spacing:.06em}
+.entry .tx{font-size:.98rem}
+.entry.dim{opacity:.45}
+.h0{color:var(--ink)}
+.h1{color:var(--red)}
+.h2{color:var(--pencil);font-family:"Bradley Hand","Segoe Print","Comic Sans MS",cursive}
+.cardnav{display:flex;gap:8px;margin-top:6px}
+.cardnav button{background:none;border:1px solid var(--rule);border-radius:4px;padding:2px 10px;cursor:pointer;font-size:.85rem}
+.empty{color:var(--mute);font-style:italic}
+h3.tab{font-weight:normal;text-align:center;font-variant:small-caps;letter-spacing:.14em;font-size:1rem;margin:22px 0 4px}
+.tabnote{text-align:center;font-size:.85rem;color:var(--mute);margin:0 0 10px}
+.grp{border-top:1px solid var(--rule);padding:6px 0 4px}
+.owner{font-size:.95rem;font-variant:small-caps;letter-spacing:.05em;margin:2px 0 4px}
+.cols{display:grid;grid-template-columns:1.25fr .45fr 1.7fr 1fr .85fr .85fr;gap:0 10px;font-size:.72rem;color:var(--mute);
+  text-transform:uppercase;letter-spacing:.06em;padding:0 4px 4px;border-bottom:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:1.25fr .45fr 1.7fr 1fr .85fr .85fr;gap:0 10px;font-size:.9rem;padding:3px 4px;cursor:pointer;border-radius:3px}
+.row:hover{background:var(--paper2)}
+.row.sel{background:var(--selfill)}
+.row .q,.row .m{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .rem{grid-column:2 / -1;font-size:.86rem;font-style:italic;padding:1px 0 2px}
+.row .rem.h2{font-style:normal}
+.tot{display:grid;grid-template-columns:1.25fr .45fr 1.7fr 1fr .85fr .85fr;gap:0 10px;font-size:.85rem;padding:2px 4px;color:var(--mute)}
+.tot .q,.tot .m{text-align:right;border-top:1px solid var(--rule);font-variant-numeric:tabular-nums;white-space:nowrap}
+.grand{margin-top:8px;border-top:2px solid var(--rule)}
+.strike{text-decoration:line-through;text-decoration-color:var(--red)}
+.notes{max-width:640px;margin:28px auto 0;font-size:.95rem}
+.notes h3{font-weight:normal;font-variant:small-caps;letter-spacing:.1em;font-size:1rem;margin:18px 0 4px}
+.notes p{margin:0 0 10px}
+@media (max-width:640px){
+  body{padding:12px 10px 80px}
+  .sheet{padding:10px 8px 14px}
+  .cols{display:none}
+  .row,.tot{grid-template-columns:2.4em 1fr auto;gap:0 8px}
+  .row .o{grid-column:2 / -1;grid-row:2;font-size:.82rem;color:var(--mute)}
+  .row .n{grid-column:1;grid-row:1}
+  .row .nm{grid-column:2;grid-row:1}
+  .row .c{grid-column:2;grid-row:3;font-size:.82rem;color:var(--mute)}
+  .row .q{grid-column:3;grid-row:1}
+  .row .m{grid-column:3;grid-row:3;font-size:.82rem}
+  .row .rem{grid-column:2 / -1;grid-row:var(--r)}
+  .tot .o,.tot .n,.tot .c{display:none}
+  .tot .nm{grid-column:1 / 3}
+  .entry{grid-template-columns:3.1em 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Mary's Ground</h1>
+  <p>The tithe plan and apportionment of a small parish, written out in 1841, altered in red when the railway came through in 1859, and gone over in pencil by a clerk in 1937. Tap a field on the plan, or a line of the apportionment, to read what each hand wrote about it.</p>
+</header>
+
+<div class="sheet">
+  <div class="cart"><b>Plan of the Parish of Hollins Parva</b>in the County of ——— &nbsp;·&nbsp; 1841<br><i id="sub">as apportioned for the commutation of tithes</i></div>
+  <div class="layers" role="group" aria-label="Which hand">
+    <button data-l="0" class="y0">1841 · ink</button>
+    <button data-l="1" class="y1">1859 · red ink</button>
+    <button data-l="2" class="y2">1937 · pencil</button>
+  </div>
+  <div class="mapbox" id="mapbox"><svg id="map" viewBox="0 0 1000 700" aria-label="Tithe plan of the parish, fields numbered"></svg></div>
+  <div class="hint" id="hint">Numbers on the plan refer to the apportionment below.</div>
+  <div class="card" id="card"></div>
+
+  <h3 class="tab" id="tabhead">Apportionment</h3>
+  <div class="tabnote" id="tabnote"></div>
+  <div class="cols"><span>Occupiers</span><span>No.</span><span>Name and description</span><span>Cultivation</span><span style="text-align:right">A. R. P.</span><span style="text-align:right" id="mhead">£ s. d.</span></div>
+  <div id="table"></div>
+</div>
+
+<div class="notes">
+  <h3>About tithe maps</h3>
+  <p>For centuries a tenth of a parish's yearly produce was owed to the church: every tenth sheaf, lamb and pail of milk, gathered into a tithe barn. The Tithe Commutation Act of 1836 turned that into a money payment, a rent-charge, fixed field by field. To do it, almost every parish in England and Wales was surveyed. The result was a plan with each piece of land numbered, and an apportionment listing every number with its owner, occupier, name, state of cultivation, size and charge.</p>
+  <p>They were made once, around 1840, and are often the first time anyone wrote down the name of every field. Where land changed shape afterwards, by a railway, a reservoir, a sale cut into lots, an altered apportionment was drawn up, often in red. The Tithe Act of 1936 ended the rent-charge and put redemption annuities in its place, payable for sixty years; they were ended early, in 1977. Copies were annotated for each of these, so the documents carry several hands.</p>
+  <p>Field names are their own record. A field takes a name from its shape, its soil, its use, a person, a story. Some say what they cost to work: Starveacre, Hungry Hill. Ten Days' Math was a meadow it took ten days to mow. Many fields called Nine Acres are not.</p>
+  <h3>About this one</h3>
+  <p>The parish, its people and its railway are invented, and so is the plan, drawn from points rather than surveyed. Acreages are measured off the drawing; the charges are worked at a rate per acre for each kind of land, as a valuer would, and the annuities at a little under the charge. The order of the columns follows the printed forms.</p>
+</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const LAYER_NAMES=["1841","1859","1937"];
+const O={
+  AV:"Sir George Avenell, Bart.",RE:"The Rev. Henry Coldwell, Rector",TP:"Thomas Pearce",AS:"Ann Sallis, widow",
+  PL:"Trustees of the Poor's Land",JM:"John Merrick",CW:"The Rector and Churchwardens",RC:"The Mid-Vale Railway Company"
+};
+// n, x, y, name, cultivation, owner, occupier, remark, 1859 changes, 1937 changes
+const RAW=[
+ [1,110,140,"Gallows Piece","arable","AV","William Bunce","",{},{}],
+ [2,215,105,"Upper Breach","arable","AV","William Bunce","",{},{}],
+ [3,150,235,"Hungry Hill","rough","AV","William Bunce","",{},{rem:"Gone back to gorse."}],
+ [4,275,205,"Long Furlong","arable","AV","William Bunce","Lies in the old strips; ridges plain.",{},{}],
+ [5,335,115,"Cuckoo Pen","wood","AV","In hand","",{},{cult:"rough",rem:"Felled 1917. Scrub."}],
+ [6,392,172,"Brook Meadow","meadow","AV","Joseph Lowe","",{},{}],
+ [7,445,88,"Spring Close","pasture","AV","Joseph Lowe","",{},{}],
+ [8,520,150,"Bean Furlong","arable","AV","Joseph Lowe","",{},{}],
+ [9,622,108,"Windmill Field","arable","AV","Joseph Lowe","Site of the old windmill.",{},{}],
+ [10,722,88,"Ox Leys","pasture","AV","Joseph Lowe","",{},{}],
+ [11,825,128,"Starveacre","arable","AV","Joseph Lowe","",{},{cult:"pasture",rem:"Laid down to grass."}],
+ [12,882,245,"Far Ground","arable","AV","Joseph Lowe","",{},{}],
+ [13,765,208,"Middle Field","arable","AV","Joseph Lowe","",{},{}],
+ [14,664,222,"Hill Farm, house, yards and Home Close","house","AV","Joseph Lowe","",{},{}],
+ [15,585,255,"Tithe Barn Close","pasture","RE","Himself","Tithe barn upon this close, of no further use.",{},{rem:"Barn taken down 1890. Footings in the grass."}],
+ [16,482,238,"Glebe Piece","glebe","RE","Himself","Glebe. Tithes merged.",{},{}],
+ [17,468,318,"Water corn mill, pond and Mill Holme","house","JM","Himself","",{owner:"The executors of John Merrick"},{owner:"H. Merrick",occ:"Himself",rem:"Mill not worked since 1911. Pond filled in."}],
+ [18,522,298,"Rectory house, garden and paddock","glebe","RE","Himself","",{},{owner:"Mrs E. Steel",occ:"Herself",name:"The Old Rectory",cult:"house",rem:"Sold 1931."}],
+ [19,562,318,"Church, churchyard and Church Walk","exempt","CW","—","Exempt.",{},{}],
+ [20,606,338,"Cottages, gardens and Row Close","house","AV","James Tidd and others","",{},{}],
+ [21,512,352,"Cottage, garden and close","house","AS","Herself","",{owner:"PL",occ:"Sarah Cope",rem:"Devised to the Trustees for the poor of the parish by the will of Ann Sallis, widow, proved 1847."},{occ:"A. Cope"}],
+ [22,552,368,"The Pightle","pasture","AS","Herself","Keeps one cow.",{owner:"PL",occ:"Sarah Cope",rem:"Ditto."},{occ:"Allotment holders",cult:"garden",rem:"In allotments."}],
+ [23,592,380,"Pound Close","pasture","AV","Richard Hale","The parish pound stands in the corner.",{rem:"Pound removed to the green."},{}],
+ [24,642,375,"Smith's shop, yard and paddock","house","AV","Richard Hale","",{},{occ:"F. Hale",name:"Motor garage, yard and paddock"}],
+ [25,688,328,"Poor's Piece","pasture","PL","The overseers","Let for the benefit of the poor.",{},{occ:"Allotment holders",cult:"garden",rem:"In allotments."}],
+ [26,200,330,"Manor Farm, house, yards and Home Close","house","AV","William Bunce","",{},{}],
+ [27,108,330,"Ten Days' Math","meadow","AV","William Bunce","",{},{rem:"Mown now in a day."}],
+ [28,92,445,"Lammas Mead","meadow","AV","William Bunce","Lammas land, open to the parish after the first of August.",{},{rem:"Lammas rights not used within memory."}],
+ [29,296,378,"Hither Close","pasture","TP","Himself","",{owner:"Mary Pearce, spinster",occ:"Herself"},{}],
+ [30,385,388,"House, barn, garden and paddock","house","TP","Himself","",{owner:"Mary Pearce, spinster",occ:"Herself",rem:"Thomas Pearce died 1857."},{name:"Pearce's Farm, house and buildings",rem:"House let since old Mrs Lowe died."}],
+ [31,330,456,"Mary's Ground, late Nether Close","orchard","TP","Himself","So named at the owner's desire. Young orchard, planted this year; the trees not yet in bearing.",{owner:"Mary Pearce, spinster",occ:"Herself",name:"Mary's Ground",rem:"Now in full bearing."},{name:"Station Orchard",cult:"pasture",rem:"Orchard grubbed 1928 but for the old trees along the line. Called Mary's Ground by the old people."}],
+ [32,250,482,"Long Ground","arable","TP","Himself","",{owner:"Mary Pearce, spinster",occ:"Herself"},{}],
+ [33,160,565,"Withy Bed","osier","AV","William Bunce","",{},{}],
+ [34,300,585,"Clay Pits","rough","AV","William Bunce","Brick clay dug here formerly.",{},{}],
+ [35,420,565,"Brook Leasow","meadow","AV","Joseph Lowe","",{},{}],
+ [36,452,470,"Holme Meadow","meadow","AV","Joseph Lowe","Floods most winters.",{},{}],
+ [37,540,452,"Picked Close","arable","AV","Joseph Lowe","",{},{}],
+ [38,562,565,"Great South Field","arable","AV","Joseph Lowe","",{},{}],
+ [39,652,472,"Barley Close","arable","AV","Joseph Lowe","",{},{}],
+ [40,682,602,"Sedge Moor","rough","AV","Joseph Lowe","",{},{rem:"Drained 1919."}],
+ [41,768,522,"Fox Covert","wood","AV","In hand","",{},{}],
+ [42,785,405,"Hollow Field","arable","AV","Joseph Lowe","",{},{}],
+ [43,872,382,"Broad Ground","arable","AV","Joseph Lowe","",{},{}],
+ [44,878,552,"Nine Acres","arable","AV","Joseph Lowe","",{},{rem:"Never nine acres."}],
+ [45,725,288,"Gospel Oak Close","pasture","AV","Joseph Lowe","The parish bounds are read at the oak.",{},{rem:"Oak still standing."}]
+];
+// later owners for whole estates
+const BUNCE=[1,2,3,4,5,26,27,28,33,34];
+const HILL=[6,7,8,9,10,11,12,13,14,35,36,37,38,39,40,41,42,43,44,45];
+const SMALL=["A. Tidd","W. Cope","E. Merrick","J. Hale","A. Tidd","W. Cope"];
+const PLOTS=RAW.map(r=>({n:r[0],x:r[1],y:r[2],L:[{name:r[3],cult:r[4],owner:O[r[5]],occ:r[6],rem:r[7]}],v59:r[8],v37:r[9]}));
+const byN={};PLOTS.forEach(p=>byN[p.n]=p);
+for(const p of PLOTS){
+  const v=Object.assign({},p.v59); if(v.owner&&O[v.owner]) v.owner=O[v.owner];
+  if(HILL.includes(p.n)&&!v.occ&&p.L[0].occ==="Joseph Lowe") v.occ="Joseph Lowe the younger";
+  p.v59=v;
+  const w=Object.assign({},p.v37); if(w.owner&&O[w.owner]) w.owner=O[w.owner];
+  if(BUNCE.includes(p.n)){w.owner=w.owner||"W. Bunce & Sons";if(!w.occ)w.occ="Themselves";}
+  if(HILL.includes(p.n)){w.owner=w.owner||"The County Council";if(!w.occ)w.occ=p.n===14?"A. Tidd":p.n===41?"In hand":SMALL[p.n%SMALL.length];}
+  if([20,23,24].includes(p.n)&&!w.owner) w.owner="The Avenell trustees";
+  if([15,16].includes(p.n)) w.owner="The Rector";
+  if(p.n===19) w.owner="The Rector and Churchwardens";
+  if([29,30,31,32].includes(p.n)){w.owner="The executors of J. P. Lowe, deceased";w.occ="F. Lowe";}
+  p.v37=w;
+}
+if(byN[14]) byN[14].v37.rem="Let as a council smallholding, with others.";
+if(byN[26]) byN[26].v37.rem="Bought by the tenants at the sale of the Avenell estate, 1921.";
+
+// ---------- geometry ----------
+const B=[[60,90],[300,40],[560,70],[820,40],[950,160],[930,380],[970,560],[760,660],[480,640],[240,670],[70,560],[40,320]];
+function clipHP(poly,a,b,c){const out=[];for(let i=0;i<poly.length;i++){const P=poly[i],Q=poly[(i+1)%poly.length];
+  const fp=a*P[0]+b*P[1]-c,fq=a*Q[0]+b*Q[1]-c;if(fp<=0)out.push(P);
+  if((fp<0&&fq>0)||(fp>0&&fq<0)){const t=fp/(fp-fq);out.push([P[0]+t*(Q[0]-P[0]),P[1]+t*(Q[1]-P[1])]);}}return out;}
+function area(p){let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1];}return Math.abs(s)/2;}
+function centroid(p){let s=0,cx=0,cy=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],k=a[0]*b[1]-b[0]*a[1];s+=k;cx+=(a[0]+b[0])*k;cy+=(a[1]+b[1])*k;}
+  if(Math.abs(s)<1e-9)return p[0]||[0,0];return [cx/(3*s),cy/(3*s)];}
+function clipConvex(poly,C){let out=poly;const c=centroid(C);for(let i=0;i<C.length&&out.length;i++){const E=C[i],F=C[(i+1)%C.length];
+  let a=F[1]-E[1],b=E[0]-F[0],cc=a*E[0]+b*E[1];if(a*c[0]+b*c[1]>cc){a=-a;b=-b;cc=-cc;}out=clipHP(out,a,b,cc);}return out;}
+for(const p of PLOTS){let poly=B.slice();for(const q of PLOTS){if(q===p)continue;
+  const a=q.x-p.x,b=q.y-p.y,c=(q.x*q.x+q.y*q.y-p.x*p.x-p.y*p.y)/2;poly=clipHP(poly,a,b,c);if(!poly.length)break;}
+  p.poly=poly;p.c=centroid(poly);p.A=area(poly);}
+const TOTAL_U=area(B),ACRE=TOTAL_U/1000; // map units² per acre
+const CHAIN=Math.sqrt(ACRE/10);
+// railway, 1859: a straight line with a wider station yard
+const R0=[40,520],R1=[960,300];
+const at=t=>[R0[0]+(R1[0]-R0[0])*t,R0[1]+(R1[1]-R0[1])*t];
+const len=Math.hypot(R1[0]-R0[0],R1[1]-R0[1]),nx=-(R1[1]-R0[1])/len,ny=(R1[0]-R0[0])/len;
+function band(t0,t1,w0,w1){const A=at(t0),Bq=at(t1);w1=w1==null?w0:w1;
+  return [[A[0]+nx*w0,A[1]+ny*w0],[Bq[0]+nx*w0,Bq[1]+ny*w0],[Bq[0]-nx*w1,Bq[1]-ny*w1],[A[0]-nx*w1,A[1]-ny*w1]];}
+const TS=0.553,TE=0.628;
+const STRIPS=[{poly:band(0,TS,8),kind:"Railway"},{poly:band(TS,TE,9,30),kind:"Station and goods yard"},{poly:band(TE,1,8),kind:"Railway"}];
+for(const p of PLOTS){p.parts=[];for(const s of STRIPS){const q=clipConvex(p.poly,s.poly);const a=q.length>2?area(q):0;
+  if(a/ACRE>0.15)p.parts.push({poly:q,A:a,kind:s.kind});}
+  p.taken=p.parts.reduce((s,q)=>s+q.A,0);}
+
+// ---------- money and measure ----------
+const RATE={arable:84,pasture:48,meadow:54,orchard:60,wood:18,osier:36,rough:24,house:72,garden:60,glebe:0,exempt:0,railway:0};
+const CULT={arable:"Arable",pasture:"Pasture",meadow:"Meadow",orchard:"Orchard",wood:"Wood",osier:"Osiers",rough:"Rough pasture",
+  house:"Homestead",garden:"Garden ground",glebe:"Glebe",exempt:"—",railway:"Railway"};
+function arp(acres){const p=Math.round(acres*160);return {a:Math.floor(p/160),r:Math.floor(p%160/40),p:p%40,P:p};}
+function fmtArp(acres){const q=arp(acres);return q.a+" "+q.r+" "+String(q.p).padStart(2," ");}
+function fmtLsd(d){if(!d)return "—";const l=Math.floor(d/240),s=Math.floor(d%240/12),dd=d%12;return (l?l:"—")+" "+(s||"0")+" "+dd;}
+function lsdWords(d){if(!d)return "no charge";const l=Math.floor(d/240),s=Math.floor(d%240/12),dd=d%12;
+  return (l?"£"+l+" ":"")+s+"s. "+dd+"d.";}
+
+// resolve plot record at layer
+function rec(p,L){const r=Object.assign({},p.L[0],{rems:[]});if(p.L[0].rem)r.rems.push([0,p.L[0].rem]);
+  for(const [li,v] of [[1,p.v59],[2,p.v37]]){if(L<li)break;
+    for(const k of ["name","cult","owner","occ"])if(v[k])r[k]=v[k];
+    if(li===1&&p.parts.length){const ns=p.parts.map((q,i)=>p.n+String.fromCharCode(98+i)).join(", ");
+      r.rems.push([1,"Part taken by the Railway Company under their Act ("+ns+")."]);}
+    if(v.rem)r.rems.push([li,v.rem]);}
+  r.no=String(p.n)+(L>=1&&p.parts.length?"a":"");
+  r.acres=(L>=1?p.A-p.taken:p.A)/ACRE;
+  r.d=Math.round(r.cult==="house"?Math.min(r.acres,1)*RATE.house+Math.max(0,r.acres-1)*RATE.pasture:r.acres*RATE[r.cult]);
+  if(L>=2)r.d=Math.round(r.d*0.92);
+  return r;}
+function partRecs(p,L){if(L<1)return [];return p.parts.map((q,i)=>{const r={no:p.n+String.fromCharCode(98+i),name:q.kind+", part of "+p.L[0].name.split(",")[0],
+  cult:"railway",owner:O.RC,occ:"Themselves",acres:q.A/ACRE,d:0,rems:[[1,"Rent-charge redeemed by the Company."]],parent:p.n};
+  if(L>=2)r.rems.push([2,"Redeemed. No annuity."]);return r;});}
+
+// ---------- map ----------
+const NS="http://www.w3.org/2000/svg";
+const svg=document.getElementById("map");
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||svg).appendChild(e);return e;}
+const pts=p=>p.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ");
+function rng(seed){let s=seed>>>0||1;return ()=>((s=(s*1664525+1013904223)>>>0)/4294967296);}
+function defs(){const d=el("defs",{});
+  const pat=(id,w,h,f)=>{const p=el("pattern",{id,width:w,height:h,patternUnits:"userSpaceOnUse"},d);f(p);};
+  pat("pOrch",16,16,p=>{el("circle",{cx:4,cy:4,r:2.2,style:"fill:none;stroke:var(--hedge);stroke-width:.8"},p);el("circle",{cx:12,cy:12,r:2.2,style:"fill:none;stroke:var(--hedge);stroke-width:.8"},p);});
+  pat("pMead",22,18,p=>{el("path",{d:"M4 12 l2 -4 M7 12 l0 -5 M10 12 l-1 -4",style:"stroke:var(--hedge);stroke-width:.7;fill:none;opacity:.6"},p);});
+  pat("pRough",14,14,p=>{el("circle",{cx:3,cy:3,r:.9,style:"fill:var(--hedge);opacity:.45"},p);el("circle",{cx:10,cy:9,r:.9,style:"fill:var(--hedge);opacity:.45"},p);});
+  pat("pOsier",10,12,p=>{el("path",{d:"M3 10 l1 -7 M6 10 l0 -6",style:"stroke:var(--hedge);stroke-width:.7;opacity:.55"},p);});
+  pat("pGard",8,8,p=>{el("path",{d:"M0 8 L8 0",style:"stroke:var(--hedge);stroke-width:.5;opacity:.4"},p);});
+}
+function fillFor(c){return {arable:"var(--arable)",pasture:"var(--pasture)",meadow:"var(--meadow)",orchard:"var(--pasture)",wood:"var(--wood)",
+  osier:"var(--meadow)",rough:"var(--rough)",house:"var(--arable)",garden:"var(--arable)",glebe:"var(--arable)",exempt:"var(--paper)"}[c]||"var(--arable)";}
+function overFor(c){return {orchard:"url(#pOrch)",meadow:"url(#pMead)",rough:"url(#pRough)",osier:"url(#pOsier)",garden:"url(#pGard)"}[c];}
+const S={L:0,sel:31};
+function trees(p,g,old){const r=rng(p.n*97+(old?1:0)),bb=bbox(p.poly);let n=0;
+  for(let k=0;k<400&&n<Math.max(4,p.A/900);k++){const x=bb[0]+r()*(bb[2]-bb[0]),y=bb[1]+r()*(bb[3]-bb[1]);
+    if(!inside(p.poly,x,y))continue;let ok=true;const m=[x,y];
+    if(Math.hypot(x-p.c[0],y-p.c[1])<14)ok=false;if(!ok)continue;n++;
+    el("path",{d:`M${x} ${y} l0 5 M${x-4} ${y+1} a4 4.5 0 1 1 8 0 a4 4.5 0 0 1 -8 0`,style:"fill:var(--wood);stroke:var(--hedge);stroke-width:.8"},g);}}
+function bbox(p){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const q of p){a=Math.min(a,q[0]);b=Math.min(b,q[1]);c=Math.max(c,q[0]);d=Math.max(d,q[1]);}return [a,b,c,d];}
+function inside(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];
+  if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
+function buildings(p,g,r){const R=rng(p.n*31);const c=[p.x,p.y];
+  const box=(x,y,w,h,rot)=>el("rect",{x:x-w/2,y:y-h/2,width:w,height:h,transform:`rotate(${rot} ${x} ${y})`,style:"fill:var(--bld);stroke:var(--hedge);stroke-width:.5"},g);
+  if(r.cult==="exempt"&&p.n===19){box(c[0]-6,c[1]-6,22,9,-4);box(c[0]+8,c[1]-7,8,8,-4);return;}
+  if(p.n===20){for(let i=0;i<4;i++)box(c[0]-14+i*9,c[1]-10+i*1.2,8,6,4);return;}
+  if(p.n===23){if(S.L<1)el("circle",{cx:c[0]+8,cy:c[1]-14,r:5,style:"fill:none;stroke:var(--hedge);stroke-width:1"},g);return;}
+  if(r.cult!=="house"&&!(p.n===18))return;
+  const n=p.n===14||p.n===26?3:p.n===30?2:p.n===17?2:1;
+  for(let i=0;i<n;i++)box(c[0]-8+i*9+R()*3,c[1]-12+(i%2)*9,i?10:14,i?6:8,R()*20-10);}
+function draw(){
+  svg.innerHTML="";defs();
+  el("polygon",{points:pts(B),style:"fill:var(--paper)"});
+  const g=el("g",{});
+  for(const p of PLOTS){const r=rec(p,S.L);
+    const pg=el("polygon",{points:pts(p.poly),class:"plot"+(p.n===S.sel?" sel":""),style:"fill:"+fillFor(r.cult)},g);
+    pg.addEventListener("click",()=>select(p.n,true));
+    const o=overFor(r.cult);if(o)el("polygon",{points:pts(p.poly),style:"fill:"+o+";pointer-events:none;stroke:none"},g);
+    const dg=el("g",{style:"pointer-events:none"},g);
+    if(r.cult==="wood")trees(p,dg,false);
+    if(p.n===5&&S.L>=2){}
+    buildings(p,dg,r);
+  }
+  // brook and mill pond
+  el("path",{d:"M330 40 C345 85 380 140 402 190 S445 280 452 330 S462 430 470 470 S492 600 500 642",style:"fill:none;stroke:var(--water);stroke-width:3;stroke-linecap:round;pointer-events:none"});
+  if(S.L<2)el("ellipse",{cx:452,cy:304,rx:13,ry:7,style:"fill:var(--water);opacity:.75;pointer-events:none"});
+  // roads
+  const road=d=>{el("path",{d,style:"fill:none;stroke:var(--hedge);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;opacity:.65;pointer-events:none"});
+    el("path",{d,style:"fill:none;stroke:var(--road);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none"});};
+  road("M42 335 C120 332 170 336 230 345 S400 352 470 346 S560 352 640 358 S820 370 935 384");
+  road("M612 352 C618 300 610 240 628 190 S690 90 735 46");
+  road("M470 346 C478 420 520 520 520 640");
+  // railway
+  if(S.L>=1){const col=S.L===1?"var(--red)":"var(--ink)";
+    for(const s of STRIPS)el("polygon",{points:pts(clipConvex(B,s.poly)),style:`fill:var(--paper);stroke:${col};stroke-width:1;opacity:.95;pointer-events:none`});
+    const T0=0.035,T1=0.975,A0=at(T0),A1=at(T1);el("line",{x1:A0[0],y1:A0[1],x2:A1[0],y2:A1[1],style:`stroke:${col};stroke-width:2.4;pointer-events:none`});
+    for(let t=T0;t<T1;t+=0.012){const a=at(t);if(!inside(B,a[0],a[1]))continue;el("line",{x1:a[0]+nx*4,y1:a[1]+ny*4,x2:a[0]-nx*4,y2:a[1]-ny*4,style:`stroke:${col};stroke-width:1;pointer-events:none`});}
+    const st=at((TS+TE)/2);el("rect",{x:st[0]-14,y:st[1]-22,width:28,height:9,transform:`rotate(${Math.atan2(R1[1]-R0[1],R1[0]-R0[0])*180/Math.PI} ${st[0]} ${st[1]})`,style:"fill:var(--bld);stroke:var(--hedge);stroke-width:.5;pointer-events:none"});
+  }
+  // boundary
+  el("polygon",{points:pts(B),style:"fill:none;stroke:var(--hedge);stroke-width:2.2;stroke-dasharray:10 4 2 4;pointer-events:none"});
+  // selection overlay
+  const sp=byN[S.sel];if(sp)el("polygon",{points:pts(sp.poly),class:"selover"});
+  // numbers
+  for(const p of PLOTS){const r=rec(p,S.L);const small=p.A<1500;const hb=r.cult==="house"||p.n===18||p.n===19||(p.n===23&&S.L<1);
+    el("text",{x:p.c[0],y:p.c[1]+(hb?14:0),class:"num"+(small?" s":"")},svg).textContent=r.no;
+    if(S.L>=1)p.parts.forEach((q,i)=>{if(q.A/ACRE<0.25)return;const c=centroid(q.poly);
+      el("text",{x:c[0]+(i%2?6:-6),y:c[1]-12,class:"num r"}).textContent=p.n+String.fromCharCode(98+i);});
+  }
+  // pencil notes, 1937
+  if(S.L>=2){const pen=(n,t,dx,dy,rot)=>{const p=byN[n];el("text",{x:p.c[0]+dx,y:p.c[1]+dy,class:"pen",transform:`rotate(${rot||-4} ${p.c[0]+dx} ${p.c[1]+dy})`}).textContent=t;};
+    pen(31,"Station Orchard",-46,22,-6);pen(5,"felled",-20,22);pen(17,"disused",-34,-16);pen(24,"garage",-10,24,-3);
+    pen(15,"barn down",-28,20);pen(25,"allotments",-36,22);pen(22,"allots",-14,22,-8);pen(40,"drained",-24,20);
+  }
+  // north and scale
+  const nx0=930,ny0=52;el("path",{d:`M${nx0} ${ny0+28} L${nx0} ${ny0-14} M${nx0-6} ${ny0-4} L${nx0} ${ny0-16} L${nx0+6} ${ny0-4}`,style:"stroke:var(--ink);stroke-width:1.4;fill:none"});
+  el("text",{x:nx0,y:ny0+42,class:"num s"}).textContent="N";
+  const sx=60,sy=672,w=CHAIN*20;
+  for(let i=0;i<4;i++)el("rect",{x:sx+i*w/4,y:sy,width:w/4,height:5,style:`fill:${i%2?"var(--paper)":"var(--ink)"};stroke:var(--ink);stroke-width:.8`});
+  el("text",{x:sx,y:sy-8,class:"num s",style:"text-anchor:start"}).textContent="0";
+  el("text",{x:sx+w,y:sy-8,class:"num s"}).textContent="20 chains";
+}
+
+// ---------- card ----------
+const card=document.getElementById("card");
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function describe(p,L){const r=rec(p,L),prev=L?rec(p,L-1):null,h="h"+L;
+  const diff=k=>prev&&prev[k]!==r[k];
+  const bits=[];
+  bits.push(`<b>${esc(r.no)}</b> ${diff("name")?`<span class="${h}">${esc(r.name)}</span>`:esc(r.name)}.`);
+  bits.push(diff("cult")?`<span class="${h}">${esc(CULT[r.cult])}.</span>`:(CULT[r.cult]==="—"?"":esc(CULT[r.cult])+"."));
+  const own=r.owner,occ=r.occ;
+  let oc;if(occ==="Himself"||occ==="Herself"||occ==="Themselves")oc=esc(own)+", owner and occupier.";
+  else if(occ==="—")oc=esc(own)+".";else oc=esc(own)+"; occupied by "+esc(occ)+".";
+  bits.push(diff("owner")||diff("occ")?`<span class="${h}">${oc}</span>`:oc);
+  const q=arp(r.acres);const qa=`${q.a}a. ${q.r}r. ${q.p}p.`;
+  bits.push(prev&&Math.abs(prev.acres-r.acres)>0.004?`<span class="${h}">${qa}</span>`:qa);
+  if(r.cult!=="exempt"&&r.cult!=="glebe")bits.push(L===2?`<span class="h2">Annuity ${lsdWords(r.d)}</span>`:(diff("d")?`<span class="${h}">${lsdWords(r.d)}</span>`:lsdWords(r.d)));
+  const rem=r.rems.filter(x=>x[0]===L).map(x=>`<span class="h${x[0]}"><i>${esc(x[1])}</i></span>`).join(" ");
+  if(rem)bits.push(rem);
+  if(L>0&&!rem&&prev&&!diff("owner")&&!diff("occ")&&!diff("name")&&!diff("cult")&&Math.abs(prev.acres-r.acres)<0.004)
+    return `<span class="empty">No change written.</span>`;
+  return bits.filter(Boolean).join(" ");}
+function renderCard(){const p=byN[S.sel];if(!p){card.innerHTML="";return;}
+  const r=rec(p,S.L);
+  let h=`<h2>${esc(r.name)} <small>No. ${esc(r.no)}</small></h2>`;
+  for(let L=0;L<3;L++){h+=`<div class="entry${L>S.L?" dim":""}"><span class="yr">${LAYER_NAMES[L]}</span><span class="tx">${describe(p,L)}</span></div>`;}
+  h+=`<div class="cardnav"><button id="prv">‹ No. ${p.n>1?p.n-1:PLOTS.length}</button><button id="nxt">No. ${p.n<PLOTS.length?p.n+1:1} ›</button></div>`;
+  card.innerHTML=h;
+  document.getElementById("prv").onclick=()=>select(p.n>1?p.n-1:PLOTS.length,true);
+  document.getElementById("nxt").onclick=()=>select(p.n<PLOTS.length?p.n+1:1,true);}
+
+// ---------- table ----------
+const tbl=document.getElementById("table");
+function renderTable(){const L=S.L;const rows=[];
+  for(const p of PLOTS){rows.push(Object.assign(rec(p,L),{parent:p.n}));rows.push(...partRecs(p,L));}
+  rows.push({no:"—",name:"Roads, brook and waste",cult:"exempt",owner:"Roads and waste",occ:"—",acres:14.55,d:0,rems:[],parent:0});
+  const prevMap={};if(L){for(const p of PLOTS){prevMap[p.n]=rec(p,L-1);}}
+  const groups=new Map();for(const r of rows){if(!groups.has(r.owner))groups.set(r.owner,[]);groups.get(r.owner).push(r);}
+  const gl=[...groups.entries()].map(([o,rs])=>({o,rs,A:rs.reduce((s,r)=>s+r.acres,0),D:rs.reduce((s,r)=>s+r.d,0),
+    last:rs.every(r=>r.cult==="exempt")?2:(o===O.RC?1:0)}));
+  gl.sort((a,b)=>a.last-b.last||b.A-a.A);
+  const H="h"+L;let html="",GA=0,GD=0;
+  for(const g of gl){g.rs.sort((a,b)=>(a.occ>b.occ?1:a.occ<b.occ?-1:0)||parseInt(a.no)-parseInt(b.no)||(a.no>b.no?1:-1));
+    const wasOwner=L&&g.rs.some(r=>{const pv=prevMap[r.parent];return pv&&pv.owner!==r.owner;})||(L===1&&g.o===O.RC);
+    html+=`<div class="grp"><div class="owner ${wasOwner?H:""}">${esc(g.o)}</div>`;let lastOcc=null;
+    for(const r of g.rs){const pv=prevMap[r.parent];const isPart=r.cult==="railway";
+      const d=k=>L&&(isPart||(pv&&pv[k]!==r[k]))?` class="${H}"`:"";
+      const occ=r.occ===lastOcc?"":r.occ;lastOcc=r.occ;
+      const areaCh=L&&(isPart||(pv&&Math.abs(pv.acres-r.acres)>0.004));
+      const money=(r.cult==="exempt"||r.cult==="glebe"||r.cult==="railway")?"—":fmtLsd(r.d);
+      html+=`<div class="row${r.parent===S.sel?" sel":""}" data-n="${r.parent}">`+
+        `<span class="o"><span${d("occ")}>${esc(occ)}</span></span><span class="n"><span${L&&(isPart||String(r.no)!==String(r.parent))?` class="${H}"`:""}>${esc(r.no)}</span></span>`+
+        `<span class="nm"><span${d("name")}>${esc(r.name)}</span></span><span class="c"><span${d("cult")}>${esc(CULT[r.cult])}</span></span>`+
+        `<span class="q"><span${areaCh?` class="${H}"`:""}>${fmtArp(r.acres)}</span></span><span class="m"><span${L===2&&money!=="—"?' class="h2"':d("d")}>${money}</span></span>`;
+      r.rems.forEach(([li,t],i)=>{html+=`<span class="rem h${li}" style="--r:${4+i}">${esc(t)}</span>`;});
+      html+=`</div>`;}
+    const A=g.A,D=g.D;GA+=A;GD+=D;
+    if(g.rs.length>1)html+=`<div class="tot"><span class="o"></span><span class="n"></span><span class="nm">Total</span><span class="c"></span><span class="q">${fmtArp(A)}</span><span class="m">${D?fmtLsd(D):"—"}</span></div>`;
+    html+=`</div>`;}
+  html+=`<div class="tot grand"><span class="o"></span><span class="n"></span><span class="nm">Total of the parish</span><span class="c"></span><span class="q">${fmtArp(GA)}</span><span class="m">${fmtLsd(GD)}</span></div>`;
+  tbl.innerHTML=html;
+  tbl.querySelectorAll(".row").forEach(e=>e.addEventListener("click",()=>{const n=+e.dataset.n;if(n)select(n,false);}));
+  document.getElementById("mhead").textContent=L===2?"Annuity":"£ s. d.";
+  document.getElementById("tabhead").textContent=["Apportionment","Altered apportionment","Redemption annuities"][L];
+  document.getElementById("tabnote").innerHTML=[
+    "of the rent-charge in lieu of tithes, confirmed 1842",
+    `<span class="h1">the Railway Company having taken lands under their Act; confirmed 1859</span>`,
+    `<span class="h2">Tithe Act, 1936. Annuities from 1 Oct 1936, for sixty years.</span>`][L];
+  document.getElementById("sub").innerHTML=["as apportioned for the commutation of tithes",
+    `<span class="h1">with the alterations of 1859</span>`,`<span class="h2">gone over for the redemption, 1937</span>`][L];
+}
+function select(n,scrollTable){S.sel=n;draw();renderCard();
+  tbl.querySelectorAll(".row").forEach(e=>e.classList.toggle("sel",+e.dataset.n===n));
+  if(!scrollTable)card.scrollIntoView({behavior:"smooth",block:"nearest"});}
+function setLayer(L){S.L=L;document.querySelectorAll(".layers button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.l===L)));
+  draw();renderCard();renderTable();}
+document.querySelectorAll(".layers button").forEach(b=>b.addEventListener("click",()=>setLayer(+b.dataset.l)));
+setLayer(0);
+const mb=document.getElementById("mapbox");requestAnimationFrame(()=>{if(mb.scrollWidth>mb.clientWidth)mb.scrollLeft=(mb.scrollWidth-mb.clientWidth)*0.32;});
+window.__tithe={PLOTS,rec,partRecs,setLayer,select,ACRE,S};
+})();
+</script>
+</body>
+</html>
