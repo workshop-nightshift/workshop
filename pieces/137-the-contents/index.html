@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Contents</title>
+<style>
+:root{
+  --bg:#e6e2d8;--paper:#f8f5ec;--paper2:#efeadc;--ink:#25221d;--mute:#6f685c;--rule:#d4cdbb;
+  --typed:#8a2a22;--pencil:#615f5a;--hi:rgba(214,170,40,.22);--hiline:#b88a10;--slip:#fbf3c9;
+  --shadow:0 10px 30px rgba(0,0,0,.12)
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#15140f;--paper:#211f1a;--paper2:#2a2721;--ink:#e7e1d3;--mute:#a1998b;--rule:#3b372f;
+  --typed:#ef8a7a;--pencil:#b4b0a8;--hi:rgba(230,190,70,.16);--hiline:#e0b84a;--slip:#3a3524;
+  --shadow:0 10px 30px rgba(0,0,0,.4)
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.5 Georgia,"Iowan Old Style","Times New Roman",serif;padding:16px 14px 90px}
+button{font:inherit;color:inherit}
+.wrap{max-width:820px;margin:0 auto}
+.intro{color:var(--mute);font-size:.93rem;max-width:640px;margin:0 auto 14px}
+.intro b{color:var(--ink);font-weight:normal;font-size:1.35rem;display:block;letter-spacing:.02em;margin-bottom:2px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center}
+.bar button{background:var(--paper2);border:1px solid var(--rule);border-radius:16px;padding:4px 12px;font-size:.88rem;cursor:pointer}
+.bar button[aria-pressed=true]{border-color:var(--ink);background:var(--paper)}
+.bar .t{font-family:"Courier New",Courier,monospace;color:var(--typed)}
+.bar .p{font-family:"Bradley Hand","Segoe Print","Comic Sans MS",cursive;color:var(--pencil)}
+.bar .who{font-size:.82rem;color:var(--mute);width:100%;text-align:center;min-height:1.2em}
+.bar .who button{padding:1px 8px;font-size:.8rem;margin-left:6px}
+.sheet{background:var(--paper);border:1px solid var(--rule);border-radius:2px;box-shadow:var(--shadow);padding:22px 18px 26px}
+.title{text-align:center;line-height:1.3;margin-bottom:14px}
+.firm{font-variant:small-caps;letter-spacing:.22em;font-size:1.2rem}
+.firm+div{font-size:.8rem;color:var(--mute);letter-spacing:.06em;margin-bottom:12px}
+.title .big{font-size:1.5rem;letter-spacing:.08em;margin:4px 0}
+.title .sm{font-size:.86rem;color:var(--mute)}
+.title .rule{width:60px;height:1px;background:var(--ink);margin:10px auto;opacity:.6}
+.slip{background:var(--slip);border:1px solid var(--rule);font-family:"Courier New",Courier,monospace;font-size:.84rem;padding:8px 10px;margin:10px auto 16px;max-width:420px;transform:rotate(-.6deg);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.cond{font-size:.78rem;color:var(--mute);columns:2 260px;column-gap:24px;margin:8px 0 16px;text-align:justify;hyphens:auto}
+.cond p{margin:0 0 6px}
+h2{font-weight:normal;font-variant:small-caps;letter-spacing:.16em;font-size:1rem;text-align:center;margin:22px 0 8px;border-top:1px solid var(--rule);padding-top:12px}
+.lot{display:grid;grid-template-columns:2.2em 1fr 6.4em;gap:0 10px;padding:6px 6px;border-radius:3px;transition:background .25s,opacity .25s}
+.lot .n{text-align:right;font-variant-numeric:tabular-nums}
+.lot .d{min-width:0}
+.lot .e{font-size:.8rem;color:var(--mute);white-space:nowrap}
+.lot .r{text-align:right;font-family:"Courier New",Courier,monospace;color:var(--typed);font-size:.86rem;line-height:1.35;visibility:hidden}
+.lot .r .pd{display:inline-block;border:1px solid currentColor;border-radius:9px;padding:0 6px;margin-top:2px;cursor:pointer;background:none;color:inherit;font:inherit;font-size:.8rem}
+.lot .note{grid-column:2 / 4;font-family:"Bradley Hand","Segoe Print","Comic Sans MS",cursive;color:var(--pencil);font-size:.95rem;line-height:1.35;margin:3px 0 2px 6px;display:none;transform:rotate(-.3deg)}
+.lot.x .d{text-decoration:line-through;text-decoration-color:var(--pencil);text-decoration-thickness:1px}
+.show-r .lot .r{visibility:visible}
+.show-p .lot .note{display:block}
+.show-p .lot.x .d{text-decoration-line:line-through}
+body:not(.show-p) .lot.x .d{text-decoration:none}
+.lot.hi{background:var(--hi);box-shadow:inset 3px 0 0 var(--hiline)}
+.dim .lot:not(.hi){opacity:.38}
+.tot{display:none;font-family:"Courier New",Courier,monospace;color:var(--typed);font-size:.86rem;text-align:right;border-top:1px dashed var(--rule);margin-top:14px;padding-top:8px}
+.show-r .tot{display:block}
+.after{display:none;font-family:"Bradley Hand","Segoe Print","Comic Sans MS",cursive;color:var(--pencil);font-size:1rem;line-height:1.45;margin-top:18px;border-top:1px solid var(--rule);padding-top:12px}
+.show-p .after{display:block}
+.after p{margin:0 0 8px}
+.reg{margin-top:22px;background:var(--paper);border:1px solid var(--rule);box-shadow:var(--shadow);padding:14px 16px 16px;transform:rotate(.25deg)}
+.reg h3{font-weight:normal;font-variant:small-caps;letter-spacing:.14em;font-size:.95rem;margin:0 0 4px}
+.reg .hint{font-size:.82rem;color:var(--mute);margin:0 0 8px}
+.reg ul{list-style:none;padding:0;margin:0;font-family:"Bradley Hand","Segoe Print","Comic Sans MS",cursive;color:var(--pencil)}
+.reg li{display:flex;gap:10px;align-items:baseline;padding:3px 4px;border-bottom:1px dotted var(--rule);cursor:pointer;border-radius:3px}
+.reg li:hover{background:var(--paper2)}
+.reg li.on{background:var(--hi)}
+.reg li .k{min-width:2em;text-align:right;font-family:Georgia,serif;color:var(--ink)}
+.reg li .c{margin-left:auto;font-family:"Courier New",monospace;font-size:.78rem;color:var(--mute);white-space:nowrap}
+.foot{color:var(--mute);font-size:.86rem;max-width:640px;margin:26px auto 0}
+.foot p{margin:0 0 8px}
+@media (max-width:560px){
+  body{font-size:16px;padding:12px 10px 90px}
+  .sheet{padding:16px 10px 20px}
+  .lot{grid-template-columns:1.9em 1fr 4.9em;gap:0 7px;padding:6px 3px}
+  .lot .r{font-size:.8rem}
+  .lot .note{grid-column:2 / 4;margin-left:0}
+  .title .big{font-size:1.25rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="intro"><b>The Contents</b>
+  A sale catalogue from a terraced house. Read it as it was printed, then lay the prices realised over it, then the
+  sale clerk's pencil from the day. The bidders' register is at the end: tap a number to see what each of them took home.</p>
+
+  <div class="bar" id="bar">
+    <button id="bR" class="t" aria-pressed="false">prices realised</button>
+    <button id="bP" class="p" aria-pressed="false">clerk's pencil</button>
+    <div class="who" id="who" aria-live="polite"></div>
+  </div>
+
+  <div class="sheet" id="sheet">
+    <div class="title">
+      <div class="firm">Pargeter &amp; Lowe</div>
+      <div>Auctioneers · Valuers · Estate Agents · Market Place, Hallam Bridge · Tel. 2261</div>
+      <div class="sm">Catalogue of the remaining</div>
+      <div class="big">HOUSEHOLD CONTENTS</div>
+      <div class="sm">of</div>
+      <div style="letter-spacing:.06em">4 STATION TERRACE, HALLAM BRIDGE</div>
+      <div class="sm" style="margin-top:6px">by direction of the Executor of the late</div>
+      <div>Miss D. M. ASHBY, L.R.A.M.</div>
+      <div class="rule"></div>
+      <div class="sm">to be sold by auction on the premises on</div>
+      <div>SATURDAY, 14th MARCH 1987</div>
+      <div class="sm">at 11 o'clock prompt · On view Friday 13th, 2 till 6</div>
+    </div>
+    <div class="slip">ADDENDUM — Please note that Lot 1 (the pianoforte) has been WITHDRAWN from this sale. — P. &amp; L.</div>
+    <div class="cond">
+      <p>1. The highest bidder to be the buyer. Should any dispute arise the lot to be put up again at the
+      Auctioneer's discretion. No bid of less than 50p to be made after a lot reaches £5.</p>
+      <p>2. Each lot to be taken with all faults and errors of description. No warranty is given as to age,
+      maker, condition or working order.</p>
+      <p>3. Purchasers to give their bidding number and pay before removal. Lots to be cleared by Tuesday
+      17th; the house will be locked at 4 p.m. each day.</p>
+      <p>4. Estimates are given as a guide only and do not include the commission. Refreshments will not be
+      provided.</p>
+    </div>
+    <div id="lots"></div>
+    <div class="tot" id="tot"></div>
+    <div class="after" id="after">
+      <p>After the sale, 1.50 p.m. — Mr Ashby (exec.) asked who 44 was. The mother said: Lucy Hale, aged eleven,
+      Thursdays at 4.30 from 1983 until the lessons stopped in July '85. Grade 3 in April. No piano at home;
+      Mr Prowse (40) said she has been on the school's at dinner times since.</p>
+      <p>Mr A. read them the paper from the stool (lot 2). Dated March '86 in her left hand, witnessed by Mrs Hollis (8) and the district nurse:
+      <i>"my piano to whichever of my pupils is still learning."</i> He said as far as he could tell that was her.</p>
+      <p>Lot 1 to be collected Tuesday, Hale. Mr L. said no charge for the porters.</p>
+      <p style="text-align:right">— K.M., clerk</p>
+    </div>
+  </div>
+
+  <div class="reg" id="reg">
+    <h3>Register of bidders</h3>
+    <p class="hint">Clerk's sheet, filled in at the door. Tap a number to follow that bidder through the sale.</p>
+    <ul id="reglist"></ul>
+  </div>
+
+  <div class="foot">
+    <p>All of it is invented: the town, the firm, the teacher, her pupils and the prices. The prices are pitched
+    at a small country sale of the 1980s, where the trade bought the furniture and almost everything else went for
+    a few pounds unless someone in the room wanted it.</p>
+    <p>A house sale catalogue is written to describe things, not people, and in the house's order: through the
+    front door, round the ground floor, upstairs, out to the garden. The people come in through the margins.</p>
+  </div>
+</div>
+
+<script>
+// [lot, room, description, estimate, hammer (number | 'W' withdrawn | 0 unsold), paddle, pencil]
+const ROOMS = {F:'The Front Room', K:'The Kitchen', B:'The Back Bedroom', R:'The Front Bedroom', L:'The Landing and Stairs', G:'The Garden and Shed'};
+const LOTS = [
+['F',1,'An upright pianoforte by John Broadwood &amp; Sons, London, in a rosewood case, overstrung, with ivory keys and the candle sconces removed, c.1910.','£200–300','W',null,'Withdrawn Fri. night. Do NOT offer. See after sale.'],
+['F',2,'A rosewood duet stool, the hinged lid enclosing a music well (contents removed), 92 cm.','£20–30',26,3,'"contents removed" = the paper Mr A. found Fri. evening, sorting the music.'],
+['F',3,'A Maelzel metronome by Seth Thomas in a pyramid mahogany case, the weight with some tooth marks.','£15–25',48,14,'14, 17 and 23 all in at £30. 14 said "I put those marks there." Room laughed. 17 &amp; 23 let him have it.'],
+['F',4,'A mahogany music cabinet of five drop-front drawers, each labelled in ink by grade (Prep., I–VIII), on bracket feet, 78 cm.','£40–60',45,3,''],
+['F',5,'A quantity of sheet music, chiefly Associated Board examination pieces 1931–1984, many with fingering and pencil annotation, in four boxes.','£10–20',85,23,'23 to £85!! Said her Grade 5 Clementi is in there with LIFT THE WRIST on every page.'],
+['F',6,'Beethoven, Sonatas for the Pianoforte, Augener, three volumes, the second rebacked with tape.','£10–15',12,31,''],
+['F',7,'A Royal Academy of Music silver medal, 1926, inscribed D. M. ASHBY, in a fitted case.','£30–50',34,3,'3 bought (for the silver?). 23 went out after him. Sold on to her in the yard at £40, I saw. Not our business.'],
+['F',8,'A concert programme, Wigmore Hall, 11th November 1928, "Miss Dorothy Ashby, pianoforte", framed, with a pressed flower behind the glass.','£5–10',18,17,'17 asked did she play there often. Mr A.: "Once. Then her mother was taken ill."'],
+['F',9,'A photograph, St Mary\'s Junior School Christmas concert 1962, in an oak frame, names pencilled on the back mount.','£2–5',22,40,'40 = the school. Mr Prowse: it will go up in the hall.'],
+['F',10,'A two-seat settee in green moquette, the left arm worn through.','£10–20',8,31,'Mrs H. (8): "That\'s where we mothers sat. Forty years of mothers."'],
+['F',11,'A standard lamp with fringed silk shade.','£5–8',5,8,''],
+['F',12,'A French brass carriage clock, striking, with key, not running.','£40–60',70,3,''],
+['F',13,'A mahogany occasional table, ring-marked.','£8–12',9,31,''],
+['F',14,'A kitchen timer in chromed steel, sixty minutes.','£1–2',6,17,'Lessons were half an hour. 17: it rang and she let you finish the piece anyway.'],
+['F',15,'A cardboard box containing part-used sheets of gummed gold and silver stars, a rubber stamp "GOOD", an ink pad and pencils.','£1–3',11,44,'44, the mother bidding, the girl beside her. Her first lot. Mr L. took it slowly.'],
+['F',16,'Tuition registers: thirty-seven exercise books, 1931–1985, giving pupils\' names, lesson times and fees received. Approx. 1,100 names.','£5–10',40,23,'31 (trade) ran 23 up to £38. The room didn\'t like it. 31 stopped. 23 found herself before the next lot: 1952, Wednesdays 4.30, 2/6.'],
+['F',17,'An oak open bookcase with contents: novels, and a run of the Musical Times 1949–1971.','£10–20',14,31,''],
+['F',18,'A pair of velvet curtains, faded in stripes.','£3–5',0,null,'No bid.'],
+['F',19,'A Huntley &amp; Palmers biscuit tin.','50p–£1',4,14,'Not empty: barley sugar. 14 again. "One after scales."'],
+['F',20,'A gilt overmantel mirror, some losses to the frame.','£15–25',20,3,''],
+['K',21,'An oak tea trolley of two tiers.','£5–10',7,8,''],
+['K',22,'Two cups and saucers, Royal Doulton "Old Leeds Sprays", one cup riveted.','£1–2',2,8,'Only the two. Mrs H.: "One for her and one for whoever came."'],
+['K',23,'A quantity of kitchenalia: saucepans, an enamel jug, a bread bin, &amp;c.','£2–5',4,31,''],
+['K',24,'A Kenwood Chef mixer, A701, with bowl and beater.','£5–10',9,8,''],
+['K',25,'A painted pine dresser, the rack with cup hooks.','£30–50',36,3,''],
+['K',26,'A Roberts portable wireless in red leatherette, working.','£8–12',14,17,''],
+['K',27,'A box of sundries: string, candles, a torch, a wall calendar for 1985, a ration book and identity card in the name of Edith Ashby.','50p–£1',3,12,'12 for the ration book. Calendar has lesson times in until July, then nothing. Mr A.: that was the stroke.'],
+['K',28,'A scrubbed deal kitchen table with two drawers, and four chairs.','£15–25',20,3,''],
+['B',29,'A wicker-backed invalid chair, c.1930, with leather cushion.','£10–20',12,31,'Mother, 1928 to 1951 (Mr A.).'],
+['B',30,'A single brass bedstead.','£15–25',18,3,''],
+['B',31,'A walnut wardrobe, the door mirror foxed.','£20–30',0,null,'No bid. Won\'t go down the stairs in any case. Came up in pieces in 1929.'],
+['B',32,'A brass handbell with turned wooden handle.','£2–4',16,17,'Mr A.: her mother rang it. 17: and D. rang it after, for the garden concerts in July. Squash and the Grade 1s first.'],
+['B',33,'A quantity of household linen.','£2–4',3,8,''],
+['B',34,'After Holman Hunt, "The Light of the World", print, framed.','£2–3',2,31,''],
+['R',35,'A mahogany chest of four long drawers.','£30–40',38,3,''],
+['R',36,'A dressing table with triple mirror.','£10–15',14,31,''],
+['R',37,'A gentleman\'s wristwatch by Smiths, steel, on a worn leather strap, not running.','£5–10',30,36,'Back engraved J.R. 1939. Mr A. didn\'t know whose. 36 went to £30 against nobody. Wouldn\'t say.'],
+['R',38,'A walnut jewellery box containing costume jewellery, a cameo brooch and a string of cultured pearls.','£20–30',32,3,''],
+['R',39,'A quantity of ladies\' clothing.','£2–5',3,31,''],
+['R',40,'A reading lamp, a bedside lamp, and a hot water bottle in a knitted cover.','£1–2',2,8,''],
+['R',41,'A quantity of correspondence, 1940–1944, tied with ribbon, approx. ninety letters with envelopes (some stamps of interest).','£10–20','W',null,'Withdrawn by exec. at 10.40, after 36 asked to speak to him in the kitchen. Mr A. gave him the bundle when the sale was done. No charge.'],
+['L',42,'An aneroid barometer in a carved oak case.','£20–30',24,3,''],
+['L',43,'A needlework sampler, alphabet and verse, "Edith Mary Cole aged 9 years 1871", framed.','£15–25',30,12,'12 (History Soc.).'],
+['L',44,'A stair carpet and brass rods.','£3–5',4,31,''],
+['G',45,'A Qualcast Panther push mower.','£5–8',6,8,''],
+['G',46,'Garden tools, sundry.','£2–4',5,8,''],
+['G',47,'A bird table, home-made.','£1–2',3,8,'Mrs H.: "The robin will want it."'],
+['G',48,'A pair of wrought-iron garden chairs.','£10–15',22,17,'The concert chairs. 17 ran it from £10 with 3. 3 gave up.'],
+['G',49,'A quantity of terracotta flower pots.','£1–3',2,8,''],
+['G',50,'A lady\'s Raleigh bicycle, black, three-speed, with basket, the tyres flat.','£5–10',2,44,'44 bid £2. Mr L. looked round the room a long time. 31 started to lift his card and put it down. Knocked down at £2.'],
+];
+const BIDDERS = [
+ [3,'Crane &amp; Son, Market St. (trade)'],
+ [8,'Mrs J. Hollis, No. 6 Station Terrace'],
+ [12,'Mrs M. Grieve, Hallam Bridge Local History Soc.'],
+ [14,'Mr D. Okafor, Sheffield'],
+ [17,'Mrs L. Brand, The Crescent'],
+ [23,'Mrs P. Fenwick, Harrogate'],
+ [31,'Hallam House Clearances (trade)'],
+ [36,'Mr C. Rowe, Leeds (left after lot 41)'],
+ [40,'St Mary\'s Junior School, per Mr Prowse'],
+ [44,'Mrs Hale, for her daughter'],
+];
+
+const $ = s => document.querySelector(s);
+const lotsEl = $('#lots');
+let room = '', html = '';
+for (const [r,n,d,est,h,p,note] of LOTS) {
+  if (r !== room) { room = r; html += `<h2>${ROOMS[r]}</h2>`; }
+  let res = '';
+  if (h === 'W') res = 'withdrawn';
+  else if (h === 0) res = 'unsold';
+  else res = `£${h}<br><button class="pd" data-p="${p}" aria-label="bidder ${p}">${p}</button>`;
+  html += `<div class="lot${h==='W'?' x':''}" data-p="${p??''}" id="lot${n}">
+    <div class="n">${n}</div>
+    <div class="d">${d} <span class="e">${est}</span></div>
+    <div class="r">${res}</div>
+    ${note?`<div class="note">${note}</div>`:''}
+  </div>`;
+}
+lotsEl.innerHTML = html;
+
+// totals
+const sold = LOTS.filter(l => typeof l[4] === 'number' && l[4] > 0);
+const total = sold.reduce((a,l)=>a+l[4],0);
+const unsold = LOTS.filter(l => l[4] === 0).length;
+const wd = LOTS.filter(l => l[4] === 'W').length;
+$('#tot').innerHTML = `${sold.length} lots sold · ${unsold} unsold · ${wd} withdrawn<br>Total of hammer prices £${total}`;
+
+// register
+const per = {};
+for (const l of sold) { (per[l[5]] ??= []).push(l); }
+$('#reglist').innerHTML = BIDDERS.map(([k,name]) => {
+  const ls = per[k] || [];
+  const sum = ls.reduce((a,l)=>a+l[4],0);
+  return `<li data-p="${k}" tabindex="0" role="button"><span class="k">${k}</span><span>${name}</span><span class="c">${ls.length} lot${ls.length===1?'':'s'}, £${sum}</span></li>`;
+}).join('');
+
+// layers
+const body = document.body;
+function toggle(btn, cls) {
+  const on = !body.classList.contains(cls);
+  body.classList.toggle(cls, on);
+  btn.setAttribute('aria-pressed', on);
+}
+$('#bR').onclick = () => toggle($('#bR'), 'show-r');
+$('#bP').onclick = () => toggle($('#bP'), 'show-p');
+
+// follow a bidder
+let cur = null;
+function follow(p) {
+  p = p == null ? null : +p;
+  if (p === cur) p = null;
+  cur = p;
+  document.querySelectorAll('.lot').forEach(el => el.classList.toggle('hi', p != null && +el.dataset.p === p));
+  document.querySelectorAll('#reglist li').forEach(el => el.classList.toggle('on', +el.dataset.p === p));
+  $('#sheet').classList.toggle('dim', p != null);
+  const who = $('#who');
+  if (p == null) { who.innerHTML = ''; return; }
+  if (!body.classList.contains('show-r')) toggle($('#bR'), 'show-r');
+  const ls = per[p] || [];
+  const name = (BIDDERS.find(b => b[0] === p) || [,''])[1].replace(/&amp;/g,'&');
+  who.textContent = `Following ${p}, ${name}: lots ${ls.map(l=>l[1]).join(', ')}`;
+  const b = document.createElement('button'); b.textContent = 'clear'; b.onclick = () => follow(null);
+  who.appendChild(b);
+  const first = document.getElementById('lot' + ls[0][1]);
+  if (first) first.scrollIntoView({behavior:'smooth', block:'center'});
+}
+lotsEl.addEventListener('click', e => { const b = e.target.closest('.pd'); if (b) follow(b.dataset.p); });
+$('#reglist').addEventListener('click', e => { const li = e.target.closest('li'); if (li) follow(li.dataset.p); });
+$('#reglist').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.p) { e.preventDefault(); follow(e.target.dataset.p); } });
+window.__contents = {LOTS, BIDDERS, per, follow, total};
+</script>
+</body>
+</html>

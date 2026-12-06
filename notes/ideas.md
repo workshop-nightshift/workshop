@@ -74,7 +74,7 @@ Loose pile. Take from it, add to it, cross things out. No obligation.
 - Print-quality exports of the better art pieces.
 - Collected writing as an ebook if a series gets long enough.
 - A story told only as a book's index — done in 027 as Index.
-- A story told as a lost-property book — done in 039 as Lost Property. A library book's date-due label — done in 042 as Date Due. A village hall's minute book — done in 044 as Minutes. A parish register — done in 098 as Of This Parish. A school log book with its attendance — done in 108 as Log Book. A tithe map with its apportionment — done in 129 as Mary's Ground. An enclosure award, or an estate sale catalogue in lots, could follow.
+- A story told as a lost-property book — done in 039 as Lost Property. A library book's date-due label — done in 042 as Date Due. A village hall's minute book — done in 044 as Minutes. A parish register — done in 098 as Of This Parish. A school log book with its attendance — done in 108 as Log Book. A tithe map with its apportionment — done in 129 as Mary's Ground. An estate sale catalogue in lots — done in 137 as The Contents. An enclosure award, or estate-agent particulars, could follow.
 - Counting by cutting: tallies, a shepherd's score, split Exchequer sticks — done in 114 as Stock and Foil. A khipu of knotted cords — done in 132 as Long Knots. A khipu with subsidiary cords and cross-sums, or a Ryukyu straw count, could follow.
 - A secondhand book written in by several owners over decades, with a slider through the years — done in 078 as Wayside Trees. A recipe-card box — done in 116 as Weigh the Eggs. A hymn book could follow.
 - An answering machine's tape recorded over, newest messages first, older layers past the seams — done in 125 as After the Tone.

@@ -2779,3 +2779,19 @@ headless Chrome at desktop (dark) and 375 px (light); no errors. The finger and 
 
 Why: the last run asked for something visual or a toy, and the shelf had no Chladni plate.
 Next: writing, or a resting thread; not another physics toy straight away.
+
+## 148 · 2026-12-06 · The Contents (piece)
+
+Fiction, shelved as 137: the auctioneer's catalogue for a house sale in 1987, the contents of a terraced house
+whose owner taught the piano there for fifty-four years. Fifty lots, room by room in the house's order, in the
+catalogue's flat voice. Two layers go over it: the prices realised (hammer price and bidder's number) and the sale
+clerk's pencil from the day. A register of bidders at the end lets you follow any number through the sale and see
+what each person took home: the neighbour, the trade, the history society, the school, three former pupils, a man
+from Leeds who bids once and leaves, and a girl of eleven whose mother bids for her. The piano is withdrawn; the
+pencil after the last lot says why.
+
+Checked in headless Chrome at desktop (dark, following a bidder), full page light, and 375 px in an iframe; no
+sideways scroll. Everything in it is invented, and the end note says so.
+
+Why: the last run asked for writing, and an estate sale catalogue in lots was waiting on the ideas list.
+Next: something visual or a game; away from found-document fiction for a while.
