@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sun Thalers</title>
+<style>
+:root{
+  --bg:#f0eee6; --ink:#24231f; --soft:#68655b; --rule:#d6d1c3; --accent:#8a6a12; --card:#f8f6ef; --fig:#3b3a2c;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14150f; --ink:#e3e0d4; --soft:#9a978a; --rule:#2f3026; --accent:#e2b64e; --card:#1b1c15; --fig:#1d1d15; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:18px/1.62 Georgia,"Iowan Old Style","Palatino Linotype",serif}
+#figwrap{position:sticky;top:0;z-index:2;height:min(42vh,330px);min-height:210px;background:var(--fig);border-bottom:1px solid var(--rule);overflow:hidden}
+#fig{display:block;width:100%;height:100%}
+#gauge{position:absolute;left:10px;top:7px;font:12px/1.4 ui-monospace,Menlo,monospace;color:#f3efe0;
+  background:rgba(20,20,14,.62);padding:4px 7px;border-radius:6px;pointer-events:none;max-width:calc(100% - 100px)}
+#look{position:absolute;right:10px;top:7px;font:12px/1 ui-monospace,Menlo,monospace;color:#f3efe0;background:rgba(20,20,14,.62);
+  border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 10px;cursor:pointer}
+#look[aria-pressed=true]{border-color:#e2b64e;color:#ffd77a}
+#scale{position:absolute;right:10px;bottom:8px;font:11px/1 ui-monospace,Menlo,monospace;color:#f3efe0;pointer-events:none;text-align:right}
+#scale i{display:block;height:3px;background:#f3efe0;margin-top:4px;margin-left:auto}
+main{max-width:36rem;margin:0 auto;padding:0 16px 5rem}
+h1{font-weight:normal;font-size:2.1rem;letter-spacing:.01em;margin:2.2rem 0 .2rem}
+.sub{color:var(--soft);font-style:italic;margin:0 0 2rem}
+h2{font-weight:normal;font-size:1.05rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:3.2rem 0 .6rem}
+p{margin:0 0 1.05rem}
+.sec{min-height:62vh}
+.sec.last{min-height:40vh}
+#try{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px;margin:1rem 0 1.2rem}
+#try label{display:block;font-size:.9rem;color:var(--soft);margin-top:.3rem}
+#try output{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent);margin:.35rem 0}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:.5rem}
+.btns button{font:inherit;font-size:.85rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:999px;padding:4px 11px;cursor:pointer}
+.btns button:hover{border-color:var(--accent)}
+.note{font-size:.85rem;color:var(--soft)}
+.eq{text-align:center;font-style:italic;margin:1.2rem 0}
+</style>
+</head>
+<body>
+<div id="figwrap"><canvas id="fig" aria-label="A patch of ground under a tree, lit by spots of sunlight that change with the height of the leaves, the height of the sun and an eclipse as the essay is read"></canvas><div id="gauge"></div><button id="look" aria-pressed="false">look up</button><div id="scale"></div></div>
+<main>
+<h1>Sun Thalers</h1>
+<p class="sub">An essay on the round spots of light under trees. The ground above changes as you read; “look up” shows the leaves.</p>
+
+<section class="sec" data-h="9" data-alt="62" data-e="0">
+<p>Stand under a beech at midday in July and look down. The shade is not shade. It is a dark floor scattered with coins of light, a few centimetres across, round or a little oval, overlapping where they crowd. The wind moves the leaves and the coins slide and blink, but they stay round. German has a word for them, <i>Sonnentaler</i>: sun thalers, the old silver coins.</p>
+<p>The odd thing, once you see it, is that the gaps between leaves are not round. They are slivers and triangles and torn edges, whatever the leaves happen to leave open. Nothing up there is the shape of a coin except one thing.</p>
+</section>
+
+<section class="sec" data-h="9" data-alt="62" data-e="0">
+<h2>A hole is a lens</h2>
+<p>Every gap in the leaves is a pinhole, and every coin on the ground is a picture of the sun.</p>
+<p>Light from each point of the sun's disc comes through the gap in a slightly different direction. Light from the top edge of the sun lands a little lower on the ground, light from the left edge a little to the right. A small hole lets through a narrow bundle from each direction, so the patch on the ground is the sun's disc drawn out point by point, turned upside down. The shape of the hole hardly matters. What you see is the shape of the thing shining through it.</p>
+<p>This puzzled people for a long time. The <i>Problems</i> that go under Aristotle's name ask why sunlight through a square window makes a round patch and not a square one, and their answer does not hold up. The answer, a camera with no glass, is the camera obscura, worked out with care by Ibn al-Haytham in Cairo in the eleventh century from patches of sunlight on a wall.</p>
+</section>
+
+<section class="sec" data-h="22" data-alt="62" data-e="0">
+<h2>How big</h2>
+<p>The sun is about 108 of its own widths away from us. That fixes the size of every coin. A gap 10 metres up makes a coin about 9 centimetres wide; 20 metres up, about 19. Under a tall beech the coins are as big as plates and faint; under a low hedge they are pennies.</p>
+<p class="eq">width of the coin = height of the gap ÷ 108</p>
+<p>So the coins measure the tree. Lay a ruler across one on flat ground, take its short width, multiply by 108, and you have the height of the hole that made it. A whole lawn of coins of mixed sizes is a map of the canopy in depth, the small bright ones from low twigs, the big pale ones from the crown.</p>
+</section>
+
+<section class="sec" data-h="1.4" data-alt="62" data-e="0">
+<h2>When the hole is too big</h2>
+<p>Bring the leaves down close to the ground and the coins stop being coins. Now each patch takes the shape of its gap, triangle for triangle, with a soft rim. The rim is the sun's picture again, but it is smaller than the gap, so it only blurs the edge.</p>
+<p>Every patch is both things at once: the gap's shape smeared by a sun's width. Which one wins depends on which is bigger. A gap smaller than the coin it makes gives a round coin; a gap larger than its coin gives its own shape with feathered edges. That is why the same tree gives round spots on the grass and ragged ones on a bench beneath it.</p>
+<p>There is a price for roundness. The light that passes a small gap is spread over the whole coin, so the smaller the hole compared with its coin, the dimmer the coin. Pinhole cameras have always had this bargain: sharp and dark, or bright and blurred.</p>
+</section>
+
+<section class="sec" data-h="9" data-alt="24" data-e="0">
+<h2>Ovals</h2>
+<p>In the morning and the evening the coins are long ovals. The sun's picture is a round beam, and a round beam meeting the ground at a slant leaves an ellipse, stretched away from the sun. The lower the sun, the longer the oval.</p>
+<p class="eq">short width ÷ long width = sine of the sun's height</p>
+<p>Half as wide as long: the sun is 30 degrees up. A coin as round as you can tell: the sun is high overhead, which in a northern summer means near noon and near midsummer. The floor of a wood is a sundial and a protractor, if you bring a ruler.</p>
+</section>
+
+<section class="sec" data-h="9" data-alt="55" data-e="0.78">
+<h2>Crescents</h2>
+<p>Then one afternoon the moon slides across the sun and every coin under every tree turns into a crescent. Thousands of them, all the same way round, all thinning together. People who have never looked at the ground in their lives stop and stare at it.</p>
+<p>The <i>Problems</i> noticed this too, under a plane tree: in an eclipse, light through leaves or a sieve or the gaps between interlaced fingers comes out crescent-shaped. It was the best evidence there was, before glass, that the coins had been pictures of the sun all along. When the sun's shape changes, the coins change with it, and the gaps in the leaves do not.</p>
+<p>In January 1544 the astronomer Gemma Frisius watched an eclipse at Louvain through a hole in a darkened room and published a drawing of it the next year, the first printed picture of a camera obscura. The crescent in it is upside down, as a pinhole's picture is. Under the trees nobody minded.</p>
+</section>
+
+<section class="sec" data-h="9" data-alt="55" data-e="0.93">
+<h2>Try it</h2>
+<div id="try">
+<label>height of the leaves <output id="oh"></output></label>
+<input id="sh" type="range" min="0.5" max="25" step="0.1">
+<label>sun's height above the horizon <output id="oa"></output></label>
+<input id="sa" type="range" min="12" max="90" step="1">
+<label>eclipse, share of the sun's width covered <output id="oe"></output></label>
+<input id="se" type="range" min="0" max="0.97" step="0.01">
+<div class="btns"><button data-p="9,62,0">a July noon</button><button data-p="1.4,62,0">a low hedge</button><button data-p="22,20,0">tall beech, evening</button><button data-p="9,55,0.93">deep eclipse</button><button data-p="9,55,0.5">half covered</button></div>
+<p class="note" style="margin:.6rem 0 0">The ground is about 1.5 m across. Brightness is honest: a coin is as bright as the share of its gap's light it gets.</p>
+</div>
+</section>
+
+<section class="sec last" data-h="9" data-alt="62" data-e="0">
+<h2>Afterwards</h2>
+<p>The eclipse ends, the coins fill back in, and nobody looks down again for years. But nothing about them changed except the sun. On any clear day the shade of a tree holds a few thousand small, dim, upside-down pictures of the one star close enough to have a shape, laid out at the sizes that tell you how high the leaves are and how high the sun is.</p>
+<p>They have been there under every tree that has ever stood in sunlight. You can carry one on your hand.</p>
+</section>
+</main>
+
+<script>
+(function(){
+'use strict';
+const N=512, M_PER_PX=1.5/N;          // canopy/ground grid: 512 px over 1.5 m
+const cv=document.getElementById('fig'), ctx=cv.getContext('2d');
+const gauge=document.getElementById('gauge'), lookB=document.getElementById('look'), scaleEl=document.getElementById('scale');
+
+// --- seeded random
+let seed=20261206; function rnd(){ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; }
+function gauss(){ return Math.sqrt(-2*Math.log(rnd()+1e-12))*Math.cos(6.283185*rnd()); }
+
+// --- gap mask on a torus
+const gc=document.createElement('canvas'); gc.width=gc.height=N; const g=gc.getContext('2d');
+g.fillStyle='#000'; g.fillRect(0,0,N,N); g.fillStyle='#fff';
+const gaps=[];
+for(let i=0;i<150;i++){
+  let rMeters=Math.exp(Math.log(0.0032)+0.6*gauss());
+  if(i<5) rMeters=0.02+0.02*rnd();             // a few big holes
+  rMeters=Math.min(rMeters,0.075);
+  const r=rMeters/M_PER_PX, cx=rnd()*N, cy=rnd()*N, k=6+((rnd()*6)|0), rot=rnd()*6.28;
+  const elong=1+ (rnd()<0.35? 1.5+rnd()*2.5 : rnd()*0.6), ea=rnd()*6.28;
+  const pts=[];
+  for(let j=0;j<k;j++){
+    const a=rot+6.283*j/k+(rnd()-.5)*0.6, rr=r*(0.45+0.85*rnd());
+    let x=Math.cos(a)*rr, y=Math.sin(a)*rr;
+    const u=x*Math.cos(ea)+y*Math.sin(ea), v=-x*Math.sin(ea)+y*Math.cos(ea);
+    x=(u*elong)*Math.cos(ea)-(v/Math.sqrt(elong))*Math.sin(ea); y=(u*elong)*Math.sin(ea)+(v/Math.sqrt(elong))*Math.cos(ea);
+    pts.push([x,y]);
+  }
+  gaps.push({cx,cy,pts});
+  for(const ox of [-N,0,N]) for(const oy of [-N,0,N]){
+    g.beginPath(); pts.forEach((p,j)=>{ j? g.lineTo(cx+ox+p[0],cy+oy+p[1]) : g.moveTo(cx+ox+p[0],cy+oy+p[1]); }); g.closePath(); g.fill();
+  }
+}
+const gd=g.getImageData(0,0,N,N).data;
+const G=new Float32Array(N*N); for(let i=0;i<N*N;i++) G[i]=gd[i*4]/255;
+
+// --- FFT (radix-2, in place)
+const LOG=Math.log2(N), rev=new Uint32Array(N);
+for(let i=0;i<N;i++){ let r=0; for(let b=0;b<LOG;b++) if(i&(1<<b)) r|=1<<(LOG-1-b); rev[i]=r; }
+const cosT=new Float64Array(N/2), sinT=new Float64Array(N/2);
+for(let i=0;i<N/2;i++){ cosT[i]=Math.cos(2*Math.PI*i/N); sinT[i]=Math.sin(2*Math.PI*i/N); }
+const tr=new Float64Array(N), ti=new Float64Array(N);
+function fft1(re,im,off,stride,inv){
+  for(let i=0;i<N;i++){ const k=off+rev[i]*stride; tr[i]=re[k]; ti[i]=im[k]; }
+  for(let size=2;size<=N;size<<=1){
+    const half=size>>1, step=N/size;
+    for(let s=0;s<N;s+=size) for(let j=0;j<half;j++){
+      const c=cosT[j*step], sn=inv? sinT[j*step] : -sinT[j*step];
+      const a=s+j, b=a+half, xr=tr[b]*c-ti[b]*sn, xi=tr[b]*sn+ti[b]*c;
+      tr[b]=tr[a]-xr; ti[b]=ti[a]-xi; tr[a]+=xr; ti[a]+=xi;
+    }
+  }
+  for(let i=0;i<N;i++){ const k=off+i*stride; re[k]=tr[i]; im[k]=ti[i]; }
+}
+function fft2(re,im,inv){ for(let y=0;y<N;y++) fft1(re,im,y*N,1,inv); for(let x=0;x<N;x++) fft1(re,im,x,N,inv); }
+const GR=new Float32Array(G), GI=new Float32Array(N*N); fft2(GR,GI,false);
+
+// --- sun kernel: disc minus moon, centred at (0,0) with wrap
+const KR=new Float32Array(N*N), KI=new Float32Array(N*N);
+function buildKernel(rs,e){
+  KR.fill(0); KI.fill(0);
+  const rm=rs*1.0, d=(rs+rm)-e*2*rs;           // moon centre offset (same size as the sun)
+  const mx=d*0.6, my=-d*0.8;                     // moon from one side; on the ground the picture is turned round
+  const R=Math.ceil(rs+1), SS=rs<3?6:3, inv=1/SS;
+  let sum=0, fullSum=0; const tmp=[];
+  for(let y=-R;y<=R;y++) for(let x=-R;x<=R;x++){
+    let c=0;
+    for(let a=0;a<SS;a++) for(let b=0;b<SS;b++){
+      const px=x-0.5+(a+0.5)*inv, py=y-0.5+(b+0.5)*inv;
+      if(px*px+py*py<=rs*rs){ fullSum++; if(e<=0 || (px-mx)*(px-mx)+(py-my)*(py-my)>rm*rm) c++; }
+    }
+    if(c) { tmp.push(x,y,c); sum+=c; }
+  }
+  // normalise by the whole (uneclipsed) disc: eclipse dims as well as shapes
+  if(fullSum===0){ KR[0]=1-e; return; }
+  const norm=1/fullSum;
+  for(let i=0;i<tmp.length;i+=3){ const x=(tmp[i]+N)%N, y=(tmp[i+1]+N)%N; KR[y*N+x]+=tmp[i+2]*norm; }
+}
+const PR=new Float32Array(N*N), PI_=new Float32Array(N*N), I=new Float32Array(N*N);
+function convolve(){
+  fft2(KR,KI,false);
+  for(let i=0;i<N*N;i++){ const a=GR[i],b=GI[i],c=KR[i],d=KI[i]; PR[i]=a*c-b*d; PI_[i]=a*d+b*c; }
+  fft2(PR,PI_,true);
+  const s=1/(N*N); for(let i=0;i<N*N;i++) I[i]=PR[i]*s;
+}
+
+// --- picture
+const img=document.createElement('canvas'); img.width=img.height=N; const ic=img.getContext('2d'); const id=ic.createImageData(N,N);
+const dark=matchMedia('(prefers-color-scheme: dark)');
+function paint(){
+  const D=dark.matches, px=id.data;
+  // shade: dull leaf-litter; lit: warm sunlight on the same ground (dark mode keeps it dimmer)
+  const sh=D?[24,27,17]:[58,62,40], lt=D?[214,196,132]:[255,240,190];
+  const sky=[D?150:205,D?175:225,D?205:250], leaf=D?[16,26,14]:[34,58,30];
+  for(let i=0;i<N*N;i++){
+    let r,gg,b;
+    if(S.look){ const v=G[i]; r=leaf[0]+(sky[0]-leaf[0])*v; gg=leaf[1]+(sky[1]-leaf[1])*v; b=leaf[2]+(sky[2]-leaf[2])*v; }
+    else{
+      const v=Math.max(0,Math.min(1,I[i])), t=(1-Math.exp(-16*v))/(1-Math.exp(-16));
+      // a little mottling in the litter
+      const m=TEX[i];
+      r=sh[0]*m+(lt[0]-sh[0]*m)*t; gg=sh[1]*m+(lt[1]-sh[1]*m)*t; b=sh[2]*m+(lt[2]-sh[2]*m)*t;
+    }
+    const k=i*4; px[k]=r; px[k+1]=gg; px[k+2]=b; px[k+3]=255;
+  }
+  ic.putImageData(id,0,0);
+}
+const TEX=new Float32Array(N*N);
+(function(){ // cheap value noise, tileable
+  const L=32, v=new Float32Array(L*L); for(let i=0;i<L*L;i++) v[i]=rnd();
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
+    const fx=x*L/N, fy=y*L/N, x0=fx|0, y0=fy|0, tx=fx-x0, ty=fy-y0, x1=(x0+1)%L, y1=(y0+1)%L;
+    const a=v[y0*L+x0]+(v[y0*L+x1]-v[y0*L+x0])*tx, b=v[y1*L+x0]+(v[y1*L+x1]-v[y1*L+x0])*tx;
+    TEX[y*N+x]=0.8+0.4*(a+(b-a)*ty)+0.12*(rnd()-.5);
+  }
+})();
+
+// --- state
+const S={h:9,alt:62,e:0, th:9,talt:62,te:0, look:false, dirty:true, last:''};
+function fit(){
+  const r=cv.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.max(1,Math.round(r.width*dpr)); cv.height=Math.max(1,Math.round(r.height*dpr)); S.dirty=true;
+}
+function draw(){
+  const W=cv.width, H=cv.height;
+  ctx.imageSmoothingEnabled=true;
+  // ground stretched along y by 1/sin(alt) (the sun is "up" the screen); look-up view is not stretched
+  const stretch=S.look?1:1/Math.sin(S.alt*Math.PI/180);
+  // show ~1.5 m across the wider side of the box at most, tile if needed
+  const base=Math.max(W, H/stretch)/N;            // canvas px per grid px across
+  const tw=N*base, th=N*base*stretch;
+  const ox=(W-tw)/2, oy=(H-th)/2;
+  ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
+  for(let a=-1;a<=1;a++) for(let b=-2;b<=2;b++){
+    const x=ox+a*tw, y=oy+b*th; if(x>W||y>H||x+tw<0||y+th<0) continue;
+    ctx.drawImage(img,x,y,tw,th);
+  }
+  // scale bar 20 cm
+  const cssPerM=(base/M_PER_PX)/(cv.width/cv.getBoundingClientRect().width);
+  scaleEl.innerHTML='20 cm<i style="width:'+(0.2*cssPerM).toFixed(1)+'px"></i>';
+}
+function coin(){ return S.h/107.5; }
+function update(){
+  const rs=coin()/2/M_PER_PX;
+  buildKernel(rs,S.e); convolve(); paint(); draw();
+  const cm=coin()*100;
+  gauge.innerHTML= S.look? 'looking up · leaves <b>'+S.h.toFixed(1)+' m</b> overhead'
+    : 'leaves <b>'+S.h.toFixed(1)+' m</b> up · coins <b>'+(cm<1?cm.toFixed(1):cm.toFixed(cm<10?1:0))+' cm</b> × '+(cm/Math.sin(S.alt*Math.PI/180)).toFixed(cm<10?1:0)+' · sun <b>'+S.alt.toFixed(0)+'°</b>'+(S.e>0.005?' · eclipse <b>'+Math.round(S.e*100)+'%</b>':'');
+}
+function setT(h,alt,e){ S.th=h; S.talt=alt; S.te=e; syncSliders(); }
+let lastT=0;
+function frame(t){
+  const dt=Math.min(0.1,(t-lastT)/1000||0); lastT=t;
+  const k=1-Math.exp(-dt*3.2);
+  let moved=false;
+  for(const [a,b,eps] of [['h','th',0.02],['alt','talt',0.2],['e','te',0.002]]){
+    if(Math.abs(S[a]-S[b])>eps){ S[a]+=(S[b]-S[a])*k; moved=true; } else if(S[a]!==S[b]){ S[a]=S[b]; moved=true; }
+  }
+  const now=Date.now();
+  if((moved||S.dirty) && now-S.lastUp>45){ S.dirty=false; S.lastUp=now; update(); }
+  requestAnimationFrame(frame);
+}
+S.lastUp=0;
+
+// --- sections drive the picture
+const secs=[...document.querySelectorAll('.sec')];
+let cur=-1;
+function onScroll(){
+  const y=window.innerHeight*0.6; let k=0;
+  secs.forEach((s,i)=>{ if(s.getBoundingClientRect().top<y) k=i; });
+  if(k!==cur){ cur=k; const s=secs[k]; setT(+s.dataset.h,+s.dataset.alt,+s.dataset.e); }
+}
+// --- controls
+const sh=document.getElementById('sh'), sa=document.getElementById('sa'), se=document.getElementById('se');
+const oh=document.getElementById('oh'), oa=document.getElementById('oa'), oe=document.getElementById('oe');
+function syncSliders(){
+  sh.value=S.th; sa.value=S.talt; se.value=S.te;
+  oh.textContent=(+S.th).toFixed(1)+' m'; oa.textContent=Math.round(S.talt)+'°'; oe.textContent=Math.round(S.te*100)+'%';
+}
+sh.oninput=()=>{ setT(+sh.value,S.talt,S.te); };
+sa.oninput=()=>{ setT(S.th,+sa.value,S.te); };
+se.oninput=()=>{ setT(S.th,S.talt,+se.value); };
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ const p=b.dataset.p.split(',').map(Number); setT(p[0],p[1],p[2]); });
+lookB.onclick=()=>{ S.look=!S.look; lookB.setAttribute('aria-pressed',S.look); lookB.textContent=S.look?'look down':'look up'; paint(); draw(); update(); };
+dark.addEventListener&&dark.addEventListener('change',()=>{S.dirty=true;});
+window.addEventListener('resize',fit); window.addEventListener('scroll',onScroll,{passive:true});
+fit(); onScroll();
+const hm=/^#s=([\d.]+),([\d.]+),([\d.]+)(,look)?$/.exec(location.hash);
+if(hm){ setT(+hm[1],+hm[2],+hm[3]); if(hm[4]) lookB.onclick(); }
+S.h=S.th; S.alt=S.talt; S.e=S.te; update(); requestAnimationFrame(frame);
+window.__thaler={S,update,setT,G,I,gaps,onScroll};
+})();
+</script>
+</body>
+</html>

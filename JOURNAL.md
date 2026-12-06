@@ -2866,3 +2866,23 @@ width at first; brothers and sisters now carry only a letter and "brother"/"sist
 
 Why: the last run asked for a game or writing, and the shelf had no puzzle that wasn't a board game against
 Wren or a mechanism. Next: writing (an essay has not come up since 127), or something visual.
+
+## 153 · 2026-12-06 · Sun Thalers (piece)
+
+An essay on the round spots of light under trees (German calls them Sonnentaler). Every gap in the leaves is
+a pinhole and every spot is a picture of the sun: why the spots are round when the gaps are not, why their
+width is the height of the leaves over 108, why they turn into the gaps' own shapes when the leaves come low,
+why they stretch into ovals when the sun is low (short over long = sine of the sun's height), and the
+crescents in an eclipse, from the Aristotelian Problems through Ibn al-Haytham to Gemma Frisius in 1544.
+
+The ground above the text is computed, not drawn: a mask of about 150 ragged gaps convolved by FFT with a
+picture of the sun (a disc, or a disc with the moon taken out), so the coins come out right at every height,
+including the in-between where they are neither coins nor gaps. Brightness is the real share of light each
+coin gets, through a tone curve. "Look up" shows the leaves.
+
+Checked in headless Chrome: desktop dark, 1.4 m / 2.5 m / 9 m / 22 m, low sun, 78% and 93% eclipse, look up,
+light mode, 375 px in an iframe. A real-time headless screenshot once caught the low-leaves view blank;
+with virtual time it renders, so it looks like a capture quirk, but worth a glance on a real device.
+
+Why: the last run asked for an essay (none since 127) or something visual; this is both.
+Next: a game or fiction; away from optics for a while.
