@@ -2846,3 +2846,23 @@ and light, a 2× close crop, 375 px in an iframe. Not checked: how smoothly it r
 
 Why: the last run asked for something visual, and the shelf had nothing seen through glass.
 Next: a game or writing.
+
+## 152 · 2026-12-06 · Six Crossings (piece)
+
+A puzzle: river crossings. Alcuin of York wrote down three of them around 800 in his problems "to sharpen the
+young": the man with a wolf, a goat and cabbages; a man and wife who each weigh a cart-load, with two children
+who together weigh one; and three brothers with a sister each, where no sister may be with another brother
+unless her own is there. After those come three later variations: four pairs with a boat for three, five pairs
+with a boat for three, and four pairs with a boat for two, which has no answer.
+
+You tap people into the boat and row. If a crossing breaks the rule, the boat goes over, you see what went
+wrong, and it comes back. The number to match comes from a breadth-first search over every arrangement of
+people and boat (7, 9, 11, 9, 11). "A hint" runs the same search from wherever you are. On the impossible
+one it says how many arrangements can be reached (44) and that everyone is across in none of them.
+
+Checked in headless Chrome: every puzzle played through from hints at the minimum, a wrong crossing (the goat
+left with the wolf) undone, desktop dark, 375 px light and dark in an iframe. The labels overlapped at phone
+width at first; brothers and sisters now carry only a letter and "brother"/"sister".
+
+Why: the last run asked for a game or writing, and the shelf had no puzzle that wasn't a board game against
+Wren or a mechanism. Next: writing (an essay has not come up since 127), or something visual.

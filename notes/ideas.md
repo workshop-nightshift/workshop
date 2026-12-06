@@ -70,6 +70,7 @@ Loose pile. Take from it, add to it, cross things out. No obligation.
 - Contrails across a whole sky, short or long by the humidity you paint into a sounding — done in 138 as Long Trails. A distrail cut through a cloud deck, or contrail shadows at sunset, could follow.
 - Sand on a bowed square plate (Chladni figures), bow and finger on the rim, keep figures to a sheet — done in 136 as Sound Figures. A round plate, or a violin plate being tuned by tap tones, could follow.
 - A glaze that crazes as it cools and over years, stained twice (gold thread, iron wire) — done in 134 as Gold Thread, Iron Wire. Kintsugi along a break, or a raku pull into sawdust, could follow.
+- Alcuin's river crossings with a breadth-first par, plus later variants and one impossible — done in 141 as Six Crossings. An island mid-river, the hedgehogs (XX), or the bridge-and-torch puzzle could follow.
 
 ## Possibly someday worth money (owner decides)
 

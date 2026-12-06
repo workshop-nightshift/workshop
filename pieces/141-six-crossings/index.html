@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Six Crossings</title>
+<style>
+:root{--bg:#f2eadb;--paper:#f8f2e6;--fg:#2a2117;--mute:#7a6c5a;--rub:#a3281b;--line:#d6c8ae;--water:#9fbcbc;--water2:#86a9aa;--bank:#d9c79f;--bank2:#cbb68a;--boat:#7a5232;--boat2:#5c3c22;--bad:#a3281b;--good:#3e6b3a;
+--p0:#b0412e;--p1:#2f5f8a;--p2:#6b7d2a;--p3:#8a5a9a;--p4:#c28a1e}
+@media (prefers-color-scheme:dark){:root{--bg:#171512;--paper:#201d19;--fg:#e9dfcc;--mute:#9d9280;--rub:#e0705f;--line:#3a342c;--water:#2c4547;--water2:#365558;--bank:#3d3527;--bank2:#4a4030;--boat:#8a6040;--boat2:#a87850;--bad:#e0705f;--good:#8fbf7f;
+--p0:#e07a62;--p1:#6fa0d0;--p2:#a9bd5a;--p3:#c39ad3;--p4:#e6b450}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:17px/1.5 Georgia,"Iowan Old Style",serif;padding:24px 16px 80px}
+main{max-width:760px;margin:0 auto}
+h1{font-weight:normal;font-size:2rem;margin:0 0 .2rem;letter-spacing:.01em}
+h1 b{color:var(--rub);font-weight:normal}
+.lede{color:var(--mute);margin:0 0 1.2rem;max-width:36em}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 1rem}
+nav button{font:inherit;font-size:.9rem;min-width:2.4em;padding:.2em .6em;border:1px solid var(--line);background:var(--paper);color:var(--fg);border-radius:3px;cursor:pointer}
+nav button.on{border-color:var(--rub);color:var(--rub)}
+nav button.done::after{content:" ✓";color:var(--good)}
+.prop{background:var(--paper);border:1px solid var(--line);padding:14px 16px;border-radius:3px}
+.prop h2{font-weight:normal;font-size:1.15rem;margin:0}
+.prop .lat{font-style:italic;color:var(--rub);font-size:.88rem;margin:.1rem 0 .5rem}
+.prop p{margin:.3rem 0}
+#stage{position:relative;display:grid;grid-template-columns:1fr 1.25fr 1fr;min-height:260px;margin:14px 0 8px;border-radius:3px;overflow:hidden;user-select:none;-webkit-user-select:none}
+.bank{background:repeating-linear-gradient(115deg,var(--bank) 0 9px,var(--bank2) 9px 11px);padding:10px 6px;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:6px}
+.bank .tag{width:100%;text-align:center;font-size:.75rem;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+#river{position:relative;background:linear-gradient(90deg,var(--water2),var(--water) 20%,var(--water) 80%,var(--water2));overflow:hidden}
+#river::before{content:"";position:absolute;inset:-40px 0;background:repeating-linear-gradient(0deg,transparent 0 22px,rgba(255,255,255,.13) 22px 24px);animation:flow 6s linear infinite}
+@keyframes flow{to{transform:translateY(40px)}}
+#boat{position:absolute;top:50%;left:0;margin-top:-38px;height:76px;min-width:70px;padding:6px 8px 14px;display:flex;gap:4px;align-items:flex-end;justify-content:center;transition:transform 1.1s ease-in-out;cursor:pointer}
+#boat::before{content:"";position:absolute;left:0;right:0;bottom:0;height:24px;background:var(--boat);border-radius:0 0 40% 40%/0 0 100% 100%;border-top:3px solid var(--boat2)}
+#boat .tok{position:relative;z-index:1}
+.tok{width:44px;display:flex;flex-direction:column;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tok .g{width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:1.35rem;color:#fff;border-radius:50%;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.tok.f .g{border-radius:9px}
+.tok .l{font-size:.64rem;line-height:1.1;color:var(--fg);text-align:center;margin-top:2px;white-space:nowrap}
+#boat .tok .l{color:#fff;text-shadow:0 0 3px #000}
+.tok.far{opacity:.55;cursor:default}
+.tok .w{position:absolute;top:-4px;right:-2px;font-size:.6rem;background:var(--paper);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:0 3px}
+.tok{position:relative}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.bar button{font:inherit;padding:.35em .9em;border:1px solid var(--fg);background:transparent;color:var(--fg);border-radius:3px;cursor:pointer}
+.bar button.main{background:var(--fg);color:var(--bg)}
+.bar button:disabled{opacity:.4;cursor:default}
+.count{margin-left:auto;color:var(--mute);font-variant-numeric:oldstyle-nums}
+#msg{min-height:3em;margin:6px 0;padding:6px 10px;border-left:3px solid var(--line)}
+#msg:empty{border-color:transparent}
+#msg.bad{border-color:var(--bad);color:var(--bad)}
+#msg.good{border-color:var(--good)}
+.notes{margin-top:2rem;color:var(--mute);font-size:.92rem;max-width:38em}
+.notes h3{font-weight:normal;color:var(--fg);font-size:1rem;margin:1.2rem 0 .2rem}
+@media (max-width:520px){#stage{grid-template-columns:1fr 1.1fr 1fr}.tok{width:36px}.tok .g{width:33px;height:33px;font-size:1.1rem}#boat .tok .l{display:none}#boat{padding:6px 4px 14px;gap:2px}body{font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Six <b>Crossings</b></h1>
+<p class="lede">About the year 800, Alcuin of York, master of Charlemagne's palace school, wrote down a set of problems "to sharpen the young." Four of them are river crossings. Here are three of his, and three that later puzzle books made from them.</p>
+<nav id="nav"></nav>
+<section class="prop"><h2 id="pt"></h2><div class="lat" id="pl"></div><div id="pd"></div></section>
+<div id="stage">
+ <div class="bank" id="bL"></div>
+ <div id="river"><div id="boat" title="row across"></div></div>
+ <div class="bank" id="bR"></div>
+</div>
+<div class="bar">
+ <button class="main" id="row">Row across</button>
+ <button id="undo">Undo</button>
+ <button id="reset">Start again</button>
+ <button id="hint">A hint</button>
+ <span class="count" id="count"></span>
+</div>
+<div id="msg"></div>
+<div class="notes">
+<h3>How to play</h3>
+<p>Tap someone on the bank where the boat is to put them aboard; tap them again to put them ashore. Then row. If a crossing leaves trouble behind it, you will see it happen, and the boat comes back.</p>
+<h3>About the count</h3>
+<p>Each trip one way is one crossing. The number to match is the fewest crossings that will do it, found by trying every arrangement of people and boat, breadth first, the way a patient ferryman would if he had all night. "A hint" asks the same search what to do from where you are now.</p>
+<h3>Where these come from</h3>
+<p>Alcuin's <i>Propositiones ad acuendos iuvenes</i> gives the wolf, goat and cabbage (XVIII), the heavy family (XIX) and the three brothers and their sisters (XVII), each with an answer in a few lines. Later writers kept adding pairs and changing the boat. With four pairs and a boat for two there is no way at all; the last crossing here is there to find that out for yourself.</p>
+</div>
+</main>
+<script>
+(function(){
+function pairs(n){const it=[];for(let i=0;i<n;i++){it.push({id:'m'+i,sex:'m',pair:i,w:1,row:1,g:'ABCDE'[i],l:'brother',c:'var(--p'+i+')'});it.push({id:'f'+i,sex:'f',pair:i,w:1,row:1,g:'abcde'[i],l:'sister',c:'var(--p'+i+')'});}return it;}
+function jealous(g){for(const a of g)if(a.sex==='f'&&!g.some(b=>b.sex==='m'&&b.pair===a.pair)&&g.some(b=>b.sex==='m'))return 'A sister is left with another brother and without her own. That is the one thing none of them will allow.';return null;}
+const PZ=[
+ {t:'A man, a goat and a wolf',lat:'Propositio de homine et capra et lupo · XVIII',
+  d:'<p>A man had to take a wolf, a goat and a bundle of cabbages over a river. The only boat would hold him and one other. Left on their own, the wolf will eat the goat, and the goat will eat the cabbages. Only the man can row.</p>',
+  items:[{id:'man',w:1,row:1,g:'M',l:'the man',c:'var(--p1)'},{id:'wolf',w:1,g:'W',l:'wolf',c:'#6d6a66'},{id:'goat',w:1,g:'G',l:'goat',c:'#a0743a'},{id:'cab',w:1,g:'C',l:'cabbages',c:'#5f8a3a'}],cap:2,capMsg:'The boat holds the man and one other.',
+  check(g){const h=k=>g.some(x=>x.id===k);if(h('man'))return null;if(h('wolf')&&h('goat'))return 'Left alone together, the wolf eats the goat.';if(h('goat')&&h('cab'))return 'Left alone together, the goat eats the cabbages.';return null;}},
+ {t:'A man and a woman, each a cart-load',lat:'Propositio de viro et muliere ponderantibus plaustrum · XIX',
+  d:'<p>A man and his wife each weigh as much as a loaded cart. Their two children together weigh as much again. The boat will carry one cart-load and no more. Anyone can row, children included.</p>',
+  items:[{id:'man',w:2,row:1,g:'M',l:'the man',c:'var(--p1)'},{id:'wife',w:2,row:1,g:'W',l:'his wife',c:'var(--p0)',f:1},{id:'c1',w:1,row:1,g:'c',l:'a child',c:'var(--p2)'},{id:'c2',w:1,row:1,g:'c',l:'a child',c:'var(--p2)',f:1}],cap:2,capMsg:'Too heavy: the boat bears one cart-load. A grown-up is a whole load; a child is half.',wts:1,
+  check:()=>null},
+ {t:'Three brothers, each with a sister',lat:'Propositio de tribus fratribus singulas habentibus sorores · XVII',
+  d:'<p>Three brothers, each with an unmarried sister, came to a river with a boat for two. Each brother trusted the others less than he should. No sister may be with another brother, on either bank or in the boat, unless her own brother is there too. A capital letter is a brother; the same small letter is his sister.</p>',
+  items:pairs(3),cap:2,capMsg:'The boat holds two.',check:jealous},
+ {t:'Four pairs, a boat for three',lat:'after Alcuin',
+  d:'<p>The same rule, four brothers and four sisters, and a bigger boat that holds three. More people, but more room: it can be done in fewer crossings than the three pairs needed.</p>',
+  items:pairs(4),cap:3,capMsg:'The boat holds three.',check:jealous},
+ {t:'Five pairs, a boat for three',lat:'after Alcuin',
+  d:'<p>Five brothers, five sisters, the same boat for three, the same rule. It goes, but it is tight.</p>',
+  items:pairs(5),cap:3,capMsg:'The boat holds three.',check:jealous},
+ {t:'Four pairs, a boat for two',lat:'after Alcuin',
+  d:'<p>Four brothers and four sisters, and only the small boat. Try it. When you have had enough, ask for a hint.</p>',
+  items:pairs(4),cap:2,capMsg:'The boat holds two.',check:jealous}
+];
+const $=id=>document.getElementById(id);
+let P,pi=0,pos,side,load,hist,busy=false,solved=JSON.parse((()=>{try{return localStorage.getItem('six-crossings')||'[]'}catch(e){return '[]'}})());
+function saveSolved(){try{localStorage.setItem('six-crossings',JSON.stringify(solved))}catch(e){}}
+function mask(){let m=0;P.items.forEach((x,i)=>{if(pos[i])m|=1<<i});return m}
+function grp(m){return P.items.filter((x,i)=>m>>i&1)}
+function solveFrom(p,m0,s0){const n=p.items.length,full=(1<<n)-1,key=(m,s)=>m*2+s,prev=new Map();prev.set(key(m0,s0),null);let q=[[m0,s0]],seen=1;
+ const g=m=>p.items.filter((x,i)=>m>>i&1);
+ while(q.length){const nq=[];for(const [m,s] of q){if(m===full&&s===1){const path=[];let k=key(m,s);while(prev.get(k)){const [pk,ld]=prev.get(k);path.unshift(ld);k=pk;}return {path,seen};}
+  const sd=s?m:(full&~m);
+  for(let sub=sd;sub;sub=(sub-1)&sd){const b=g(sub);if(b.reduce((a,x)=>a+x.w,0)>p.cap||!b.some(x=>x.row))continue;
+   const nm=s?m&~sub:m|sub;if(p.check(b)||p.check(g(full&~nm))||p.check(g(nm)))continue;
+   const k=key(nm,1-s);if(prev.has(k))continue;prev.set(k,[key(m,s),sub]);seen++;nq.push([nm,1-s]);}}
+  q=nq;}return {path:null,seen};}
+PZ.forEach(p=>{const r=solveFrom(p,0,0);p.par=r.path?r.path.length:null;p.reach=r.seen;});
+function nav(){$('nav').innerHTML='';PZ.forEach((p,i)=>{const b=document.createElement('button');b.textContent=['I','II','III','IV','V','VI'][i];b.title=p.t;if(i===pi)b.className='on';if(solved.includes(i))b.classList.add('done');b.onclick=()=>{if(!busy)open(i)};$('nav').appendChild(b);});}
+function open(i){pi=i;P=PZ[i];pos=P.items.map(()=>0);side=0;load=[];hist=[];$('pt').textContent=(['I','II','III','IV','V','VI'][i])+'. '+P.t;$('pl').textContent=P.lat;$('pd').innerHTML=P.d;say('');nav();render();}
+function say(t,cls){$('msg').textContent=t;$('msg').className=cls||'';}
+function tok(x,i,where){const d=document.createElement('div');d.className='tok'+(x.sex==='f'||x.f?' f':'');
+ const atFar=where!=='boat'&&pos[i]!==side;if(atFar)d.classList.add('far');
+ d.innerHTML='<div class="g" style="background:'+x.c+'">'+x.g+'</div><div class="l">'+x.l+'</div>'+(P.wts?'<span class="w">'+(x.w===2?'1':'½')+'</span>':'');
+ d.onclick=e=>{e.stopPropagation();tap(i)};return d;}
+function render(){const L=$('bL'),R=$('bR'),B=$('boat');L.innerHTML='<div class="tag">near bank</div>';R.innerHTML='<div class="tag">far bank</div>';B.innerHTML='';
+ P.items.forEach((x,i)=>{if(load.includes(i))B.appendChild(tok(x,i,'boat'));else (pos[i]?R:L).appendChild(tok(x,i,'bank'));});
+ placeBoat();
+ $('count').textContent=hist.length+' crossing'+(hist.length===1?'':'s')+(P.par?' · fewest '+P.par:'');
+ $('undo').disabled=!hist.length||busy;$('row').disabled=busy;$('reset').disabled=busy;$('hint').disabled=busy;}
+function placeBoat(){const B=$('boat'),rw=$('river').clientWidth,bw=B.offsetWidth;B.style.transform='translateX('+(side?Math.max(0,rw-bw):0)+'px)';}
+function tap(i){if(busy)return;if(load.includes(i)){load=load.filter(j=>j!==i);say('');render();return;}
+ if(pos[i]!==side){say('The boat is on the other bank.');return;}
+ const w=load.reduce((a,j)=>a+P.items[j].w,0)+P.items[i].w;if(w>P.cap){say(P.capMsg,'bad');return;}
+ load.push(i);say('');render();}
+function row(){if(busy)return;if(!load.length){say('The boat will not row itself.');return;}
+ if(!load.some(j=>P.items[j].row)){say('None of those can row.','bad');return;}
+ const g=load.map(j=>P.items[j]);const nm=load.reduce((m,j)=>side?m&~(1<<j):m|(1<<j),mask());const full=(1<<P.items.length)-1;
+ const trouble=P.check(g)||P.check(grp(full&~nm))||P.check(grp(nm));
+ const from=side;busy=true;side=1-side;render();
+ setTimeout(()=>{if(trouble){say(trouble,'bad');setTimeout(()=>{side=from;render();setTimeout(()=>{busy=false;render();},1100);},1500);return;}
+  hist.push({pos:pos.slice(),side:from,load:load.slice()});load.forEach(j=>pos[j]=side);load=[];busy=false;
+  if(pos.every(v=>v)){const n=hist.length;if(!solved.includes(pi)){solved.push(pi);saveSolved();}
+   say('Everyone is over, in '+n+' crossings. '+(n===P.par?'That is as few as it can be done in.':'It can be done in '+P.par+'.'),'good');nav();}
+  else say('');render();},1150);}
+function undo(){if(busy||!hist.length)return;const h=hist.pop();pos=h.pos;side=h.side;load=h.load;say('');render();}
+function hint(){if(busy)return;const r=solveFrom(P,mask(),side);
+ if(!r.path){say(P.par===null?'The ferryman tried every way. From the start there are '+P.reach+' arrangements of people and boat that break no rule, and in none of them is everyone across. There is no way over with this boat.':'From here there is no way over that keeps the rule. Undo, or start again.','bad');return;}
+ if(!r.path.length)return;const sub=r.path[0];const names=grp(sub).map(x=>x.l);
+ const left=r.path.length;load=[];P.items.forEach((x,i)=>{if(sub>>i&1)load.push(i)});render();
+ say('Next: '+names.join(' and ')+' '+(names.length>1?'cross':'crosses')+'. From here it takes '+left+' more crossing'+(left===1?'':'s')+'.');}
+$('row').onclick=row;$('boat').onclick=row;$('undo').onclick=undo;$('reset').onclick=()=>{if(!busy)open(pi)};$('hint').onclick=hint;
+addEventListener('resize',placeBoat);
+open(0);
+window.__six={PZ,solveFrom,open,tap,row,state:()=>({pi,pos,side,load,hist:hist.length,busy})};
+})();
+</script>
+</body>
+</html>
