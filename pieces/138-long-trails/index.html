@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Long Trails</title>
+<style>
+:root{
+  --bg:#ebeef0; --ink:#1f2327; --soft:#626a72; --rule:#cfd5da; --accent:#2f6aa3; --card:#f6f8f9;
+  --wet:#4f8fd0; --dry:#c3c9ce; --warm:#c8784a; --hatch:#b9a99a;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#121419; --ink:#e3e1dc; --soft:#949aa3; --rule:#2c3038; --accent:#e3a273; --card:#1a1d23;
+         --wet:#6ea7e0; --dry:#3a3f48; --warm:#e3a273; --hatch:#5a4d44; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:18px/1.62 Georgia,"Iowan Old Style","Palatino Linotype",serif}
+header,main{max-width:36rem;margin:0 auto;padding:0 16px}
+h1{font-weight:normal;font-size:2.1rem;letter-spacing:.01em;margin:2.2rem 0 .2rem}
+.sub{color:var(--soft);font-style:italic;margin:0 0 1.2rem}
+.stage{max-width:560px;margin:0 auto;padding:0 16px}
+#skyWrap{position:relative;width:100%;aspect-ratio:1/1}
+#sky{display:block;width:100%;height:100%;cursor:crosshair;touch-action:manipulation}
+#clock{position:absolute;right:0;top:0;font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--soft);pointer-events:none;text-align:right}
+#look{position:absolute;left:0;top:0;font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--soft);pointer-events:none}
+.info{font-size:.85rem;color:var(--soft);margin:.5rem 0 0;min-height:2.7em}
+.info b{color:var(--ink);font-weight:normal}
+#snd{display:block;width:100%;height:270px;margin-top:.6rem;touch-action:none;cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:.5rem 0 0}
+.bar .lab{font-size:.8rem;color:var(--soft);font-style:italic;margin-right:2px}
+.bar button{font:inherit;font-size:.85rem;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:999px;padding:4px 12px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.bar button:hover{border-color:var(--accent)}
+.bar button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.bar input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+.bar output{font:12px ui-monospace,Menlo,monospace;color:var(--soft);min-width:4.5em;text-align:right}
+.hint{font-size:.85rem;color:var(--soft);margin:.5rem 0 0}
+h2{font-weight:normal;font-size:1.05rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:2.6rem 0 .6rem}
+p{margin:0 0 1.05rem}
+main{padding-bottom:5rem}
+.note{font-size:.85rem;color:var(--soft)}
+</style>
+</head>
+<body>
+<header>
+<h1>Long Trails</h1>
+<p class="sub">Lie on your back and look straight up. Aircraft cross at their flight levels, and some draw a line that is gone in seconds while others leave one that stays all afternoon. The difference is in the air, not the aircraft.</p>
+</header>
+<div class="stage">
+  <div id="skyWrap">
+    <canvas id="sky" aria-label="The whole sky seen from below, the horizon a ring of rooftops and trees. Aircraft cross it, some leaving short trails, some long ones that drift and spread with the wind."></canvas>
+    <div id="look">looking up</div><div id="clock"></div>
+  </div>
+  <p class="info" id="info">Tap a trail or an aircraft to ask about it.</p>
+  <div class="bar">
+    <span class="lab">time</span>
+    <button data-sp="0">pause</button>
+    <button data-sp="1">as it is</button>
+    <button data-sp="20" aria-pressed="true">×20</button>
+    <button data-sp="120">×120</button>
+  </div>
+  <canvas id="snd" aria-label="The upper air as a sounding: height up the side, humidity measured against ice across. Drag across it to make a layer wetter or drier. Tap a flight level on the right to send an aircraft along it."></canvas>
+  <div class="bar">
+    <span class="lab">the day is</span>
+    <input type="range" id="dT" min="-6" max="6" step="1" value="0" aria-label="Colder or warmer day">
+    <output id="dTo">standard</output>
+  </div>
+  <div class="bar">
+    <span class="lab">the air</span>
+    <button data-pre="dry">dry, high pressure</button>
+    <button data-pre="layer" aria-pressed="true">one wet layer</button>
+    <button data-pre="front">ahead of a front</button>
+  </div>
+  <p class="hint">Drag across the sounding to wet or dry the air at that height (left is drier). Blue is air holding more vapour than ice can bear. Hatched is too warm for any trail. Tap a flight level on the right to send an aircraft along it.</p>
+</div>
+<main>
+<h2>Seconds or hours</h2>
+<p>An engine at cruise burns kerosene and breathes out hot, wet air. Behind it that air mixes into the cold around it, cooling as it thins. Somewhere along that mixing, if the outside air is cold enough, the blend passes through saturation: water condenses on the soot and the small particles, and at fifty below it freezes at once. Whether that happens at all is the question Ernst Schmidt asked in 1941 and Herbert Appleman worked into charts for pilots in 1953. It needs air colder than about forty below; a little damper air lets it happen a degree or two warmer.</p>
+<p>What happens to the ice next is the other question. If the air around is drier than ice can tolerate, the crystals give their water back to it and the trail is gone in a few seconds, a short white stroke following the aircraft like a pen running dry. If the air already holds more vapour than ice can stand beside, the crystals do not shrink. They grow, taking water out of the air itself, and the trail stays.</p>
+<h2>An invisible layer</h2>
+<p>That second kind of air is common at the heights jets fly, and nothing shows it. Ice is fussy about where it starts: without a seed, cloud does not form in clean upper air until the humidity over ice is around one and a half times saturation. Between saturation and that point is a band of sky that is wet enough to keep ice but not wet enough to make it. It is clear and blue, and it can be hundreds of kilometres wide and a few hundred metres deep. An aircraft passing through it seeds it, and the trail it leaves is the layer showing itself.</p>
+<p>So on some days every aircraft at one level leaves a long trail and the ones a little higher or lower leave none, and the crossing lines all sit at one height. Over an hour the wind carries them off, the crystals fall and are pulled sideways by the slower or faster wind below, and the trails broaden into feathered sheets of cirrus that no one would know had been aircraft. The old saying that long trails mean rain tomorrow has something in it: a deep, wet layer high up is often the first sign of a front.</p>
+<h2>What it costs</h2>
+<p>The sheets matter. By day they shade a little; at night they only hold heat in, and on balance the spreading kind warm the climate, by an amount that some estimates put in the same range as the aircraft's carbon dioxide, though those estimates are uncertain. A small share of flights, the ones that happen to cross the wet layers, make most of it. Since the layers are thin, flying a couple of thousand feet higher or lower would often miss them, and that is being tried.</p>
+<p class="note">The sounding here is made up and the figures are rough: the standard atmosphere for temperature, a simplified Schmidt–Appleman threshold, lifetimes and spreading chosen to look right rather than measured. Heights are flight levels, hundreds of feet. The jet stream blows from the west-south-west and turns a little with height.</p>
+</main>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var sky=$('#sky'), sctx=sky.getContext('2d'), snd=$('#snd'), dctx=snd.getContext('2d');
+var DPR=Math.min(2,window.devicePixelRatio||1);
+var dark=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;
+
+/* ---------- the air ---------- */
+var H0=7, H1=13, N=61; // km, grid every 0.1 km
+var RH=new Float32Array(N); // relative humidity over ice, %
+var S={t:13.5*3600, speed:20, dT:0, planes:[], trails:[], next:0, seed:7};
+var FLS=[280,300,320,340,360,380,400];
+function hOf(fl){return fl*0.03048}
+function gi(h){return Math.max(0,Math.min(N-1,(h-H0)*10))}
+function rhAt(h){var g=gi(h),i=Math.floor(g),f=g-i;return i>=N-1?RH[N-1]:RH[i]*(1-f)+RH[i+1]*f}
+function Tstd(h){return h<11?15-6.5*h:-56.5}
+function T(h){return Tstd(h)+S.dT}
+function pHpa(h){return h<11?1013.25*Math.pow(1-0.0065*h*1000/288.15,5.256):226.3*Math.exp(-(h-11)/6.34)}
+function iceOverWater(t){return Math.exp(0.00963*t)} // e_ice/e_water, rough
+function wsat(h){return 100/iceOverWater(T(h))}   // water saturation as RHi %
+function Tlm(h){var g=1.67*pHpa(h)/250-0.053,l=Math.log(g);return -46.46+9.43*l+0.72*l*l}
+function Tcrit(h){var rw=Math.min(1,rhAt(h)/wsat(h));return Tlm(h)-2+2*rw}
+function mode(h){if(T(h)>=Tcrit(h))return 'none';return rhAt(h)<100?'short':'stay'}
+function tauShort(h){return 3+55*Math.pow(rhAt(h)/100,4)}
+function lifeL(h){var r=rhAt(h);if(r>=100)return 1800+7200*Math.min(1,(r-100)/25);return 25+400*Math.pow(r/100,6)}
+function wind(h){var spd=10+20*Math.exp(-Math.pow((h-10.8)/1.6,2)),dir=(250+6*(h-9))*Math.PI/180;
+  return [-spd*Math.sin(dir)/1000,-spd*Math.cos(dir)/1000]} // km/s toward
+
+var PRE={
+  dry:function(h){return 35+10*Math.sin(h*1.7)},
+  layer:function(h){var w=Math.exp(-Math.pow((h-10.75)/0.55,4));return 60*(1-w)+118*w+4*Math.sin(h*3)},
+  front:function(h){var w=Math.exp(-Math.pow((h-10.0)/1.3,4));return 70*(1-w)+122*w+5*Math.sin(h*2.3)}
+};
+var PRE_DT={dry:-1,layer:0,front:3};
+function setPre(k){for(var i=0;i<N;i++){var h=H0+i/10;RH[i]=Math.max(5,Math.min(wsat(h),PRE[k](h)))}
+  S.dT=PRE_DT[k];$('#dT').value=S.dT;showDT();
+  document.querySelectorAll('[data-pre]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.pre===k)});drawSnd()}
+
+/* ---------- random ---------- */
+function rnd(){var t=S.seed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
+
+/* ---------- aircraft ---------- */
+var V=0.235; // km/s true air speed
+function spawn(fl){
+  if(fl==null){var w=[1,2,3,4,4,3,2],s=0,r=rnd()*19;for(var i=0;i<7;i++){s+=w[i];if(r<s){fl=FLS[i];break}}}
+  var h=hOf(fl), a=rnd()*Math.PI*2, d=(rnd()*2-1)*55, hx=Math.cos(a), hy=Math.sin(a);
+  var L=Math.sqrt(Math.max(0,Math.pow(11*h,2)-d*d));
+  var p={fl:fl,h:h,hx:hx,hy:hy,x:-hy*d-hx*L,y:hx*d-hy*L,s:0,len:2*L,pts:[],acc:0,mode:'none',born:S.t};
+  S.planes.push(p);S.trails.push(p);return p}
+function step(dt){
+  S.t+=dt; S.next-=dt;
+  while(S.next<=0){spawn();S.next+=25+rnd()*70}
+  for(var i=S.planes.length-1;i>=0;i--){
+    var p=S.planes[i], w=wind(p.h);
+    p.x+=(p.hx*V+w[0])*dt; p.y+=(p.hy*V+w[1])*dt; p.s+=V*dt; p.acc+=V*dt;
+    p.mode=mode(p.h);
+    while(p.acc>=0.8){p.acc-=0.8;
+      if(p.mode==='stay'){var back=p.acc;p.pts.push({x:p.x-(p.hx*V+w[0])/V*back,y:p.y-(p.hy*V+w[1])/V*back,t0:S.t-back/V,life:1})}
+      else if(p.pts.length&&p.pts[p.pts.length-1])p.pts.push(null)}
+    if(p.s>=p.len){S.planes.splice(i,1);p.gone=true}
+  }
+  for(i=S.trails.length-1;i>=0;i--){
+    var tr=S.trails[i], L=lifeL(tr.h), k=Math.exp(-dt/L), any=false, pts=tr.pts;
+    for(var j=0;j<pts.length;j++){var q=pts[j];if(!q)continue;q.life*=k;if(q.life>0.012)any=true}
+    while(pts.length&&(!pts[0]||pts[0].life<=0.012))pts.shift();
+    if(tr.gone&&!any)S.trails.splice(i,1);
+  }
+}
+
+/* ---------- looking up ---------- */
+var SZ=0,R=0,CX=0,CY=0,bgCan=null,rimCan=null;
+function proj(x,y,h,out){var rho=Math.sqrt(x*x+y*y),th=Math.atan2(rho,h),r=R*th/(Math.PI/2);
+  out[0]=rho>1e-6?CX+r*x/rho:CX; out[1]=rho>1e-6?CY-r*y/rho:CY;
+  var sr=R/(Math.PI/2)*h/(h*h+rho*rho), st=rho>1e-6?r/rho:sr; out[2]=Math.sqrt(sr*st); out[3]=th; return out}
+function makeBg(){
+  bgCan=document.createElement('canvas');bgCan.width=bgCan.height=SZ*DPR;
+  var c=bgCan.getContext('2d');c.scale(DPR,DPR);
+  var g=c.createRadialGradient(CX,CY,0,CX,CY,R);
+  if(dark){g.addColorStop(0,'#141c38');g.addColorStop(.6,'#24284a');g.addColorStop(1,'#4a3c5c')}
+  else{g.addColorStop(0,'#3f78b8');g.addColorStop(.55,'#6c9bcf');g.addColorStop(1,'#cfe0ee')}
+  c.fillStyle=g;c.beginPath();c.arc(CX,CY,R,0,7);c.fill();
+  // low sun in the south-west
+  var a=225*Math.PI/180, sx=CX+Math.sin(a)*R*.98, sy=CY-Math.cos(a)*R*.98;
+  var gl=c.createRadialGradient(sx,sy,0,sx,sy,R*1.1);
+  if(dark){gl.addColorStop(0,'rgba(240,140,90,.55)');gl.addColorStop(.45,'rgba(200,110,110,.18)');gl.addColorStop(1,'rgba(0,0,0,0)')}
+  else{gl.addColorStop(0,'rgba(255,248,225,.7)');gl.addColorStop(.35,'rgba(255,245,225,.15)');gl.addColorStop(1,'rgba(255,255,255,0)')}
+  c.save();c.beginPath();c.arc(CX,CY,R,0,7);c.clip();c.fillStyle=gl;c.fillRect(0,0,SZ,SZ);c.restore();
+  // the rim: roofs, chimneys, trees
+  rimCan=document.createElement('canvas');rimCan.width=rimCan.height=SZ*DPR;
+  var r=rimCan.getContext('2d');r.scale(DPR,DPR);
+  var seed=11;function rr(){seed=(seed*16807)%2147483647;return seed/2147483647}
+  var M=720, hs=new Float32Array(M), i=0;
+  while(i<M){var kind=rr(),n=8+Math.floor(rr()*40),base;
+    if(kind<.45){base=0.06+rr()*.05;for(var j=0;j<n&&i<M;j++,i++)hs[i]=base*(1-Math.pow(Math.abs(j/n*2-1),1.8))*1.3+rr()*.012}
+    else if(kind<.8){base=.035+rr()*.03;var ch=Math.floor(rr()*n);for(j=0;j<n&&i<M;j++,i++)hs[i]=base+(Math.abs(j-ch)<2?.02:0)}
+    else{for(j=0;j<n&&i<M;j++,i++)hs[i]=.012+rr()*.006}}
+  r.fillStyle=dark?'#0b0c10':'#2a302b';r.beginPath();
+  for(i=0;i<=M;i++){var an=i/M*Math.PI*2,rad=R*(1-hs[i%M]*1.0);r.lineTo(CX+Math.sin(an)*rad,CY-Math.cos(an)*rad)}
+  for(i=M;i>=0;i--){an=i/M*Math.PI*2;r.lineTo(CX+Math.sin(an)*(R+1),CY-Math.cos(an)*(R+1))}
+  r.closePath();r.fill();
+  r.fillStyle=getComputedStyle(document.body).color;r.globalAlpha=.55;r.font='11px ui-monospace,Menlo,monospace';r.textAlign='center';r.textBaseline='middle';
+  // looking up, east is on the left
+  [['N',0],['W',90],['S',180],['E',270]].forEach(function(d){var an=d[1]*Math.PI/180;r.fillText(d[0],CX+Math.sin(an)*(R+9)*1,CY-Math.cos(an)*(R+9))});
+}
+function size(){
+  var w=sky.parentNode.clientWidth;SZ=w;R=w/2-14;CX=CY=w/2;
+  sky.width=sky.height=Math.round(w*DPR);makeBg();
+  var sw=snd.clientWidth;snd.width=Math.round(sw*DPR);snd.height=Math.round(270*DPR);drawSnd();draw()}
+
+var P=[0,0,0,0];
+function trailRGB(){return dark?[255,206,186]:[255,255,255]}
+function draw(){
+  var c=sctx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,SZ,SZ);c.drawImage(bgCan,0,0,SZ,SZ);
+  c.save();c.beginPath();c.arc(CX,CY,R,0,7);c.clip();
+  var col=trailRGB(),cs='rgb('+col[0]+','+col[1]+','+col[2]+')';
+  c.strokeStyle=cs;c.fillStyle=cs;c.lineJoin='round';c.lineCap='butt';
+  var NS=3;
+  for(var ti=0;ti<S.trails.length;ti++){
+    var tr=S.trails[ti],pts=tr.pts;if(!pts.length)continue;
+    var sup=Math.max(0,Math.min(1,(rhAt(tr.h)-100)/20));
+    for(var k=NS-1;k>=0;k--){
+      var seg=[],wd=[],sa=0,cnt=0;
+      for(var j=0;j<=pts.length;j++){
+        var q=pts[j],ok=false;
+        if(q){var a=S.t-q.t0,dz=k?(0.25+0.6*sup)*(1-Math.exp(-a/2400))*k/(NS-1):0,hh=tr.h-dz,w=wind(hh);
+          proj(q.x+w[0]*a,q.y+w[1]*a,hh,P);
+          if(P[3]<1.53){ok=true;
+            var wkm=0.12+0.9*Math.sqrt(a/600)+(k?0.4*a/3600:0);
+            var al=(dark?0.75:1)*(0.55+0.35*sup)*(1-Math.exp(-a/6))*q.life*(k?0.32*(1-0.35*k/NS):1);
+            seg.push(P[0],P[1]);wd.push(Math.max(0.7,wkm*P[2]));sa+=al;cnt++}}
+        if((!ok||j===pts.length)&&cnt>0){
+          var ma=sa/cnt;
+          if(seg.length>=4&&ma>0.004){
+            ribbon(c,seg,wd,2.6,ma*0.22);ribbon(c,seg,wd,1.4,ma*0.35);ribbon(c,seg,wd,0.6,ma*0.45)}
+          seg=[];wd=[];sa=0;cnt=0}
+      }
+    }
+  }
+  // aircraft and their short or young trails
+  for(var i=0;i<S.planes.length;i++){
+    var p=S.planes[i];proj(p.x,p.y,p.h,P);if(P[3]>1.52)continue;
+    var px=P[0],py=P[1],ps=P[2];
+    if(p.mode==='short'||p.mode==='stay'){
+      var len=p.mode==='short'?V*tauShort(p.h)*2.5:Math.min(1.2,p.acc+0.8),seg2=10;
+      for(var m=0;m<seg2;m++){
+        var d0=0.12+len*m/seg2,d1=0.12+len*(m+1)/seg2,f=Math.exp(-(m+.5)/seg2*2.5);
+        if(p.mode==='stay')f=1;
+        proj(p.x-p.hx*d0,p.y-p.hy*d0,p.h,P);var x0=P[0],y0=P[1];
+        proj(p.x-p.hx*d1,p.y-p.hy*d1,p.h,P);
+        c.globalAlpha=0.9*f;c.lineWidth=Math.max(1.1,0.14*ps);c.beginPath();c.moveTo(x0,y0);c.lineTo(P[0],P[1]);c.stroke()}
+    }
+    c.globalAlpha=1;c.fillStyle=dark?'#fff3e6':'#f4f6f8';
+    c.beginPath();c.arc(px,py,Math.max(1.3,0.05*ps),0,7);c.fill();
+    if(dark&&((S.t*1.3+i)%2)<0.25){c.fillStyle='#ff5a4a';c.beginPath();c.arc(px,py,1.3,0,7);c.fill()}
+  }
+  c.restore();c.globalAlpha=1;c.drawImage(rimCan,0,0,SZ,SZ);
+  if(S.mark){c.strokeStyle=dark?'#e3a273':'#1f2327';c.globalAlpha=.8;c.lineWidth=1;c.beginPath();c.arc(S.mark[0],S.mark[1],9,0,7);c.stroke();c.globalAlpha=1}
+  var hh2=Math.floor(S.t/3600)%24,mm=Math.floor(S.t/60)%60;
+  $('#clock').textContent=(hh2<10?'0':'')+hh2+':'+(mm<10?'0':'')+mm+(S.speed?(S.speed>1?' · ×'+S.speed:''):' · paused');
+}
+function ribbon(c,s,wd,f,al){
+  var n=s.length/2,L=[],Rr=[];
+  for(var i=0;i<n;i++){var a=Math.max(0,i-1),b=Math.min(n-1,i+1),dx=s[2*b]-s[2*a],dy=s[2*b+1]-s[2*a+1],d=Math.hypot(dx,dy)||1,h=Math.max(0.35,wd[i]*f/2),nx=-dy/d*h,ny=dx/d*h;
+    L.push(s[2*i]+nx,s[2*i+1]+ny);Rr.push(s[2*i]-nx,s[2*i+1]-ny)}
+  c.globalAlpha=al;c.beginPath();c.moveTo(L[0],L[1]);for(i=1;i<n;i++)c.lineTo(L[2*i],L[2*i+1]);
+  for(i=n-1;i>=0;i--)c.lineTo(Rr[2*i],Rr[2*i+1]);c.closePath();c.fill()}
+function strokeSeg(c,s){c.beginPath();c.moveTo(s[0],s[1]);for(var i=2;i<s.length;i+=2)c.lineTo(s[i],s[i+1]);c.stroke()}
+
+/* ---------- the sounding ---------- */
+var SM={l:40,r:128,t:10,b:26};
+function sndGeom(){var W=snd.width/DPR,Hh=snd.height/DPR;return{W:W,H:Hh,x0:SM.l,x1:W-SM.r,y0:SM.t,y1:Hh-SM.b}}
+function sx(g,rh){return g.x0+(g.x1-g.x0)*rh/170}
+function sy(g,h){return g.y1-(g.y1-g.y0)*(h-H0)/(H1-H0)}
+function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function drawSnd(){
+  if(!snd.width)return;var c=dctx,g=sndGeom();c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,g.W,g.H);
+  var ink=cssv('--ink'),soft=cssv('--soft'),rule=cssv('--rule'),wet=cssv('--wet'),dry=cssv('--dry'),hatch=cssv('--hatch');
+  // too warm band
+  c.save();c.beginPath();c.rect(g.x0,g.y0,g.x1-g.x0,g.y1-g.y0);c.clip();
+  for(var i=0;i<N-1;i++){var h=H0+i/10+0.05;if(mode(h)==='none'){var ya=sy(g,H0+i/10),yb=sy(g,H0+(i+1)/10);
+    c.strokeStyle=hatch;c.lineWidth=1;for(var x=g.x0-20;x<g.x1;x+=7){c.beginPath();c.moveTo(x,ya);c.lineTo(x+(ya-yb),yb);c.stroke()}}}
+  // humidity fill
+  c.beginPath();c.moveTo(g.x0,g.y1);for(i=0;i<N;i++)c.lineTo(sx(g,RH[i]),sy(g,H0+i/10));c.lineTo(g.x0,g.y0);c.closePath();
+  c.globalAlpha=.55;c.fillStyle=dry;c.fill();c.globalAlpha=1;
+  c.save();c.clip();c.fillStyle=wet;c.globalAlpha=.75;c.fillRect(sx(g,100),g.y0,g.x1,g.y1-g.y0);c.restore();
+  c.strokeStyle=ink;c.lineWidth=1.3;c.beginPath();for(i=0;i<N;i++){var X=sx(g,RH[i]),Y=sy(g,H0+i/10);i?c.lineTo(X,Y):c.moveTo(X,Y)}c.stroke();
+  // water saturation
+  c.setLineDash([2,3]);c.strokeStyle=soft;c.beginPath();for(i=0;i<N;i++){h=H0+i/10;X=sx(g,wsat(h));Y=sy(g,h);i?c.lineTo(X,Y):c.moveTo(X,Y)}c.stroke();
+  c.setLineDash([4,3]);c.beginPath();c.moveTo(sx(g,100),g.y0);c.lineTo(sx(g,100),g.y1);c.stroke();c.setLineDash([]);
+  c.restore();
+  c.strokeStyle=rule;c.lineWidth=1;c.strokeRect(g.x0+.5,g.y0+.5,g.x1-g.x0-1,g.y1-g.y0-1);
+  c.font='11px ui-monospace,Menlo,monospace';c.fillStyle=soft;c.textBaseline='middle';c.textAlign='right';
+  for(var k=7;k<=13;k++)c.fillText(k+' km',g.x0-4,sy(g,k));
+  c.textAlign='center';c.textBaseline='top';
+  c.fillText('dry',g.x0+16,g.y1+5);c.fillText('ice sat.',sx(g,100),g.y1+5);c.fillText('water',Math.min(g.x1-18,sx(g,wsat(10))),g.y1+5);
+  c.textAlign='left';c.textBaseline='middle';
+  for(i=0;i<FLS.length;i++){var fl=FLS[i],hf=hOf(fl),y=sy(g,hf),md=mode(hf);
+    c.strokeStyle=soft;c.globalAlpha=.6;c.beginPath();c.moveTo(g.x1,y);c.lineTo(g.x1+5,y);c.stroke();c.globalAlpha=1;
+    c.fillStyle=ink;c.fillText('FL'+fl,g.x1+8,y);
+    c.fillStyle=soft;c.fillText(Math.round(T(hf))+'°',g.x1+50,y);
+    c.fillStyle=md==='stay'?wet:md==='short'?soft:hatch;
+    c.fillText(md==='stay'?'stays':md==='short'?'short':'none',g.x1+86,y);
+}
+}
+var painting=false;
+function sndEvt(e,start){
+  var b=snd.getBoundingClientRect(),g=sndGeom(),x=e.clientX-b.left,y=e.clientY-b.top;
+  if(start&&x>g.x1){var best=null,bd=1e9;FLS.forEach(function(fl){var d=Math.abs(sy(g,hOf(fl))-y);if(d<bd){bd=d;best=fl}});
+    if(best&&bd<16){var p=spawn(best);say('Sent one along <b>FL'+best+'</b>. '+explain(p.h));return false}}
+  if(x<g.x0-6||x>g.x1+2)return false;
+  var h=H0+(g.y1-y)/(g.y1-g.y0)*(H1-H0),val=Math.max(0,(x-g.x0)/(g.x1-g.x0)*170);
+  for(var i=0;i<N;i++){var hi=H0+i/10,w=Math.exp(-Math.pow((hi-h)/0.32,2))*0.55;
+    RH[i]=Math.max(5,Math.min(wsat(hi),RH[i]*(1-w)+val*w))}
+  document.querySelectorAll('[data-pre]').forEach(function(b){b.setAttribute('aria-pressed',false)});
+  drawSnd();return true}
+snd.addEventListener('pointerdown',function(e){painting=sndEvt(e,true);if(painting)snd.setPointerCapture(e.pointerId)});
+snd.addEventListener('pointermove',function(e){if(painting)sndEvt(e,false)});
+snd.addEventListener('pointerup',function(){painting=false});
+snd.addEventListener('pointercancel',function(){painting=false});
+
+/* ---------- asking ---------- */
+function say(h){$('#info').innerHTML=h}
+function explain(h){var md=mode(h),r=Math.round(rhAt(h)),t=Math.round(T(h));
+  if(md==='none')return 'At '+t+' °C the air there is too warm: the exhaust never reaches saturation as it mixes, so nothing forms.';
+  if(md==='short')return 'Cold enough at '+t+' °C to make ice, but the air is at '+r+'% of ice saturation, so the crystals evaporate within '+Math.round(tauShort(h))+' seconds or so.';
+  return 'At '+t+' °C and '+r+'% of ice saturation the air holds more vapour than ice can stand beside: the trail takes water from it and stays.'}
+sky.addEventListener('click',function(e){
+  var b=sky.getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top,best=null,bd=18,i,j;
+  for(i=0;i<S.planes.length;i++){var p=S.planes[i];proj(p.x,p.y,p.h,P);var d=Math.hypot(P[0]-mx,P[1]-my);if(d<bd){bd=d;best={plane:p,at:[P[0],P[1]]}}}
+  if(!best||bd>10){for(i=0;i<S.trails.length;i++){var tr=S.trails[i];for(j=0;j<tr.pts.length;j++){var q=tr.pts[j];if(!q||q.life<0.05)continue;
+    var a=S.t-q.t0,w=wind(tr.h);proj(q.x+w[0]*a,q.y+w[1]*a,tr.h,P);d=Math.hypot(P[0]-mx,P[1]-my);
+    if(d<bd){bd=d;best={trail:tr,age:a,at:[P[0],P[1]]}}}}}
+  if(!best){S.mark=null;say('Only sky there. Tap a trail or an aircraft.');draw();return}
+  S.mark=best.at;
+  if(best.plane){var p2=best.plane;say('An aircraft at <b>FL'+p2.fl+'</b>, '+(p2.h).toFixed(1)+' km up. '+explain(p2.h))}
+  else{var tr2=best.trail,mins=Math.round(best.age/60),w2=wind(tr2.h),spd=Math.round(Math.hypot(w2[0],w2[1])*3600);
+    var r2=rhAt(tr2.h);
+    say('A trail at <b>FL'+tr2.fl+'</b>, laid '+(mins<1?'under a minute':mins+' minute'+(mins>1?'s':''))+' ago and drifting at '+spd+' km/h. '+
+      (r2>=100?'The air there is at '+Math.round(r2)+'% of ice saturation, so it is still growing and spreading.':'The air there has dried to '+Math.round(r2)+'% of ice saturation; it is fading.'))}
+  draw()});
+
+/* ---------- controls ---------- */
+function showDT(){var v=S.dT;$('#dTo').textContent=v===0?'standard':(v>0?v+'° warmer':(-v)+'° colder')}
+$('#dT').addEventListener('input',function(){S.dT=+this.value;showDT();for(var i=0;i<N;i++){var h=H0+i/10;RH[i]=Math.min(RH[i],wsat(h))}drawSnd()});
+document.querySelectorAll('[data-pre]').forEach(function(b){b.addEventListener('click',function(){setPre(b.dataset.pre)})});
+document.querySelectorAll('[data-sp]').forEach(function(b){b.addEventListener('click',function(){S.speed=+b.dataset.sp;
+  document.querySelectorAll('[data-sp]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});draw()})});
+if(window.matchMedia){var mq=matchMedia('(prefers-color-scheme: dark)');var onq=function(){dark=mq.matches;makeBg();drawSnd();draw()};
+  mq.addEventListener?mq.addEventListener('change',onq):mq.addListener(onq)}
+
+/* ---------- run ---------- */
+setPre('layer');
+for(var w0=0;w0<3000;w0+=4)step(4); // the afternoon so far
+var last=0,acc=0;
+function frame(ts){
+  var dt=last?Math.min(0.1,(ts-last)/1000):0;last=ts;
+  if(S.speed){var sim=dt*S.speed,n=Math.ceil(sim/2);for(var i=0;i<n;i++)step(sim/n)}
+  acc+=dt;if(acc>=1/30||!S.speed){acc=0;if(S.speed)draw()}
+  requestAnimationFrame(frame)}
+window.addEventListener('resize',size);
+size();requestAnimationFrame(frame);
+window.__trails={S:S,RH:RH,step:step,draw:draw,spawn:spawn,mode:mode,setPre:setPre,rhAt:rhAt,T:T,hOf:hOf};
+})();
+</script>
+</body>
+</html>

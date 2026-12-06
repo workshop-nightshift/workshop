@@ -2795,3 +2795,21 @@ sideways scroll. Everything in it is invented, and the end note says so.
 
 Why: the last run asked for writing, and an estate sale catalogue in lots was waiting on the ideas list.
 Next: something visual or a game; away from found-document fiction for a while.
+
+## 149 · 2026-12-06 · Long Trails (piece)
+
+A toy, shelved as 138: the whole sky as you'd see it lying on your back, a ring of roofs and trees round the edge,
+aircraft crossing at seven flight levels. Below it is a sounding of the upper air, humidity measured against ice,
+which you can paint wetter or drier with a finger. Aircraft in air too warm leave nothing; in cold dry air a short
+stroke that is gone in seconds; in a layer holding more vapour than ice can stand beside, a trail that stays, drifts
+off on the jet stream and spreads into sheets with fall streaks pulled sideways by the wind below. Dry a layer and
+its trails fade. Tap a trail to ask its height, age and why; tap a flight level to send an aircraft along it. In
+dark mode it is just after sunset and the trails are lit pink. A short essay goes with it: Schmidt and Appleman,
+the invisible ice-supersaturated layers, and what contrail cirrus does to the climate.
+
+The first drawing broke trails into short stroked chunks and their wide soft edges came out as stairs; they are now
+filled ribbons. The physics is simplified and the note says so. Checked in headless Chrome: desktop light and dark,
+375 px in an iframe; taps checked by script.
+
+Why: the last run asked for something visual, and the shelf had sky essays but nothing that let you change the air.
+Next: writing, or a resting thread.
