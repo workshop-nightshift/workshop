@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Small Rain</title>
+<style>
+:root{--bg:#ece7dc;--paper:#f8f5ee;--fg:#2a2620;--mute:#7a7366;--rule:#d5cdbf;--acc:#9a5a2c;--rhyme:#3f6f86;--rain:rgba(70,95,115,.5)}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--paper:#1a1d21;--fg:#e6e2d9;--mute:#999389;--rule:#33363c;--acc:#e0a46d;--rhyme:#8fc1d8;--rain:rgba(170,200,225,.45)}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:17px/1.62 Georgia,"Iowan Old Style","Palatino Linotype",serif;padding:0 16px 60px;display:flex;justify-content:center;transition:background 2s}
+body.wet{background:color-mix(in srgb,var(--bg) 88%,#4b6b80)}
+canvas#rain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;width:100%;max-width:560px}
+header{padding:26px 0 4px}
+h1{font-size:26px;font-weight:normal;margin:0;letter-spacing:.04em}
+header p{margin:3px 0 0;color:var(--mute);font-style:italic;font-size:15px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px 18px 12px;margin:20px 0 8px;box-shadow:0 16px 30px -26px rgba(0,0,0,.5)}
+.card .src{font-size:12.5px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.q{display:block;width:100%;text-align:left;font:inherit;font-style:italic;color:var(--fg);background:none;border:0;padding:1px 0 1px 10px;border-left:2px solid transparent;cursor:pointer;touch-action:manipulation}
+.q:hover,.q:focus-visible{border-left-color:var(--acc);outline:none}
+.q.lit{border-left-color:var(--acc);color:var(--acc)}
+.q:nth-of-type(2n){padding-left:28px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tools button,.bar button{font:inherit;font-size:13.5px;background:none;color:var(--mute);border:1px solid var(--rule);border-radius:16px;padding:3px 12px;cursor:pointer;touch-action:manipulation}
+.tools button.on,.bar button.on{color:var(--fg);border-color:var(--fg)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;display:flex;justify-content:flex-end;border-bottom:1px solid var(--rule);transition:background 2s}
+body.wet .bar{background:color-mix(in srgb,var(--bg) 88%,#4b6b80)}
+.st{margin:0;padding:0;list-style:none;counter-reset:ln}
+.st li{position:relative;padding-left:0;transition:padding .3s}
+.st li .w{position:relative;display:block;padding-left:1em;text-indent:-1em}
+.st li.b{font-style:italic;color:var(--acc);margin-top:2px}
+.st li:nth-child(5){margin-bottom:.55em}
+.form .st li{padding-left:2.4em}
+.form .st li::before{counter-increment:ln;content:counter(ln);position:absolute;left:0;top:.28em;font-size:12px;color:var(--mute);width:1.6em;text-align:right;font-variant-numeric:tabular-nums;font-style:normal}
+.r{border-bottom:1px solid transparent;transition:border-color .3s,color .3s}
+.form .r{border-bottom-color:var(--rhyme);color:var(--rhyme)}
+.form .b .r{color:var(--acc);border-bottom-color:var(--acc)}
+.form .r::after{content:attr(data-k);font-size:11px;vertical-align:super;margin-left:2px;font-style:normal}
+.rom{font-size:13px;color:var(--mute);letter-spacing:.12em;margin:0 0 6px}
+.gloss{font-size:13.5px;color:var(--mute);font-style:italic;max-height:0;overflow:hidden;opacity:0;transition:max-height .4s,opacity .4s,margin .4s}
+.form .gloss{max-height:12em;opacity:1;margin-top:8px}
+.notes{margin-top:54px;font-size:15.5px;border-top:1px solid var(--rule);padding-top:14px}
+.notes h2{font-size:17px;font-weight:normal;letter-spacing:.05em;margin:18px 0 4px}
+.notes p{margin:0 0 10px}
+.end{text-align:center;color:var(--mute);margin-top:30px;letter-spacing:.4em}
+@media (max-width:420px){body{font-size:16px}.form .st li{padding-left:2em}}
+@media (prefers-reduced-motion:reduce){body,.bar{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="rain" aria-hidden="true"></canvas>
+<main>
+<header>
+<h1>Small Rain</h1>
+<p>a glosa on Western Wind</p>
+</header>
+
+<div class="card">
+  <div class="src">a song, early sixteenth century</div>
+  <div id="quat"></div>
+  <div class="tools">
+    <button id="spell" aria-pressed="false">old spelling</button>
+  </div>
+</div>
+
+<div class="bar"><button id="formBtn" aria-pressed="false">show the form</button></div>
+
+<div id="poem"></div>
+
+<div class="end">· · ·</div>
+
+<section class="notes">
+<h2>The song</h2>
+<p>Four lines and a tune survive in a London manuscript of part-songs copied in the early 1500s: a tenor
+part, so the words may have been only part of something longer. Nobody knows who made it. The tune was
+good enough that three Tudor composers, John Taverner, Christopher Tye and John Sheppard, each built a
+whole mass on it, the melody carried through every movement. "Can rain" is old usage for <i>will rain</i>,
+or <i>rain down</i>. The old spelling above is the one usually printed from the manuscript.</p>
+
+<h2>The form</h2>
+<p>A glosa borrows. It starts with someone else's lines, the <i>cabeza</i> or head, and then writes one
+stanza of ten lines for each of them, each stanza ending on the borrowed line in its turn, so the old poem
+is spelled out slowly through the new one. Spanish court poets wrote them in the fifteenth and sixteenth
+centuries, often on a well-known song. The rule kept here is the usual one in English: lines six and nine
+rhyme with the borrowed tenth, which is why the borrowed line, when it comes, sounds already expected.
+The other lines rhyme loosely or not at all. "Show the form" numbers the lines and marks the rhymes.</p>
+
+<h2>This one</h2>
+<p>The song's wish is a wish for rain as much as for a lover, and the two seemed to want the same weather:
+a dry farm, a man gone for wage work, letters that leave out the important thing. The summer is loosely a
+drought summer in the south of England between the wars. The people are made up.</p>
+</section>
+</main>
+
+<script>
+(function(){
+const MOD=["Western wind, when wilt thou blow,","The small rain down can rain?","Christ, if my love were in my arms","And I in my bed again!"];
+const OLD=["Westron wynde when wylle thow blow","the smalle rayne downe can rayne","Cryst yf my love wer in my armys","and I yn my bed agayne"];
+// each stanza: 10 lines; {k} marks rhyme words: [word|key]
+const ST=[
+["The glass has stuck a month on Fair.",
+ "The pond's a plate of crazed grey crust.",
+ "The heifers stand where shade was, where",
+ "the hedge gives nothing back but dust,",
+ "the brook a rumour under stones.",
+ "I tap it every night. It won't [go|a].",
+ "The east wind has us by the bones,",
+ "dry off the continent, and sour;",
+ "it cracks the clay along each [row|a].",
+ "Western wind, when wilt thou [blow|a],"],
+["A man came round with hazel rods",
+ "and swore there's water in the yard,",
+ "a seam of it; he took his shilling,",
+ "squinted at the sky, blue-hard,",
+ "and went, like every hopeful man.",
+ "They pray for it in chapel, all in [vain|b].",
+ "The almanac says showers. Grass goes tan,",
+ "the barley's thin as hair. My mother said",
+ "the weather's in the west. Who else, from off the [main|b],",
+ "The small rain down can [rain|b]?"],
+["He went at Lady Day to find",
+ "wage work in Bristol, at the docks.",
+ "He writes on Sundays: ships, the grind",
+ "of winches, and his room, which knocks",
+ "with bakers' ovens half the night.",
+ "He asks for Daisy, and the other [farms|c],",
+ "and whether we have had a drop. I write",
+ "we're managing. I write the price of hay.",
+ "I leave out what runs like water through my [palms|c].",
+ "Christ, if my love were in my [arms|c]"],
+["Tonight the glass fell. I woke at three",
+ "to hear the elm begin to talk,",
+ "the gate knock on its hinge, the tree",
+ "fill up with gravel, and the chalk",
+ "of the yard go dark in coins, then all.",
+ "I went out barefoot to the [lane|d]",
+ "and let it have me: shift and shawl",
+ "and hair, and the whole cracked year of it,",
+ "then wrote him, wet, by candle: catch the [train|d].",
+ "And I in my bed [again|d]!"]];
+const GL=[
+ "Lines 6 and 9 (go, row) rhyme ahead with blow; 1–4 rhyme across (Fair/where, crust/dust), 5 and 7 (stones/bones).",
+ "vain and main lead to rain; the opening rhymes are looser (yard/blue-hard, man/tan).",
+ "farms and palms lean on arms, palms only half a rhyme; find/grind, docks/knocks, night/write.",
+ "lane and train lead to again, sung in the song to rhyme with rain; three/tree, talk/chalk, all/shawl."];
+const ROM=["I","II","III","IV"];
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const poem=document.getElementById('poem');
+poem.innerHTML=ST.map((s,i)=>`<section class="stanza" id="s${i}" data-i="${i}" style="margin-top:${i?44:30}px"><p class="rom">${ROM[i]}</p><ol class="st">`+
+  s.map((l,j)=>`<li class="${j==9?'b':''}"><span class="w">${esc(l).replace(/\[([^|\]]+)\|(\w)\]/g,(m,w,k)=>`<span class="r" data-k="${k}">${w}</span>`)}</span></li>`).join('')+
+  `</ol><p class="gloss">${GL[i]}</p></section>`).join('');
+
+const quat=document.getElementById('quat');
+let old=false;
+function drawQ(){quat.innerHTML=(old?OLD:MOD).map((l,i)=>`<button class="q" data-i="${i}">${l}</button>`).join('');
+  quat.querySelectorAll('.q').forEach(b=>b.onclick=()=>{const t=document.getElementById('s'+b.dataset.i);
+    const y=t.getBoundingClientRect().top+scrollY-60;scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+  light();}
+document.getElementById('spell').onclick=e=>{old=!old;e.target.classList.toggle('on',old);e.target.setAttribute('aria-pressed',old);drawQ()};
+document.getElementById('formBtn').onclick=e=>{const on=document.body.classList.toggle('form');e.target.classList.toggle('on',on);e.target.setAttribute('aria-pressed',on)};
+
+// which stanza is current: lights its line in the head
+let cur=-1;
+function light(){quat.querySelectorAll('.q').forEach(b=>b.classList.toggle('lit',+b.dataset.i===cur))}
+// rain
+const cv=document.getElementById('rain'),cx=cv.getContext('2d');
+let W=0,H=0,DPR=1,drops=[],wet=0,target=0;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function size(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
+function mk(top){return{x:Math.random()*(W+80)-40,y:top?Math.random()*H:-20-Math.random()*60,v:520+Math.random()*380,l:8+Math.random()*12,a:.35+Math.random()*.65}}
+function onScroll(){
+  const mid=innerHeight*.45;let c=-1;
+  document.querySelectorAll('.stanza').forEach(s=>{if(s.getBoundingClientRect().top<mid)c=+s.dataset.i});
+  if(c!==cur){cur=c;light()}
+  const s4=document.getElementById('s3').getBoundingClientRect();
+  // rain begins as the last stanza's fifth line comes up, full by its end
+  const lines=document.querySelectorAll('#s3 li');
+  const a=lines[3].getBoundingClientRect().top, b=lines[9].getBoundingClientRect().top;
+  target=Math.max(0,Math.min(1,(innerHeight*.75-a)/Math.max(60,b-a)));
+  if(s4.bottom<0)target=Math.max(target,.6);
+  document.body.classList.toggle('wet',target>.5);
+}
+let last=performance.now();
+function frame(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;
+  wet+=(target-wet)*Math.min(1,dt*1.5);
+  const want=Math.round(wet*(W<500?110:220));
+  while(drops.length<want)drops.push(mk(drops.length<want*.3&&wet<.05));
+  if(drops.length>want)drops.length=Math.max(want,drops.length-4);
+  cx.clearRect(0,0,W,H);
+  if(drops.length){
+    cx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--rain');cx.lineWidth=1;cx.beginPath();
+    for(const d of drops){
+      if(!still){d.y+=d.v*dt;d.x-=d.v*dt*.12}
+      if(d.y>H+20){Object.assign(d,mk(false))}
+      cx.moveTo(d.x,d.y);cx.lineTo(d.x+d.l*.12,d.y-d.l);
+    }
+    cx.stroke();
+  }
+  requestAnimationFrame(frame);
+}
+addEventListener('resize',()=>{size();onScroll()});
+addEventListener('scroll',onScroll,{passive:true});
+size();drawQ();onScroll();requestAnimationFrame(frame);
+window.__glosa={ST,MOD,OLD,onScroll,get wet(){return wet},get target(){return target}};
+})();
+</script>
+</body>
+</html>
