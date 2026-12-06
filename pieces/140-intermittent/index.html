@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Intermittent</title>
+<style>
+:root{
+  --bg:#a9afb8; --ink:#1d2024; --soft:#4d545c; --card:#eef0f2e8; --rule:#c3c8ce; --accent:#2f6aa3;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#07080c; --ink:#e4e1da; --soft:#9a9fa8; --card:#15171ce6; --rule:#2c3038; --accent:#e9a35a; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
+body{font:16px/1.55 Georgia,"Iowan Old Style","Palatino Linotype",serif}
+#glass{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
+#title{position:fixed;left:16px;top:max(14px,env(safe-area-inset-top));margin:0;font-weight:normal;font-size:1.35rem;
+  color:#fff;opacity:.82;text-shadow:0 1px 6px #0008;pointer-events:none;letter-spacing:.02em}
+#title small{display:block;font-size:.8rem;font-style:italic;opacity:.85}
+#ctl{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(18px,calc(env(safe-area-inset-bottom) + 12px));
+  background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:8px 10px;width:208px;
+  box-shadow:0 2px 10px #0004;font-size:.8rem;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#ctl .row{display:flex;align-items:center;gap:4px;margin:2px 0}
+#ctl .lab{color:var(--soft);font-style:italic;width:3.4em;flex:none}
+#ctl button{font:12px/1 ui-monospace,Menlo,monospace;color:var(--ink);background:transparent;border:1px solid var(--rule);
+  border-radius:999px;padding:5px 7px;cursor:pointer;flex:1;-webkit-user-select:none;user-select:none}
+#ctl button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#ctl input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+#ctl .q{flex:none;width:26px}
+#note{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(34rem,calc(100% - 32px));max-height:calc(100% - 140px);
+  overflow:auto;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:16px 20px;box-shadow:0 4px 24px #0006;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:none}
+#note.open{display:block}
+#note h2{font-weight:normal;font-size:1.1rem;margin:0 0 .5rem}
+#note p{margin:0 0 .8rem;font-size:.95rem}
+#note p:last-child{margin:0;color:var(--soft);font-size:.85rem}
+#note button{float:right;font:12px ui-monospace,Menlo,monospace;background:transparent;color:var(--soft);border:1px solid var(--rule);border-radius:99px;padding:3px 9px;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="glass" aria-label="A windscreen at night in the rain, stopped at a red light. Drops gather on the glass, each one holding a small upside-down picture of the street lights, and run down when they grow heavy. The wipers come round now and then and clear them."></canvas>
+<h1 id="title">Intermittent<small>at the lights, in the rain</small></h1>
+<div id="ctl" role="group" aria-label="controls">
+  <div class="row"><span class="lab">wipers</span>
+    <button data-w="0">off</button><button data-w="1" aria-pressed="true">int</button><button data-w="2">1</button><button data-w="3">2</button></div>
+  <div class="row"><span class="lab">rain</span><input id="rain" type="range" min="0" max="1" step="0.01" value="0.38" aria-label="how hard it is raining"><button class="q" id="qb" aria-label="about this piece">?</button></div>
+</div>
+<div id="note" role="dialog" aria-label="about">
+  <button id="nx">close</button>
+  <h2>Every drop is a lens</h2>
+  <p>A raindrop sitting on glass is a small thick lens, and like any lens it turns what is behind it over. Look into one and the street is upside down: the red light at the top of the drop's sky, the tail lights of the car ahead hanging from the ceiling, a whole junction in two millimetres. The blur around them is your eye focused on the glass instead of the street.</p>
+  <p>Small drops stay where they land; the glass holds them by their edges. When two touch they become one, and once a drop is heavy enough its weight beats the grip and it runs, in jerks, gathering every drop in its path and leaving a line of tiny ones behind. Tap the glass for one sweep of the wipers. Intermittent wipers, which wait between sweeps, came onto ordinary cars at the end of the 1960s; before that a light rain meant flicking a switch on and off by hand.</p>
+  <p>The street is drawn, not photographed: sodium lamps, shop light, the car ahead and its brake lights, and a signal that goes red, green, amber, red. Day or night follows your device.</p>
+</div>
+<script>
+(()=>{
+"use strict";
+const cv=document.getElementById("glass"), ctx=cv.getContext("2d");
+const sharp=document.createElement("canvas"), sx=sharp.getContext("2d");
+const soft=document.createElement("canvas"), fx=soft.getContext("2d");
+const mq=matchMedia("(prefers-color-scheme: dark)");
+let W=0,H=0,DPR=1,SP=1, NIGHT=mq.matches;
+const BS=0.75, BB=0.5; // sharp / soft scene scales
+const S={wmode:1, rain:0.38, gap:4.5, drops:[], t:0, wiper:{on:false,ph:0,T:1.4,wait:2,a:0,prev:0,residue:0}, sig:{state:"red",t:0}, car:{d:1,brake:1}, oncoming:[], next:6, paused:false};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+function resize(){
+  DPR=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight;
+  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  sharp.width=Math.ceil(W*BS); sharp.height=Math.ceil(H*BS);
+  soft.width=Math.ceil(W*BB); soft.height=Math.ceil(H*BB);
+  SP=Math.max(0.9,Math.min(1.35,Math.min(W,H)/560));
+  S.drops=S.drops.filter(d=>d.x<W&&d.y<H);
+}
+
+// ---------- the street ----------
+const HZ=0.5; // horizon
+function lights(){
+  const L=[], m=Math.min(W,H), N=NIGHT;
+  // street lamps receding both sides
+  for(let i=0;i<6;i++){
+    const k=1-i/7, a=N?1:0.12;
+    L.push({x:0.5-(0.43*k*k+0.02),y:HZ-0.36*k*k-0.02,r:m*0.05*k+3,c:[255,176,72],a:a*(0.55+0.4*k),refl:N});
+    L.push({x:0.5+(0.43*k*k+0.02),y:HZ-0.36*k*k-0.02,r:m*0.05*k+3,c:[255,176,72],a:a*(0.55+0.4*k),refl:N});
+  }
+  // shop light, left and right
+  const shops=[[0.06,0.47,[255,226,170],0.11],[0.17,0.5,[120,220,215],0.07],[0.27,0.49,[255,214,150],0.05],[0.36,0.49,[230,90,170],0.035],
+               [0.95,0.46,[255,236,200],0.1],[0.83,0.5,[255,200,120],0.07],[0.74,0.49,[140,170,255],0.045]];
+  for(const [x,y,c,r] of shops) L.push({x,y,r:m*r,c,a:N?0.42:0.18,refl:N});
+  // traffic signal
+  const st=S.sig.state, sg={red:[255,40,30],amber:[255,170,20],green:[40,235,150]}[st];
+  const sy={red:0.27,amber:0.3,green:0.33}[st];
+  L.push({x:0.68,y:sy,r:m*0.032,c:sg,a:1,refl:true});
+  L.push({x:0.21,y:sy+0.02,r:m*0.022,c:sg,a:0.85,refl:true});
+  // car ahead: tail lights move toward the vanishing point as d falls
+  const d=S.car.d;
+  if(d>0.02){
+    const vx=0.51, vy=HZ-0.02, sp=0.11*d, cy=vy+0.13*d, b=S.car.brake;
+    const tr=m*(0.012+0.04*d);
+    L.push({x:vx-sp,y:cy,r:tr,c:[255,30,25],a:0.45+0.55*b,refl:true});
+    L.push({x:vx+sp,y:cy,r:tr,c:[255,30,25],a:0.45+0.55*b,refl:true});
+    if(b>0.05) L.push({x:vx,y:cy-0.07*d,r:tr*0.5,c:[255,40,30],a:b*0.9,refl:false});
+  }
+  // cars further on
+  L.push({x:0.475,y:HZ+0.005,r:m*0.012,c:[255,40,30],a:0.7,refl:true});
+  L.push({x:0.535,y:HZ+0.005,r:m*0.012,c:[255,40,30],a:0.7,refl:true});
+  L.push({x:0.505,y:HZ-0.01,r:m*0.007,c:[255,60,40],a:0.6,refl:false});
+  // oncoming headlights on the right
+  for(const o of S.oncoming){
+    const k=o.k, x=0.56+0.5*k*k, y=HZ+0.02+0.25*k*k, r=m*(0.006+0.06*k*k);
+    L.push({x:x-0.04*k*k,y,r,c:[250,246,236],a:Math.min(1,k*3),refl:true});
+    L.push({x:x+0.05*k*k,y,r,c:[250,246,236],a:Math.min(1,k*3),refl:true});
+  }
+  return L;
+}
+function sceneBase(g,w,h){
+  const sky=g.createLinearGradient(0,0,0,h);
+  if(NIGHT){ sky.addColorStop(0,"#06080f"); sky.addColorStop(HZ-0.06,"#1a1520"); sky.addColorStop(HZ,"#261c1c"); sky.addColorStop(HZ+0.01,"#0d0c10"); sky.addColorStop(1,"#08080a"); }
+  else { sky.addColorStop(0,"#b9c0c9"); sky.addColorStop(HZ-0.05,"#d2d5d8"); sky.addColorStop(HZ,"#9da2a6"); sky.addColorStop(HZ+0.01,"#6a6d70"); sky.addColorStop(1,"#3d3f42"); }
+  g.fillStyle=sky; g.fillRect(0,0,w,h);
+  // buildings as soft masses
+  g.fillStyle=NIGHT?"rgba(0,0,0,0.35)":"rgba(70,74,80,0.35)";
+  g.beginPath(); g.moveTo(0,h*0.08); g.lineTo(w*0.4,h*(HZ-0.03)); g.lineTo(w*0.4,h*(HZ+0.03)); g.lineTo(0,h*0.72); g.fill();
+  g.beginPath(); g.moveTo(w,h*0.1); g.lineTo(w*0.62,h*(HZ-0.03)); g.lineTo(w*0.62,h*(HZ+0.03)); g.lineTo(w,h*0.7); g.fill();
+  if(!NIGHT){ // the car ahead, a dark shape in daylight
+    const d=S.car.d; if(d>0.02){ const vx=0.51*w, cy=(HZ-0.02+0.13*d)*h, sp=0.15*d*w;
+      g.fillStyle="rgba(28,30,34,0.6)"; g.beginPath(); g.roundRect(vx-sp,cy-0.13*d*h,2*sp,0.2*d*h,0.04*d*h); g.fill();
+      g.fillStyle="rgba(120,130,140,0.35)"; g.beginPath(); g.roundRect(vx-sp*0.72,cy-0.2*d*h,1.44*sp,0.08*d*h,0.03*d*h); g.fill(); }
+  }
+}
+function disc(g,x,y,r,c,a,blurry){
+  const [R,G,B]=c, gr=g.createRadialGradient(x,y,0,x,y,r);
+  if(blurry){
+    gr.addColorStop(0,`rgba(${R},${G},${B},${a*0.75})`); gr.addColorStop(0.78,`rgba(${R},${G},${B},${a*0.8})`);
+    gr.addColorStop(0.9,`rgba(${R},${G},${B},${a*0.95})`); gr.addColorStop(1,`rgba(${R},${G},${B},0)`);
+  } else {
+    gr.addColorStop(0,`rgba(255,255,255,${a})`); gr.addColorStop(0.25,`rgba(${R},${G},${B},${a})`); gr.addColorStop(1,`rgba(${R},${G},${B},0)`);
+  }
+  g.fillStyle=gr; g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fill();
+}
+function drawScene(){
+  const L=lights();
+  // soft (out-of-focus) street
+  let w=soft.width,h=soft.height; sceneBase(fx,w,h);
+  fx.globalCompositeOperation=NIGHT?"lighter":"source-over";
+  for(const l of L){
+    const x=l.x*w,y=l.y*h,r=l.r*BB*1.0;
+    if(l.refl&&NIGHT){ const y0=Math.max(y+r*0.5,h*HZ), gr=fx.createLinearGradient(0,y0,0,y0+h*0.32); gr.addColorStop(0,`rgba(${l.c},0)`); gr.addColorStop(0.15,`rgba(${l.c},${l.a*0.2})`); gr.addColorStop(1,`rgba(${l.c},0)`);
+      fx.fillStyle=gr; fx.fillRect(x-r*0.4,y0,r*0.8,h*0.32); }
+    disc(fx,x,y,r,l.c,l.a*(NIGHT?0.6:0.5),true);
+  }
+  fx.globalCompositeOperation="source-over";
+  // sharp street for the drops
+  w=sharp.width; h=sharp.height; sceneBase(sx,w,h);
+  sx.globalCompositeOperation=NIGHT?"lighter":"source-over";
+  for(const l of L){
+    const x=l.x*w,y=l.y*h,r=Math.max(2.6,l.r*BS*0.3);
+    if(l.refl&&NIGHT){ sx.fillStyle=`rgba(${l.c},${l.a*0.3})`; sx.fillRect(x-r*0.35,Math.max(y,h*HZ),r*0.7,h*0.25); }
+    disc(sx,x,y,r*2.2,l.c,l.a,false);
+  }
+  sx.globalCompositeOperation="source-over";
+}
+
+// ---------- the glass ----------
+function addDrop(x,y,r,full){
+  const ds=S.drops;
+  for(let i=0;i<ds.length;i++){ const d=ds[i], dx=d.x-x, dy=d.y-y, rr=d.r+r;
+    if(dx*dx+dy*dy<rr*rr*0.7){ const A=d.r*d.r, B=r*r; d.x=(d.x*A+x*B)/(A+B); d.y=(d.y*A+y*B)/(A+B); d.r=Math.sqrt(A+B); return d; } }
+  if(full){ const d=ds[(Math.random()*ds.length)|0]; d.r=Math.sqrt(d.r*d.r+r*r*0.6); return d; }
+  const d={x,y,r,v:0,jit:0,trail:0,sx:rnd(-1,1)}; ds.push(d); return d;
+}
+function stepGlass(dt){
+  const ds=S.drops, rS=8.5*SP;
+  // rain
+  const k=S.rain, rate=(k<0.02?0:3+150*Math.pow(k,1.6))*(W*H)/(420*760), CAP=Math.min(750,260+0.0011*W*H);
+  let n=rate*dt; while(n>0){ if(Math.random()<n){ const big=Math.random()<0.05+0.25*k;
+      addDrop(rnd(0,W),rnd(0,H),SP*(big?rnd(3.5,5.5+k*2):rnd(1,3.2)),ds.length>=CAP); } n-=1; }
+  // runs
+  for(let i=0;i<ds.length;i++){
+    const d=ds[i]; if(d.dead) continue;
+    if(d.r<=rS){ d.v=0; continue; }
+    d.jit-=dt; if(d.jit<=0){ d.jit=rnd(0.05,0.35); d.go=Math.random()<0.75?rnd(0.6,1.4):0.05; d.sx=Math.max(-1,Math.min(1,d.sx+rnd(-0.7,0.7))); }
+    const target=95*SP*Math.min(3,(d.r/rS-1))*d.go;
+    d.v+=(target-d.v)*Math.min(1,dt*8);
+    const dy=d.v*dt; d.y+=dy; d.x+=d.sx*dy*0.25; d.trail+=dy;
+    if(d.trail>2.6*SP){ d.trail=0; if(Math.random()<0.55){ const t=d.r*rnd(0.12,0.24); ds.push({x:d.x+rnd(-0.6,0.6),y:d.y-d.r*0.9,r:t,v:0,jit:0,trail:0,sx:0}); d.r=Math.sqrt(Math.max(0.5,d.r*d.r-t*t)); } }
+    // gather what it meets
+    for(let j=0;j<ds.length;j++){ if(j===i) continue; const e=ds[j]; if(e.dead) continue;
+      const dx=e.x-d.x, dy2=e.y-d.y, rr=d.r+e.r;
+      if(dy2>-d.r*0.2&&dx*dx+dy2*dy2<rr*rr*0.8){ const A=d.r*d.r,B=e.r*e.r; d.r=Math.sqrt(A+B); d.x=(d.x*A+e.x*B)/(A+B); e.dead=true; } }
+    if(d.y-d.r>H) d.dead=true;
+  }
+  S.drops=ds.filter(d=>!d.dead);
+}
+
+// ---------- wipers ----------
+const REST=0.07, TOP=Math.PI-0.55;
+function pivots(){ const L=Math.max(H*0.98,W*0.47); return [{x:W*0.2,y:H+H*0.03,L},{x:W*0.66,y:H+H*0.03,L}]; }
+function startWipe(){ const w=S.wiper; if(w.on) return; w.on=true; w.ph=0; w.T=S.wmode===3?0.85:1.35; w.residue=0; }
+function stepWiper(dt){
+  const w=S.wiper;
+  if(!w.on){
+    if(S.wmode===0) return;
+    w.wait-=dt; if(S.wmode>=2||w.wait<=0){ startWipe(); w.wait=S.gap; } else return;
+  }
+  w.ph+=dt/w.T; const ph=Math.min(1,w.ph);
+  w.prev=w.a; w.a=REST+(TOP-REST)*(1-Math.cos(2*Math.PI*ph))/2;
+  const lo=Math.min(w.prev,w.a), hi=Math.max(w.prev,w.a);
+  if(hi-lo>1e-6) for(const P of pivots()){
+    for(const d of S.drops){ const dx=d.x-P.x, dy=P.y-d.y, r=Math.hypot(dx,dy), an=Math.atan2(dy,dx);
+      if(r>P.L*0.3&&r<P.L+d.r&&an>=lo-0.004&&an<=hi+0.004){ d.dead=true; w.residue+=d.r*d.r; } }
+  }
+  if(w.prev<w.a&&w.ph>=0.5&&!w.left){ // top of the stroke: a few drops left along the blade
+    w.left=true; const P=pivots()[Math.random()<0.5?0:1];
+    for(let i=0;i<4+Math.min(10,w.residue/60);i++){ const s=rnd(0.32,1)*P.L, a=TOP+rnd(0.005,0.02);
+      const x=P.x+Math.cos(a)*s, y=P.y-Math.sin(a)*s; if(x>0&&x<W&&y>0) S.drops.push({x,y,r:SP*rnd(0.4,1.3),v:0,jit:0,trail:0,sx:0}); }
+  }
+  S.drops=S.drops.filter(d=>!d.dead);
+  if(w.ph>=1){ w.on=false; w.left=false; w.a=REST; }
+}
+function drawWipers(){
+  const a=S.wiper.a, col=NIGHT?"#040405":"#17181b", spine=NIGHT?"#16171b":"#3a3c41";
+  for(const P of pivots()){
+    const c=Math.cos(a), s=-Math.sin(a), L=P.L;
+    ctx.lineCap="round";
+    ctx.strokeStyle=col; ctx.lineWidth=7*SP;
+    ctx.beginPath(); ctx.moveTo(P.x,P.y); ctx.lineTo(P.x+c*L*0.62,P.y+s*L*0.62); ctx.stroke();
+    ctx.lineWidth=12*SP; ctx.beginPath(); ctx.moveTo(P.x+c*L*0.3,P.y+s*L*0.3); ctx.lineTo(P.x+c*L,P.y+s*L); ctx.stroke();
+    ctx.strokeStyle=spine; ctx.lineWidth=2*SP; ctx.beginPath(); ctx.moveTo(P.x+c*L*0.31,P.y+s*L*0.31); ctx.lineTo(P.x+c*L*0.99,P.y+s*L*0.99); ctx.stroke();
+  }
+}
+
+// ---------- drawing the glass ----------
+function drawDrops(){
+  const K=16, rimA=NIGHT?0.42:0.4;
+  for(const d of S.drops){
+    const {x,y,r}=d;
+    if(r<2*SP){ ctx.fillStyle=NIGHT?"rgba(0,0,0,0.38)":"rgba(40,44,50,0.28)"; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
+      ctx.fillStyle=NIGHT?"rgba(255,220,180,0.10)":"rgba(255,255,255,0.35)"; ctx.beginPath(); ctx.arc(x-r*0.2,y+r*0.2,r*0.5,0,7); ctx.fill(); continue; }
+    ctx.save(); ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.clip();
+    const sw=r*K*BS*2, cx=x*BS, cy=y*BS, bw=r*3*BB;
+    ctx.drawImage(soft,x*BB-bw/2,y*BB-bw/2,bw,bw,x-r,y-r,2*r,2*r);
+    ctx.translate(x,y); ctx.scale(-1,-1);
+    if(NIGHT) ctx.globalCompositeOperation="lighter"; else ctx.globalAlpha=0.85;
+    ctx.drawImage(sharp,cx-sw/2,cy-sw/2,sw,sw,-r,-r,2*r,2*r);
+    ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
+    ctx.restore();
+    const g=ctx.createRadialGradient(x-r*0.12,y-r*0.18,r*0.45,x,y,r);
+    g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(0.8,`rgba(0,0,0,${rimA*0.35})`); g.addColorStop(1,`rgba(0,0,0,${rimA})`);
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
+    ctx.fillStyle=NIGHT?"rgba(255,230,200,0.22)":"rgba(255,255,255,0.55)";
+    ctx.beginPath(); ctx.ellipse(x-r*0.35,y-r*0.42,r*0.22,r*0.12,-0.6,0,7); ctx.fill();
+  }
+}
+function draw(){
+  drawScene();
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
+  ctx.drawImage(soft,0,0,W,H);
+  drawDrops();
+  drawWipers();
+}
+
+// ---------- the junction ----------
+function stepStreet(dt){
+  const g=S.sig; g.t+=dt;
+  if(g.state==="red"&&g.t>16){ g.state="green"; g.t=0; }
+  else if(g.state==="green"&&g.t>11){ g.state="amber"; g.t=0; }
+  else if(g.state==="amber"&&g.t>3){ g.state="red"; g.t=0; }
+  const c=S.car;
+  if(g.state==="green"){ if(g.t>0.8) c.brake=Math.max(0,c.brake-dt*3); if(g.t>1.6) c.d=Math.max(0,c.d-dt*0.13*(1+g.t*0.25)); }
+  else if(g.state==="red"||g.state==="amber"){
+    if(c.d<0.05&&g.state==="red") c.d=0.06;
+    if(c.d<1&&c.d>=0.05){ c.d=Math.min(1,c.d+dt*0.18*(1.15-c.d)); c.brake=c.d>0.75?Math.min(1,c.brake+dt*2):0.25; }
+  }
+  S.next-=dt; if(S.next<=0){ S.oncoming.push({k:0}); S.next=rnd(5,14); }
+  for(const o of S.oncoming) o.k+=dt*0.28*(0.4+o.k);
+  S.oncoming=S.oncoming.filter(o=>o.k<1.05);
+}
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(0.05,(now-last)/1000); last=now;
+  if(!S.paused){ S.t+=dt; stepStreet(dt); stepGlass(dt); stepWiper(dt); draw(); }
+  requestAnimationFrame(frame);
+}
+
+// ---------- controls ----------
+const btns=[...document.querySelectorAll("[data-w]")];
+btns.forEach(b=>b.addEventListener("click",()=>{ S.wmode=+b.dataset.w; btns.forEach(o=>o.setAttribute("aria-pressed",o===b)); S.wiper.wait=S.wmode===1?0.3:0; }));
+const rain=document.getElementById("rain"); rain.addEventListener("input",()=>S.rain=+rain.value);
+cv.addEventListener("click",startWipe);
+const note=document.getElementById("note");
+document.getElementById("qb").onclick=()=>note.classList.toggle("open");
+document.getElementById("nx").onclick=()=>note.classList.remove("open");
+addEventListener("keydown",e=>{ if(e.key==="Escape") note.classList.remove("open"); if(e.key===" "&&e.target===document.body){ e.preventDefault(); startWipe(); } });
+mq.addEventListener?.("change",e=>{ NIGHT=e.matches; });
+addEventListener("resize",resize);
+resize();
+// it has been raining a while before you look
+for(let i=0;i<200;i++) stepGlass(0.05);
+S.wiper.wait=2.5;
+draw();
+requestAnimationFrame(frame);
+window.__wet={S,stepGlass,stepWiper,stepStreet,draw,startWipe,resize};
+})();
+</script>
+</body>
+</html>

@@ -66,6 +66,7 @@ Loose pile. Take from it, add to it, cross things out. No obligation.
 - A Fair Isle chart knitted up, with the back and its floats — done in 124 as Peerie. A circular yoke with decreases between bands, or a steek cut open, could follow.
 - Mug rings on a café table without coasters, drying dark at the edge — done in 128 as Without a Coaster. White water blush on a varnished table, or a beer-mat-strewn pub table, could follow.
 - A drop spindle: flick, draft, twist running to the thin places, wind on, a sample card — done in 115 as Singles. Plying two singles, or a great wheel, could follow.
+- Rain on a windscreen at a red light, each drop an upside-down lens, wipers on intermittent — done in 140 as Intermittent. The glass moving (drops driven by airflow), or morning frost on the screen, could follow.
 - Contrails across a whole sky, short or long by the humidity you paint into a sounding — done in 138 as Long Trails. A distrail cut through a cloud deck, or contrail shadows at sunset, could follow.
 - Sand on a bowed square plate (Chladni figures), bow and finger on the rim, keep figures to a sheet — done in 136 as Sound Figures. A round plate, or a violin plate being tuned by tap tones, could follow.
 - A glaze that crazes as it cools and over years, stained twice (gold thread, iron wire) — done in 134 as Gold Thread, Iron Wire. Kintsugi along a break, or a raku pull into sawdust, could follow.
